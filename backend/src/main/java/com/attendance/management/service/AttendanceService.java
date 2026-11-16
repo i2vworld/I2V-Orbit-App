@@ -1,0 +1,547 @@
+package com.attendance.management.service;
+
+import com.attendance.management.dto.AttendanceMetaDto;
+import com.attendance.management.dto.AttendanceRecordDto;
+import com.attendance.management.dto.AttendanceSummaryDto;
+import com.attendance.management.dto.HierarchyNodeDto;
+import com.attendance.management.dto.PageResponse;
+import com.attendance.management.dto.StatusCountDto;
+import com.attendance.management.dto.StatusOptionDto;
+import com.attendance.management.entity.AttendanceRecord;
+import com.attendance.management.exception.InvalidFilterException;
+import com.attendance.management.repository.AttendanceRepository;
+import com.attendance.management.repository.projection.HierarchyNameProjection;
+import com.attendance.management.repository.projection.HierarchyStatsProjection;
+import com.attendance.management.repository.projection.MetaProjection;
+import com.attendance.management.repository.projection.StatusCountProjection;
+import com.attendance.management.repository.specification.AttendanceSpecifications;
+import com.attendance.management.service.AttendanceStatusClassifier.Category;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+@Service
+@Transactional(readOnly = true)
+public class AttendanceService {
+
+    private static final int MAX_PAGE_SIZE = 200;
+    private static final long META_CACHE_TTL_MILLIS = 5 * 60 * 1000L;
+    private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
+
+    private final AttendanceRepository repository;
+    private final AttendanceStatusClassifier classifier;
+    private final Object metaLock = new Object();
+    private AttendanceMetaDto cachedMeta;
+    private long cachedMetaExpiresAt;
+
+    public AttendanceService(AttendanceRepository repository,
+                             AttendanceStatusClassifier classifier) {
+        this.repository = repository;
+        this.classifier = classifier;
+    }
+
+    /**
+     * All-time counts require an expensive scan of the legacy heap. The result
+     * is immutable for this read-only workspace and is cached for five minutes
+     * (and primed by MetadataWarmup at startup). Filtered data is never cached.
+     */
+    public AttendanceMetaDto getMeta() {
+        synchronized (metaLock) {
+            long now = System.currentTimeMillis();
+            if (cachedMeta != null && now < cachedMetaExpiresAt) {
+                return cachedMeta;
+            }
+            AttendanceMetaDto meta = loadMeta();
+            cachedMeta = meta;
+            cachedMetaExpiresAt = System.currentTimeMillis() + META_CACHE_TTL_MILLIS;
+            return meta;
+        }
+    }
+
+    private AttendanceMetaDto loadMeta() {
+        MetaProjection meta = repository.findMeta();
+        LocalDate minDate = meta == null ? null : parseDate(meta.getMinDate());
+        LocalDate maxDate = meta == null ? null : parseDate(meta.getMaxDate());
+        long recordCount = meta == null || meta.getRecordCount() == null ? 0 : meta.getRecordCount();
+        long employeeCount = meta == null || meta.getEmployeeCount() == null ? 0 : meta.getEmployeeCount();
+
+        return new AttendanceMetaDto(
+                minDate,
+                maxDate,
+                maxDate,
+                recordCount,
+                employeeCount,
+                buildStatusOptions(repository.countAllStatuses()));
+    }
+
+    public List<HierarchyNodeDto> getUnits(LocalDate startDate, LocalDate endDate) {
+        DateRange range = resolveRange(startDate, endDate);
+        if (range == null) {
+            return List.of();
+        }
+        List<HierarchyNameProjection> names = repository.findUnitNames();
+        List<HierarchyStatsProjection> stats = repository.findUnitStats(
+                range.start().toString(),
+                range.end().toString(),
+                classifier.presentStatusesLower(),
+                classifier.absentStatusLower());
+        return buildNodes(names, stats);
+    }
+
+    public List<HierarchyNodeDto> getSquads(String unitId, LocalDate startDate, LocalDate endDate) {
+        String normalizedUnitId = requireId(unitId, "unitId");
+        DateRange range = resolveRange(startDate, endDate);
+        if (range == null) {
+            return List.of();
+        }
+        List<HierarchyNameProjection> names = repository.findSquadNames(normalizedUnitId);
+        List<HierarchyStatsProjection> stats = repository.findSquadStats(
+                normalizedUnitId,
+                range.start().toString(),
+                range.end().toString(),
+                classifier.presentStatusesLower(),
+                classifier.absentStatusLower());
+        return buildNodes(names, stats);
+    }
+
+    public List<HierarchyNodeDto> getTerritories(String squadId, LocalDate startDate, LocalDate endDate) {
+        String normalizedSquadId = requireId(squadId, "squadId");
+        DateRange range = resolveRange(startDate, endDate);
+        if (range == null) {
+            return List.of();
+        }
+        List<HierarchyNameProjection> names = repository.findTerritoryNames(normalizedSquadId);
+        List<HierarchyStatsProjection> stats = repository.findTerritoryStats(
+                normalizedSquadId,
+                range.start().toString(),
+                range.end().toString(),
+                classifier.presentStatusesLower(),
+                classifier.absentStatusLower());
+        return buildNodes(names, stats);
+    }
+
+    public PageResponse<AttendanceRecordDto> getRecords(
+            String unitId,
+            String squadId,
+            String territoryId,
+            boolean blankHierarchy,
+            String search,
+            String status,
+            LocalDate startDate,
+            LocalDate endDate,
+            int page,
+            int size) {
+
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
+        DateRange range = resolveRange(startDate, endDate);
+        if (range == null) {
+            return new PageResponse<>(List.of(), safePage, safeSize, 0, 0, true, true);
+        }
+
+        Specification<AttendanceRecord> specification = AttendanceSpecifications.filtered(
+                range.start(),
+                range.end(),
+                blankToNull(unitId),
+                blankToNull(squadId),
+                blankToNull(territoryId),
+                blankHierarchy,
+                normalizeRecordStatus(status),
+                blankToNull(search));
+
+        Pageable pageable = PageRequest.of(
+                safePage,
+                safeSize,
+                Sort.by(
+                        Sort.Order.desc("attendanceDate"),
+                        Sort.Order.asc("userName"),
+                        Sort.Order.asc("id")));
+
+        Page<AttendanceRecordDto> result = repository.findAll(specification, pageable)
+                .map(this::toRecordDto);
+        return PageResponse.from(result);
+    }
+
+    public AttendanceSummaryDto getSummary(
+            String unitId,
+            String squadId,
+            String territoryId,
+            String search,
+            String status,
+            LocalDate startDate,
+            LocalDate endDate) {
+
+        DateRange range = resolveRange(startDate, endDate);
+        if (range == null) {
+            return emptySummary(null, null);
+        }
+
+        String searchTerm = normalizeSearch(search);
+        StatusFilter statusFilter = normalizeStatusFilter(status);
+
+        List<StatusCountProjection> counts = repository.summarise(
+                range.start().toString(),
+                range.end().toString(),
+                blankToNull(unitId),
+                blankToNull(squadId),
+                blankToNull(territoryId),
+                statusFilter.mode(),
+                statusFilter.value(),
+                searchTerm);
+
+        long employeeCount = repository.countDistinctEmployees(
+                range.start().toString(),
+                range.end().toString(),
+                blankToNull(unitId),
+                blankToNull(squadId),
+                blankToNull(territoryId),
+                statusFilter.mode(),
+                statusFilter.value(),
+                searchTerm);
+
+        long recordCount = 0;
+        long presentCount = 0;
+        long absentCount = 0;
+        long halfDayCount = 0;
+        long inProgressCount = 0;
+        long notMarkedCount = 0;
+        long unknownCount = 0;
+
+        Map<String, StatusAccumulator> breakdownMap = new LinkedHashMap<>();
+
+        for (StatusCountProjection countProjection : counts) {
+            long count = countProjection.getRecordCount() == null ? 0 : countProjection.getRecordCount();
+            Category category = classifier.categorize(countProjection.getStatus());
+            recordCount += count;
+
+            if (category.countsAsPresent()) {
+                presentCount += count;
+            }
+            switch (category) {
+                case ABSENT -> absentCount += count;
+                case HALF_DAY -> halfDayCount += count;
+                case IN_PROGRESS -> inProgressCount += count;
+                case NOT_MARKED -> notMarkedCount += count;
+                case UNKNOWN -> unknownCount += count;
+                case PRESENT -> {
+                    // Already included in presentCount.
+                }
+            }
+
+            StatusAccumulator accumulator = accumulatorFor(countProjection.getStatus(), count);
+            breakdownMap.merge(accumulator.key(), accumulator, StatusAccumulator::merge);
+        }
+
+        List<StatusCountDto> breakdown = breakdownMap.values().stream()
+                .sorted(statusAccumulatorComparator())
+                .map(a -> new StatusCountDto(a.value(), a.label(), a.category().code(), a.count()))
+                .toList();
+
+        int presentPercent = recordCount == 0
+                ? 0
+                : (int) Math.round(presentCount * 100.0 / recordCount);
+
+        return new AttendanceSummaryDto(
+                range.start(),
+                range.end(),
+                employeeCount,
+                recordCount,
+                presentCount,
+                absentCount,
+                halfDayCount,
+                inProgressCount,
+                notMarkedCount,
+                unknownCount,
+                presentPercent,
+                breakdown);
+    }
+
+    private List<HierarchyNodeDto> buildNodes(List<HierarchyNameProjection> names,
+                                              List<HierarchyStatsProjection> stats) {
+        Map<String, CanonicalName> canonicalNames = new LinkedHashMap<>();
+        for (HierarchyNameProjection name : names) {
+            String id = name.getId();
+            if (id == null || id.isBlank()) {
+                continue;
+            }
+            long useCount = name.getUseCount() == null ? 0 : name.getUseCount();
+            String value = name.getName() == null ? "" : name.getName().trim();
+            CanonicalName candidate = new CanonicalName(id, value, useCount);
+            canonicalNames.merge(id, candidate, CanonicalName::moreCommon);
+        }
+
+        Map<String, HierarchyStatsProjection> statsById = new LinkedHashMap<>();
+        for (HierarchyStatsProjection stat : stats) {
+            if (stat.getId() != null) {
+                statsById.put(stat.getId(), stat);
+            }
+        }
+
+        // Only return nodes that have records in the selected date range. The
+        // all-time name query is used for canonical spelling, but historical
+        // squads/territories with no rows on the chosen date must not appear
+        // as empty tiles.
+        List<HierarchyNodeDto> nodes = new ArrayList<>();
+        for (HierarchyStatsProjection stat : statsById.values()) {
+            String id = stat.getId();
+            CanonicalName canonical = canonicalNames.get(id);
+            String name = canonical == null || canonical.name().isBlank() ? id : canonical.name();
+            long employeeCount = stat.getEmployeeCount() == null ? 0 : stat.getEmployeeCount();
+            long presentCount = stat.getPresentCount() == null ? 0 : stat.getPresentCount();
+            long absentCount = stat.getAbsentCount() == null ? 0 : stat.getAbsentCount();
+            long recordCount = stat.getRecordCount() == null ? 0 : stat.getRecordCount();
+            long locationCount = stat.getLocationCount() == null ? 0 : stat.getLocationCount();
+            int presentPercent = recordCount == 0
+                    ? 0
+                    : (int) Math.round(presentCount * 100.0 / recordCount);
+
+            nodes.add(new HierarchyNodeDto(
+                    id,
+                    name,
+                    employeeCount,
+                    presentCount,
+                    absentCount,
+                    recordCount,
+                    presentPercent,
+                    locationCount));
+        }
+
+        nodes.sort(Comparator
+                .comparingLong(HierarchyNodeDto::employeeCount)
+                .reversed()
+                .thenComparing(HierarchyNodeDto::name, String.CASE_INSENSITIVE_ORDER)
+                .thenComparing(HierarchyNodeDto::id));
+        return nodes;
+    }
+
+    private List<StatusOptionDto> buildStatusOptions(List<StatusCountProjection> counts) {
+        Map<String, StatusAccumulator> map = new LinkedHashMap<>();
+        for (StatusCountProjection count : counts) {
+            long value = count.getRecordCount() == null ? 0 : count.getRecordCount();
+            StatusAccumulator accumulator = accumulatorFor(count.getStatus(), value);
+            map.merge(accumulator.key(), accumulator, StatusAccumulator::merge);
+        }
+        return map.values().stream()
+                .sorted(statusAccumulatorComparator())
+                .map(a -> new StatusOptionDto(a.value(), a.label(), a.count()))
+                .toList();
+    }
+
+    private StatusAccumulator accumulatorFor(String rawStatus, long count) {
+        Category category = classifier.categorize(rawStatus);
+        if (category == Category.NOT_MARKED) {
+            return new StatusAccumulator(
+                    "__blank__",
+                    AttendanceStatusClassifier.BLANK_STATUS_FILTER,
+                    "Not marked",
+                    category,
+                    count);
+        }
+        String label = classifier.label(rawStatus);
+        return new StatusAccumulator(
+                label.toLowerCase(Locale.ROOT),
+                label,
+                label,
+                category,
+                count);
+    }
+
+    private Comparator<StatusAccumulator> statusAccumulatorComparator() {
+        return Comparator
+                .comparingInt((StatusAccumulator a) -> a.category().ordinal())
+                .thenComparing(Comparator.comparingLong(StatusAccumulator::count).reversed())
+                .thenComparing(StatusAccumulator::label, String.CASE_INSENSITIVE_ORDER);
+    }
+
+    private AttendanceRecordDto toRecordDto(AttendanceRecord record) {
+        Category category = classifier.categorize(record.getAttendanceStatus());
+        String employeeName = blankToNull(record.getUserFirstName());
+        if (employeeName == null) {
+            employeeName = blankToNull(record.getUserName());
+        }
+
+        return new AttendanceRecordDto(
+                record.getId(),
+                blankToNull(record.getUserName()),
+                employeeName,
+                parseDate(record.getAttendanceDate()),
+                blankToNull(record.getAttendanceStatus()),
+                classifier.label(record.getAttendanceStatus()),
+                category.code(),
+                formatPunchTime(record.getPunchInTime()),
+                formatPunchTime(record.getPunchOutTime()),
+                blankToNull(record.getDuration()),
+                blankToNull(record.getL2Id()),
+                blankToNull(record.getL2Name()),
+                blankToNull(record.getL3Id()),
+                blankToNull(record.getL3Name()),
+                blankToNull(record.getL4Id()),
+                blankToNull(record.getL4Name()),
+                blankToNull(record.getL1Id()),
+                blankToNull(record.getL1Name()),
+                blankToNull(record.getL5Id()),
+                blankToNull(record.getL5Name()),
+                blankToNull(record.getPunchInLatitude()),
+                blankToNull(record.getPunchInLongitude()),
+                blankToNull(record.getPunchOutLatitude()),
+                blankToNull(record.getPunchOutLongitude()));
+    }
+
+    private DateRange resolveRange(LocalDate startDate, LocalDate endDate) {
+        if (startDate == null && endDate == null) {
+            LocalDate latest = parseDate(repository.findLatestDate());
+            return latest == null ? null : new DateRange(latest, latest);
+        }
+        LocalDate start = startDate != null ? startDate : endDate;
+        LocalDate end = endDate != null ? endDate : startDate;
+        if (start.isAfter(end)) {
+            throw new InvalidFilterException("startDate must be on or before endDate.");
+        }
+        return new DateRange(start, end);
+    }
+
+    private String requireId(String value, String parameterName) {
+        if (value == null || value.isBlank()) {
+            throw new InvalidFilterException(parameterName + " is required.");
+        }
+        return value.trim();
+    }
+
+    private String blankToNull(String value) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    private String normalizeSearch(String search) {
+        String value = blankToNull(search);
+        return value == null ? null : value.toLowerCase(Locale.ROOT);
+    }
+
+    /** Returns the exact value for the Specification, including the blank sentinel. */
+    private String normalizeRecordStatus(String status) {
+        StatusFilter filter = normalizeStatusFilter(status);
+        if (filter.mode() == 0) {
+            return null;
+        }
+        if (filter.mode() == 2) {
+            return AttendanceStatusClassifier.BLANK_STATUS_FILTER;
+        }
+        return filter.value();
+    }
+
+    private StatusFilter normalizeStatusFilter(String status) {
+        String value = blankToNull(status);
+        if (value == null) {
+            return new StatusFilter(0, null);
+        }
+        if (AttendanceStatusClassifier.BLANK_STATUS_FILTER.equalsIgnoreCase(value)) {
+            return new StatusFilter(2, null);
+        }
+        return new StatusFilter(1, value.toLowerCase(Locale.ROOT));
+    }
+
+    private AttendanceSummaryDto emptySummary(LocalDate startDate, LocalDate endDate) {
+        return new AttendanceSummaryDto(
+                startDate, endDate, 0, 0, 0, 0, 0, 0, 0, 0, 0, List.of());
+    }
+
+    private LocalDate parseDate(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        try {
+            return LocalDate.parse(value.trim());
+        } catch (DateTimeParseException ex) {
+            return null;
+        }
+    }
+
+    /**
+     * Punch times are stored as ISO local date-times (sometimes with micros).
+     * The UI only needs HH:mm, so normalise here and fall back to the raw value
+     * if an unexpected legacy format appears.
+     */
+    private String formatPunchTime(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        String raw = value.trim();
+        try {
+            return LocalDateTime.parse(raw).format(TIME_FORMAT);
+        } catch (DateTimeParseException ignored) {
+            // Try the other formats used by the export.
+        }
+        try {
+            return OffsetDateTime.parse(raw).toLocalTime().format(TIME_FORMAT);
+        } catch (DateTimeParseException ignored) {
+            // Try a plain time or a space-separated timestamp.
+        }
+        try {
+            return LocalTime.parse(raw).format(TIME_FORMAT);
+        } catch (DateTimeParseException ignored) {
+            // Return the original value below.
+        }
+        String spaced = raw.replace(' ', 'T');
+        try {
+            return LocalDateTime.parse(spaced).format(TIME_FORMAT);
+        } catch (DateTimeParseException ignored) {
+            return raw;
+        }
+    }
+
+    private record DateRange(LocalDate start, LocalDate end) {
+    }
+
+    private record StatusFilter(int mode, String value) {
+    }
+
+    private record CanonicalName(String id, String name, long useCount) {
+        private CanonicalName moreCommon(CanonicalName other) {
+            if (other.useCount > this.useCount) {
+                return other;
+            }
+            if (other.useCount == this.useCount
+                    && other.name.compareToIgnoreCase(this.name) < 0) {
+                return other;
+            }
+            return this;
+        }
+    }
+
+    private record StatusAccumulator(
+            String key,
+            String value,
+            String label,
+            Category category,
+            long count) {
+
+        private StatusAccumulator merge(StatusAccumulator other) {
+            return new StatusAccumulator(
+                    key,
+                    value,
+                    label,
+                    category,
+                    count + other.count);
+        }
+    }
+}

@@ -1,0 +1,41 @@
+# Java / Maven
+backend/target/
+backend/*.log
+backend/hs_err_pid*
+backend/replay_pid*
+
+# Node / Vite
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/pnpm-debug.log*
+
+# Local environment files (never commit real credentials)
+.env
+.env.local
+.env.*.local
+frontend/.env
+frontend/.env.local
+backend/.env
+backend/.env.local
+
+# IDE / editor
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.project
+.classpath
+.settings/
+
+# Operating system
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Large local design reference (kept on disk, not in source control)
+reference/*.mp4

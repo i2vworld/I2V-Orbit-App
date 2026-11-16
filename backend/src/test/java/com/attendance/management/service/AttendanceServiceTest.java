@@ -1,0 +1,332 @@
+package com.attendance.management.service;
+
+import com.attendance.management.dto.AttendanceMetaDto;
+import com.attendance.management.dto.AttendanceRecordDto;
+import com.attendance.management.dto.AttendanceSummaryDto;
+import com.attendance.management.dto.HierarchyNodeDto;
+import com.attendance.management.dto.PageResponse;
+import com.attendance.management.entity.AttendanceRecord;
+import com.attendance.management.exception.InvalidFilterException;
+import com.attendance.management.repository.AttendanceRepository;
+import com.attendance.management.repository.projection.HierarchyNameProjection;
+import com.attendance.management.repository.projection.HierarchyStatsProjection;
+import com.attendance.management.repository.projection.MetaProjection;
+import com.attendance.management.repository.projection.StatusCountProjection;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+
+import java.time.LocalDate;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class AttendanceServiceTest {
+
+    private static final String LATEST = "2026-09-29";
+
+    @Mock
+    private AttendanceRepository repository;
+
+    private AttendanceService service;
+
+    @BeforeEach
+    void setUp() {
+        service = new AttendanceService(repository, new AttendanceStatusClassifier());
+    }
+
+    @Test
+    void metaUsesRealLatestDateAndMergesBlankStatus() {
+        when(repository.findMeta()).thenReturn(new Meta(LATEST, LATEST, 167_421L, 1_111L));
+        when(repository.countAllStatuses()).thenReturn(List.of(
+                status("FullDay", 102_532L),
+                status("StartedWork", 35_359L),
+                status(null, 9_191L)
+        ));
+
+        AttendanceMetaDto meta = service.getMeta();
+
+        assertThat(meta.minDate()).isEqualTo(LocalDate.of(2026, 9, 29));
+        assertThat(meta.maxDate()).isEqualTo(LocalDate.of(2026, 9, 29));
+        assertThat(meta.latestDate()).isEqualTo(LocalDate.of(2026, 9, 29));
+        assertThat(meta.recordCount()).isEqualTo(167_421L);
+        assertThat(meta.employeeCount()).isEqualTo(1_111L);
+        assertThat(meta.statuses()).extracting(option -> option.value())
+                .contains("FullDay", "StartedWork", "__BLANK__");
+        assertThat(meta.statuses()).extracting(option -> option.label())
+                .contains("Not marked");
+    }
+
+    @Test
+    void unitsExcludeHistoricalNamesWithoutRecordsInTheDateRange() {
+        when(repository.findUnitNames()).thenReturn(List.of(
+                name("L2002", "West 1", 20L),
+                name("L2003", "Old Unit", 4L)
+        ));
+        when(repository.findUnitStats(
+                LATEST, LATEST,
+                List.of("fullday", "present", "halfday", "startedwork"),
+                "absent"
+        )).thenReturn(List.of(stats("L2002", 336L, 329L, 9L, 338L, 310L)));
+
+        List<HierarchyNodeDto> units = service.getUnits(
+                LocalDate.of(2026, 9, 29),
+                LocalDate.of(2026, 9, 29)
+        );
+
+        assertThat(units).hasSize(1);
+        HierarchyNodeDto unit = units.getFirst();
+        assertThat(unit.id()).isEqualTo("L2002");
+        assertThat(unit.name()).isEqualTo("West 1");
+        assertThat(unit.employeeCount()).isEqualTo(336L);
+        assertThat(unit.presentCount()).isEqualTo(329L);
+        assertThat(unit.absentCount()).isEqualTo(9L);
+        assertThat(unit.recordCount()).isEqualTo(338L);
+        assertThat(unit.presentPercent()).isEqualTo(97);
+        assertThat(unit.locationCount()).isEqualTo(310);
+        assertThat(units).extracting(HierarchyNodeDto::id).doesNotContain("L2003");
+    }
+
+    @Test
+    void missingDatesResolveToTheLatestDateInTheDatabase() {
+        when(repository.findLatestDate()).thenReturn(LATEST);
+        when(repository.findUnitNames()).thenReturn(List.of());
+        when(repository.findUnitStats(
+                LATEST, LATEST,
+                List.of("fullday", "present", "halfday", "startedwork"),
+                "absent"
+        )).thenReturn(List.of());
+
+        assertThat(service.getUnits(null, null)).isEmpty();
+
+        org.mockito.Mockito.verify(repository).findUnitStats(
+                LATEST, LATEST,
+                List.of("fullday", "present", "halfday", "startedwork"),
+                "absent"
+        );
+    }
+
+    @Test
+    void startDateAfterEndDateIsRejected() {
+        assertThatThrownBy(() -> service.getUnits(
+                LocalDate.of(2026, 9, 30),
+                LocalDate.of(2026, 9, 29)
+        ))
+                .isInstanceOf(InvalidFilterException.class)
+                .hasMessageContaining("startDate");
+    }
+
+    @Test
+    void summaryClassifiesRealStatusesAndKeepsUnknownsSeparate() {
+        when(repository.summarise(
+                LATEST, LATEST, null, null, null, 0, null, null
+        )).thenReturn(List.of(
+                status("FullDay", 2L),
+                status("StartedWork", 1L),
+                status("HalfDay", 1L),
+                status("Absent", 1L),
+                status(null, 1L),
+                status("Mystery", 1L)
+        ));
+        when(repository.countDistinctEmployees(
+                LATEST, LATEST, null, null, null, 0, null, null
+        )).thenReturn(4L);
+
+        AttendanceSummaryDto summary = service.getSummary(
+                null, null, null, null, null,
+                LocalDate.of(2026, 9, 29),
+                LocalDate.of(2026, 9, 29)
+        );
+
+        assertThat(summary.employeeCount()).isEqualTo(4L);
+        assertThat(summary.recordCount()).isEqualTo(7L);
+        assertThat(summary.presentCount()).isEqualTo(4L);
+        assertThat(summary.absentCount()).isEqualTo(1L);
+        assertThat(summary.halfDayCount()).isEqualTo(1L);
+        assertThat(summary.inProgressCount()).isEqualTo(1L);
+        assertThat(summary.notMarkedCount()).isEqualTo(1L);
+        assertThat(summary.unknownCount()).isEqualTo(1L);
+        assertThat(summary.presentPercent()).isEqualTo(57);
+        assertThat(summary.statusBreakdown()).extracting(item -> item.category())
+                .contains("present", "in_progress", "half_day", "absent", "not_marked", "unknown");
+    }
+
+    @Test
+    void recordsUseFormattedPunchTimesAndFallbackNames() throws Exception {
+        AttendanceRecord record = org.mockito.Mockito.mock(AttendanceRecord.class);
+        when(record.getId()).thenReturn("1");
+        when(record.getUserName()).thenReturn("1WZ013");
+        when(record.getUserFirstName()).thenReturn(" ");
+        when(record.getAttendanceDate()).thenReturn(LATEST);
+        when(record.getAttendanceStatus()).thenReturn("StartedWork");
+        when(record.getPunchInTime()).thenReturn("2026-09-29T09:06:12.123456");
+        when(record.getPunchOutTime()).thenReturn(null);
+        when(record.getDuration()).thenReturn("00:00");
+        when(record.getL2Id()).thenReturn("L2002");
+        when(record.getL2Name()).thenReturn("West 1");
+        when(record.getL3Id()).thenReturn("L30013");
+        when(record.getL3Name()).thenReturn("NASHIK");
+        when(record.getL4Id()).thenReturn("L400117");
+        when(record.getL4Name()).thenReturn("Nashik F&V");
+        when(record.getL5Id()).thenReturn("L50011");
+        when(record.getL5Name()).thenReturn("Yeola");
+        when(record.getL1Id()).thenReturn("INDIA");
+        when(record.getL1Name()).thenReturn("INDIA");
+        when(record.getPunchInLatitude()).thenReturn("19.606902");
+        when(record.getPunchInLongitude()).thenReturn("74.6312544");
+        when(record.getPunchOutLatitude()).thenReturn(" ");
+        when(record.getPunchOutLongitude()).thenReturn(null);
+
+        when(repository.findAll(
+                any(Specification.class),
+                any(Pageable.class)
+        )).thenReturn(new PageImpl<>(List.of(record), PageRequest.of(0, 20), 1));
+
+        PageResponse<AttendanceRecordDto> response = service.getRecords(
+                null, null, null, false, null, null,
+                LocalDate.of(2026, 9, 29),
+                LocalDate.of(2026, 9, 29),
+                0,
+                20
+        );
+
+        assertThat(response.totalElements()).isEqualTo(1);
+        AttendanceRecordDto dto = response.content().getFirst();
+        assertThat(dto.employeeName()).isEqualTo("1WZ013");
+        assertThat(dto.statusCategory()).isEqualTo("in_progress");
+        assertThat(dto.punchInTime()).isEqualTo("09:06");
+        assertThat(dto.punchOutTime()).isNull();
+        assertThat(dto.territoryName()).isEqualTo("Nashik F&V");
+        assertThat(dto.fotId()).isEqualTo("L50011");
+        assertThat(dto.fotName()).isEqualTo("Yeola");
+        assertThat(dto.countryName()).isEqualTo("INDIA");
+        assertThat(dto.punchInLatitude()).isEqualTo("19.606902");
+        assertThat(dto.punchInLongitude()).isEqualTo("74.6312544");
+        assertThat(dto.punchOutLatitude()).isNull();
+        assertThat(dto.punchOutLongitude()).isNull();
+    }
+
+    private MetaProjection meta(String min, String max, Long records, Long employees) {
+        return new Meta(min, max, records, employees);
+    }
+
+    private HierarchyNameProjection name(String id, String name, Long count) {
+        return new Name(id, name, count);
+    }
+
+    private HierarchyStatsProjection stats(
+            String id,
+            Long employees,
+            Long present,
+            Long absent,
+            Long records,
+            Long locationCount
+    ) {
+        return new Stats(id, employees, present, absent, records, locationCount);
+    }
+
+    private StatusCountProjection status(String status, Long count) {
+        return new Status(status, count);
+    }
+
+    private record Meta(String minDate, String maxDate, Long recordCount, Long employeeCount)
+            implements MetaProjection {
+        @Override
+        public String getMinDate() {
+            return minDate;
+        }
+
+        @Override
+        public String getMaxDate() {
+            return maxDate;
+        }
+
+        @Override
+        public Long getRecordCount() {
+            return recordCount;
+        }
+
+        @Override
+        public Long getEmployeeCount() {
+            return employeeCount;
+        }
+    }
+
+    private record Name(String id, String name, Long useCount) implements HierarchyNameProjection {
+        @Override
+        public String getId() {
+            return id;
+        }
+
+        @Override
+        public String getName() {
+            return name;
+        }
+
+        @Override
+        public Long getUseCount() {
+            return useCount;
+        }
+    }
+
+    private record Stats(
+            String id,
+            Long employeeCount,
+            Long presentCount,
+            Long absentCount,
+            Long recordCount,
+            Long locationCount
+    ) implements HierarchyStatsProjection {
+        @Override
+        public String getId() {
+            return id;
+        }
+
+        @Override
+        public Long getEmployeeCount() {
+            return employeeCount;
+        }
+
+        @Override
+        public Long getPresentCount() {
+            return presentCount;
+        }
+
+        @Override
+        public Long getAbsentCount() {
+            return absentCount;
+        }
+
+        @Override
+        public Long getRecordCount() {
+            return recordCount;
+        }
+
+        @Override
+        public Long getLocationCount() {
+            return locationCount;
+        }
+    }
+
+    private record Status(String status, Long recordCount) implements StatusCountProjection {
+        @Override
+        public String getStatus() {
+            return status;
+        }
+
+        @Override
+        public Long getRecordCount() {
+            return recordCount;
+        }
+    }
+}
