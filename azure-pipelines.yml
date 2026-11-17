@@ -30,7 +30,7 @@ steps:
   - task: AzureWebApp@1
     displayName: 'Deploy to groundops-i2v'
     inputs:
-      azureSubscription: 'sc-groundops-azure'
+      azureSubscription: 'attendance management'
       appType: 'webAppLinux'
       appName: 'groundops-i2v'
       package: '$(Build.SourcesDirectory)/backend/target/attendance-management-backend-1.0.0.jar'
