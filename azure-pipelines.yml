@@ -1,0 +1,37 @@
+
+trigger:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: ubuntu-24.04
+
+steps:
+  # Select Java 25 on the build agent
+  - task: JavaToolInstaller@0
+    displayName: 'Use Java 25'
+    inputs:
+      versionSpec: '25'
+      jdkArchitectureOption: 'x64'
+      jdkSourceOption: 'PreInstalled'
+
+  # Build Spring Boot application
+  - script: |
+      java -version
+      sed -i 's/\r$//' mvnw
+      chmod +x mvnw
+      ./mvnw -B clean package -DskipTests
+      test -f target/attendance-management-backend-1.0.0.jar
+    workingDirectory: '$(Build.SourcesDirectory)/backend'
+    displayName: 'Build Attendance Management Backend'
+
+  # Deploy executable JAR to Linux App Service
+  - task: AzureWebApp@1
+    displayName: 'Deploy to groundops-i2v'
+    inputs:
+      azureSubscription: 'sc-groundops-azure'
+      appType: 'webAppLinux'
+      appName: 'groundops-i2v'
+      package: '$(Build.SourcesDirectory)/backend/target/attendance-management-backend-1.0.0.jar'
+      startUpCommand: 'java -jar /home/site/wwwroot/attendance-management-backend-1.0.0.jar'
