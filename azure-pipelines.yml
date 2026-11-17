@@ -4,11 +4,15 @@ trigger:
     include:
       - main
 
+pr: none
+
 pool:
   vmImage: ubuntu-24.04
 
 steps:
-  # Select Java 25 on the build agent
+  - checkout: self
+    clean: true
+
   - task: JavaToolInstaller@0
     displayName: 'Use Java 25'
     inputs:
@@ -16,22 +20,37 @@ steps:
       jdkArchitectureOption: 'x64'
       jdkSourceOption: 'PreInstalled'
 
-  # Build Spring Boot application
   - script: |
+      set -e
+
       java -version
+      ./mvnw -version
+
       sed -i 's/\r$//' mvnw
       chmod +x mvnw
-      ./mvnw -B clean package -DskipTests
-      test -f target/attendance-management-backend-1.0.0.jar
-    workingDirectory: '$(Build.SourcesDirectory)/backend'
-    displayName: 'Build Attendance Management Backend'
 
-  # Deploy executable JAR to Linux App Service
+      ./mvnw -B clean package -DskipTests
+
+      test -f target/attendance-management-backend-1.0.0.jar
+      ls -lh target/attendance-management-backend-1.0.0.jar
+    workingDirectory: '$(Build.SourcesDirectory)/backend'
+    displayName: 'Build Spring Boot Application'
+
+  # Put the JAR inside a ZIP without extracting its contents.
+  - task: ArchiveFiles@2
+    displayName: 'Package JAR for Azure App Service'
+    inputs:
+      rootFolderOrFile: '$(Build.SourcesDirectory)/backend/target/attendance-management-backend-1.0.0.jar'
+      includeRootFolder: false
+      archiveType: zip
+      archiveFile: '$(Build.ArtifactStagingDirectory)/attendance-deploy.zip'
+      replaceExistingArchive: true
+
   - task: AzureWebApp@1
     displayName: 'Deploy to groundops-i2v'
     inputs:
-      azureSubscription: 'attendance management'
+      azureSubscription: 'sc-groundops-azure'
       appType: 'webAppLinux'
       appName: 'groundops-i2v'
-      package: '$(Build.SourcesDirectory)/backend/target/attendance-management-backend-1.0.0.jar'
+      package: '$(Build.ArtifactStagingDirectory)/attendance-deploy.zip'
       startUpCommand: 'java -jar /home/site/wwwroot/attendance-management-backend-1.0.0.jar'
