@@ -49,7 +49,7 @@ steps:
   - task: AzureWebApp@1
     displayName: 'Deploy to groundops-i2v'
     inputs:
-      azureSubscription: 'sc-groundops-azure'
+      azureSubscription: 'attenance management'
       appType: 'webAppLinux'
       appName: 'groundops-i2v'
       package: '$(Build.ArtifactStagingDirectory)/attendance-deploy.zip'
