@@ -21,6 +21,49 @@ steps:
       jdkArchitectureOption: 'x64'
       jdkSourceOption: 'PreInstalled'
 
+  # Configure Node.js for Vite
+  - task: NodeTool@0
+    displayName: 'Use Node.js 22'
+    inputs:
+      versionSpec: '22.x'
+
+  # Build React frontend
+  - script: |
+      set -e
+
+      echo "Node version:"
+      node --version
+      npm --version
+
+      echo "Install frontend dependencies:"
+      npm ci
+
+      echo "Build React frontend for Azure:"
+      VITE_API_URL=/api npm run build
+
+      echo "Verify frontend build:"
+      test -f dist/index.html
+      find dist -maxdepth 2 -type f | head -40
+    workingDirectory: '$(Build.SourcesDirectory)/frontend'
+    displayName: 'Build React Frontend'
+
+  # Copy React files into Spring Boot static resources
+  - script: |
+      set -e
+
+      echo "Prepare Spring Boot static folder:"
+      rm -rf src/main/resources/static
+      mkdir -p src/main/resources/static
+
+      echo "Copy React build:"
+      cp -a "$(Build.SourcesDirectory)/frontend/dist/." src/main/resources/static/
+
+      echo "Verify copied frontend:"
+      test -f src/main/resources/static/index.html
+      find src/main/resources/static -maxdepth 2 -type f | head -40
+    workingDirectory: '$(Build.SourcesDirectory)/backend'
+    displayName: 'Copy Frontend into Spring Boot'
+
   # Build and inspect Spring Boot application
   - script: |
       set -e
@@ -44,8 +87,11 @@ steps:
       test -f "$JAR"
       ls -lh "$JAR"
 
-      echo "Checking all packaged Azure and MSAL dependencies:"
-      jar tf "$JAR" | grep -Ei 'azure|msal|microsoft' || true
+      echo "Verify React index.html is packaged:"
+      jar tf "$JAR" | grep 'BOOT-INF/classes/static/index.html'
+
+      echo "Verify frontend assets are packaged:"
+      jar tf "$JAR" | grep 'BOOT-INF/classes/static/assets/' | head -20
 
       echo "Checking Azure Identity:"
       jar tf "$JAR" | grep 'BOOT-INF/lib/azure-identity-' || true
@@ -53,13 +99,10 @@ steps:
       echo "Checking MSAL4J:"
       jar tf "$JAR" | grep 'BOOT-INF/lib/msal4j-' || true
 
-      echo "Checking Azure Core HTTP Netty:"
-      jar tf "$JAR" | grep 'BOOT-INF/lib/azure-core-http-netty-' || true
-
       echo "JAR SHA256:"
       sha256sum "$JAR"
 
-      echo "Build completed."
+      echo "Build completed successfully."
     workingDirectory: '$(Build.SourcesDirectory)/backend'
     displayName: 'Build and Verify Spring Boot JAR'
 
@@ -107,10 +150,10 @@ steps:
 
   # Deploy to Azure App Service
   - task: AzureWebApp@1
-    displayName: 'Deploy to groundops-i2v'
+    displayName: 'Deploy Attendance Management System'
     inputs:
       azureSubscription: 'attendance management'
       appType: 'webAppLinux'
-      appName: 'groundops-i2v'
+      appName: 'groundops-i2v-dmeycteahfa6hqfs'
       package: '$(Build.ArtifactStagingDirectory)/attendance-deploy.zip'
       startUpCommand: 'java -jar /home/site/wwwroot/attendance-management-backend-1.0.0.jar'
