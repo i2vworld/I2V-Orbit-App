@@ -154,6 +154,6 @@ steps:
     inputs:
       azureSubscription: 'attendance management'
       appType: 'webAppLinux'
-      appName: 'groundops-i2v-dmeycteahfa6hqfs'
+      appName: 'groundops-i2v'
       package: '$(Build.ArtifactStagingDirectory)/attendance-deploy.zip'
       startUpCommand: 'java -jar /home/site/wwwroot/attendance-management-backend-1.0.0.jar'
