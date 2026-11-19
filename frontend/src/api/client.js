@@ -1,6 +1,34 @@
 const configuredBase = import.meta.env.VITE_API_URL || 'http://localhost:8080/api'
 export const API_BASE = configuredBase.replace(/\/+$/, '')
 
+// Reuse identical GET results during page navigation. This avoids rescanning
+// the unindexed Azure heap when users switch between tabs and return within
+// the freshness window. Successful writes invalidate the cache immediately.
+const GET_CACHE_TTL_MS = 90_000
+const GET_CACHE_MAX_ENTRIES = 100
+const getCache = new Map()
+
+function cacheGet(key) {
+  const entry = getCache.get(key)
+  if (!entry) return undefined
+  if (entry.expiresAt <= Date.now()) {
+    getCache.delete(key)
+    return undefined
+  }
+  // LRU: refresh the insertion order for a cache hit.
+  getCache.delete(key)
+  getCache.set(key, entry)
+  return entry.payload
+}
+
+function cacheSet(key, payload) {
+  getCache.delete(key)
+  getCache.set(key, { payload, expiresAt: Date.now() + GET_CACHE_TTL_MS })
+  while (getCache.size > GET_CACHE_MAX_ENTRIES) {
+    getCache.delete(getCache.keys().next().value)
+  }
+}
+
 export class ApiError extends Error {
   constructor(message, status = 0, details = null) {
     super(message)
@@ -14,18 +42,36 @@ function buildQuery(params = {}) {
   const searchParams = new URLSearchParams()
   Object.entries(params).forEach(([key, value]) => {
     if (value === null || value === undefined || value === '') return
+    if (Array.isArray(value)) {
+      value.forEach((item) => {
+        if (item === null || item === undefined || item === '') return
+        searchParams.append(key, String(item))
+      })
+      return
+    }
     searchParams.set(key, String(value))
   })
   const query = searchParams.toString()
   return query ? `?${query}` : ''
 }
 
-async function request(path, { signal } = {}) {
+async function request(path, { method = 'GET', body, signal } = {}) {
+  const cacheKey = `${API_BASE}${path}`
+  const cacheable = method === 'GET'
+  if (cacheable) {
+    const cached = cacheGet(cacheKey)
+    if (cached !== undefined) return cached
+  }
+
   let response
   try {
-    response = await fetch(`${API_BASE}${path}`, {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
+    response = await fetch(cacheKey, {
+      method,
+      headers: {
+        Accept: 'application/json',
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
       signal,
     })
   } catch (error) {
@@ -49,9 +95,19 @@ async function request(path, { signal } = {}) {
 
   if (!response.ok) {
     const detail = payload?.detail || payload?.message || payload?.title
-    const message =
+    let message =
       detail || `The attendance API returned an error (HTTP ${response.status}).`
+    if (response.status >= 500) {
+      message =
+        'The database could not be reached — your internet IP may not be allowed by the Azure firewall. Add your current IP (api.ipify.org) on the Azure SQL server and try again.'
+    }
     throw new ApiError(message, response.status, payload)
+  }
+
+  if (cacheable) {
+    cacheSet(cacheKey, payload)
+  } else {
+    getCache.clear()
   }
 
   return payload
@@ -249,5 +305,155 @@ export const attendanceApi = {
       })}`,
       { signal },
     )
+  },
+}
+
+/**
+ * Activities workspace over dbo.GeneralActivities (read-only GET endpoints).
+ */
+export const activitiesApi = {
+  meta(signal) {
+    return request('/activities/meta', { signal })
+  },
+
+  list(
+    { startDate, endDate, unit, squad, territory, fot, activityTypes, page, size },
+    signal,
+  ) {
+    return request(
+      `/activities${buildQuery({
+        startDate,
+        endDate,
+        unit,
+        squad,
+        territory,
+        fot,
+        activityTypes,
+        page,
+        size,
+      })}`,
+      { signal },
+    )
+  },
+
+  summary({ startDate, endDate, unit, squad, territory, fot, activityTypes }, signal) {
+    return request(
+      `/activities/summary${buildQuery({
+        startDate,
+        endDate,
+        unit,
+        squad,
+        territory,
+        fot,
+        activityTypes,
+      })}`,
+      { signal },
+    )
+  },
+}
+
+/**
+ * Admin catalog endpoints (Products, Lookups, Geo) — small read-only tables
+ * over dbo.Brand, dbo.LookupCategory, dbo.Lookup and dbo.L2-L5.
+ */
+export const adminApi = {
+  brands(signal) {
+    return request('/admin/brands', { signal })
+  },
+
+  lookupCategories(signal) {
+    return request('/admin/lookup-categories', { signal })
+  },
+
+  lookupItems(signal) {
+    return request('/admin/lookup-items', { signal })
+  },
+
+  geo(level, signal) {
+    return request(`/admin/geo${buildQuery({ level })}`, { signal })
+  },
+
+  users(signal) {
+    return request('/admin/users', { signal })
+  },
+
+  userRoles(signal) {
+    return request('/admin/user-roles', { signal })
+  },
+
+  roles(signal) {
+    return request('/admin/roles', { signal })
+  },
+
+  modules(signal) {
+    return request('/admin/modules', { signal })
+  },
+
+  features(signal) {
+    return request('/admin/features', { signal })
+  },
+
+  createBrand(payload) {
+    return request('/admin/brands', { method: 'POST', body: payload })
+  },
+  updateBrand(id, payload) {
+    return request(`/admin/brands/${encodeURIComponent(id)}`, { method: 'PUT', body: payload })
+  },
+  createGeo(level, payload) {
+    return request(`/admin/geo/${level}`, { method: 'POST', body: payload })
+  },
+  updateGeo(level, id, payload) {
+    return request(`/admin/geo/${level}/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: payload,
+    })
+  },
+  createLookupCategory(payload) {
+    return request('/admin/lookup-categories', { method: 'POST', body: payload })
+  },
+  updateLookupCategory(id, payload) {
+    return request(`/admin/lookup-categories/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: payload,
+    })
+  },
+  createLookupItem(payload) {
+    return request('/admin/lookup-items', { method: 'POST', body: payload })
+  },
+  updateLookupItem(id, payload) {
+    return request(`/admin/lookup-items/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: payload,
+    })
+  },
+  createModule(payload) {
+    return request('/admin/modules', { method: 'POST', body: payload })
+  },
+  updateModule(id, payload) {
+    return request(`/admin/modules/${encodeURIComponent(id)}`, { method: 'PUT', body: payload })
+  },
+  createFeature(payload) {
+    return request('/admin/features', { method: 'POST', body: payload })
+  },
+  updateFeature(id, payload) {
+    return request(`/admin/features/${encodeURIComponent(id)}`, { method: 'PUT', body: payload })
+  },
+  createRole(payload) {
+    return request('/admin/roles', { method: 'POST', body: payload })
+  },
+  updateRole(id, payload) {
+    return request(`/admin/roles/${encodeURIComponent(id)}`, { method: 'PUT', body: payload })
+  },
+  createUser(payload) {
+    return request('/admin/users', { method: 'POST', body: payload })
+  },
+  updateUser(id, payload) {
+    return request(`/admin/users/${encodeURIComponent(id)}`, { method: 'PUT', body: payload })
+  },
+  resetUserPassword(id, password) {
+    return request(`/admin/users/${encodeURIComponent(id)}/password`, {
+      method: 'PUT',
+      body: { password },
+    })
   },
 }

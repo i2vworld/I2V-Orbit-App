@@ -1,0 +1,497 @@
+package com.attendance.management.service;
+
+import com.attendance.management.dto.AdminUserInput;
+import com.attendance.management.dto.BrandDto;
+import com.attendance.management.dto.CatalogRowDto;
+import com.attendance.management.dto.RoleDto;
+import com.attendance.management.exception.InvalidFilterException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
+
+/**
+ * Real, parameterized writes for the Admin workspace (Users, Roles, Brands,
+ * Geo, Lookups, Modules and Features). There is no DELETE anywhere: records
+ * can be added and edited only, exactly like the source administration UI.
+ */
+@Service
+public class AdminWriteService {
+
+    private static final DateTimeFormatter NOW_FORMAT =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSZ");
+
+    private final JdbcTemplate jdbc;
+
+    public AdminWriteService(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Brands                                                              */
+    /* ------------------------------------------------------------------ */
+
+    @Transactional
+    public void saveBrand(String id, BrandDto input) {
+        String name = requireText(input.name(), "Please enter Brand Name", 200);
+        String category = optionalText(input.category(), 200);
+        String segment = optionalText(input.segment(), 200);
+        String active = input.active() ? "1" : "0";
+
+        if (isBlank(id)) {
+            String key = newRowId();
+            String brandId = nextId("SELECT MAX(TRY_CAST(SUBSTRING(BrandId, 3, 10) AS INT)) FROM dbo.Brand",
+                    "BR%04d");
+            jdbc.update("""
+                    INSERT INTO dbo.Brand
+                    (_id, BrandId, BrandName, ProductCategoryName, ProductSegment, IsActive,
+                     CreatedBy, CreatedDate)
+                    VALUES (?, ?, ?, ?, ?, ?, 'Admin', ?)
+                    """,
+                    key, brandId, jsonText(name), jsonText(category), jsonText(segment),
+                    active, nowIso());
+            return;
+        }
+
+        int updated = jdbc.update("""
+                UPDATE dbo.Brand
+                SET BrandName = ?, ProductCategoryName = ?, ProductSegment = ?, IsActive = ?,
+                    UpdatedBy = 'Admin', UpdatedDate = ?
+                WHERE _id = ?
+                """,
+                jsonText(name), jsonText(category), jsonText(segment), active, nowIso(), id);
+        requireUpdated(updated, "Brand");
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Geo (units = L2, squads = L3, territories = L4, fots = L5)          */
+    /* ------------------------------------------------------------------ */
+
+    @Transactional
+    public void saveGeo(String level, String id, CatalogRowDto input) {
+        String name = requireText(input.name(), "Please enter a name", 200);
+        String code = optionalText(input.code(), 100);
+        String parent = requireText(input.parent(), "Please select the parent record", 200);
+        String active = input.active() ? "1" : "0";
+        boolean create = isBlank(id);
+
+        switch (normaliseLevel(level)) {
+            case "units" -> {
+                String parentId = lookup("SELECT TOP 1 L1Id FROM dbo.L2 WHERE L1Name = ? AND L1Id <> ''", parent);
+                if (create) {
+                    String key = newRowId();
+                    String rowId = nextId("SELECT MAX(TRY_CAST(SUBSTRING(L2Id, 3, 10) AS INT)) FROM dbo.L2", "L2%04d");
+                    jdbc.update("""
+                            INSERT INTO dbo.L2 (_id, L1Id, L1Name, L2Id, L2Name, ShortCode, IsActive,
+                                                CreatedBy, CreatedDate)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, 'Admin', ?)
+                            """, key, parentId, parent, rowId, name, code, active, nowIso());
+                } else {
+                    requireUpdated(jdbc.update("""
+                            UPDATE dbo.L2 SET L1Id = ?, L1Name = ?, L2Name = ?, ShortCode = ?,
+                                              IsActive = ?, UpdatedBy = 'Admin', UpdatedDate = ?
+                            WHERE _id = ?
+                            """, parentId, parent, name, code, active, nowIso(), id), "Unit");
+                }
+            }
+            case "squads" -> {
+                String parentId = lookup("SELECT TOP 1 L2Id FROM dbo.L2 WHERE L2Name = ?", parent);
+                if (create) {
+                    String key = newRowId();
+                    String rowId = nextId("SELECT MAX(TRY_CAST(SUBSTRING(L3Id, 3, 10) AS INT)) FROM dbo.L3", "L3%05d");
+                    jdbc.update("""
+                            INSERT INTO dbo.L3 (_id, L2Id, L2Name, L3Id, L3Name, L3ErpCode, IsActive,
+                                                CreatedBy, CreatedDate)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, 'Admin', ?)
+                            """, key, parentId, parent, rowId, name, code, active, nowIso());
+                } else {
+                    requireUpdated(jdbc.update("""
+                            UPDATE dbo.L3 SET L2Id = ?, L2Name = ?, L3Name = ?, L3ErpCode = ?,
+                                              IsActive = ?, UpdatedBy = 'Admin', UpdatedDate = ?
+                            WHERE _id = ?
+                            """, parentId, parent, name, code, active, nowIso(), id), "Squad");
+                }
+            }
+            case "territories" -> {
+                String parentId = lookup("SELECT TOP 1 L3Id FROM dbo.L3 WHERE L3Name = ?", parent);
+                if (create) {
+                    String key = newRowId();
+                    String rowId = nextId("SELECT MAX(TRY_CAST(SUBSTRING(L4Id, 3, 10) AS INT)) FROM dbo.L4", "L4%05d");
+                    jdbc.update("""
+                            INSERT INTO dbo.L4 (_id, L3Id, L3Name, L4Id, L4Name, L4ErpCode, IsActive,
+                                                CreatedBy, CreatedDate)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, 'Admin', ?)
+                            """, key, parentId, parent, rowId, name, code, active, nowIso());
+                } else {
+                    requireUpdated(jdbc.update("""
+                            UPDATE dbo.L4 SET L3Id = ?, L3Name = ?, L4Name = ?, L4ErpCode = ?,
+                                              IsActive = ?, UpdatedBy = 'Admin', UpdatedDate = ?
+                            WHERE _id = ?
+                            """, parentId, parent, name, code, active, nowIso(), id), "Territory");
+                }
+            }
+            case "fots" -> {
+                String parentId = lookup("SELECT TOP 1 L4Id FROM dbo.L4 WHERE L4Name = ?", parent);
+                if (create) {
+                    String key = newRowId();
+                    String rowId = nextId("SELECT MAX(TRY_CAST(SUBSTRING(L5Id, 3, 10) AS INT)) FROM dbo.L5", "L5%04d");
+                    jdbc.update("""
+                            INSERT INTO dbo.L5 (_id, L4Id, L4Name, L5Id, L5Name, L5ErpCode, IsActive,
+                                                CreatedBy, CreatedDate)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, 'Admin', ?)
+                            """, key, parentId, parent, rowId, name, code, active, nowIso());
+                } else {
+                    requireUpdated(jdbc.update("""
+                            UPDATE dbo.L5 SET L4Id = ?, L4Name = ?, L5Name = ?, L5ErpCode = ?,
+                                              IsActive = ?, UpdatedBy = 'Admin', UpdatedDate = ?
+                            WHERE _id = ?
+                            """, parentId, parent, name, code, active, nowIso(), id), "FOT");
+                }
+            }
+            default -> throw new InvalidFilterException(
+                    "Unknown geo level '" + level + "'. Use units, squads, territories or fots.");
+        }
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Lookups                                                             */
+    /* ------------------------------------------------------------------ */
+
+    @Transactional
+    public void saveLookupCategory(String id, CatalogRowDto input) {
+        String name = requireText(input.name(), "Please enter Lookup Category Name", 200);
+        String active = input.active() ? "1" : "0";
+
+        if (isBlank(id)) {
+            String key = newRowId();
+            String rowId = nextId(
+                    "SELECT MAX(TRY_CAST(SUBSTRING(LookupCategoryId, 3, 10) AS INT)) FROM dbo.LookupCategory",
+                    "LC%04d");
+            jdbc.update("""
+                    INSERT INTO dbo.LookupCategory
+                    (_id, LookupCategoryId, LookupCategoryName, IsActive, CreatedBy, CreatedDate)
+                    VALUES (?, ?, ?, ?, 'Admin', ?)
+                    """, key, rowId, name, active, nowIso());
+            return;
+        }
+
+        requireUpdated(jdbc.update("""
+                UPDATE dbo.LookupCategory SET LookupCategoryName = ?, IsActive = ?,
+                                              UpdatedBy = 'Admin', UpdatedDate = ?
+                WHERE _id = ?
+                """, name, active, nowIso(), id), "Lookup category");
+    }
+
+    @Transactional
+    public void saveLookupItem(String id, CatalogRowDto input) {
+        String parent = requireText(input.parent(), "Please select a Lookup category", 200);
+        String name = requireText(input.name(), "Please enter Value", 200);
+        String code = optionalText(input.code(), 100);
+        String active = input.active() ? "1" : "0";
+        String categoryId = lookup(
+                "SELECT TOP 1 LookupCategoryId FROM dbo.LookupCategory WHERE LookupCategoryName = ?",
+                parent);
+
+        if (isBlank(id)) {
+            String key = newRowId();
+            jdbc.update("""
+                    INSERT INTO dbo.Lookup
+                    (_id, LookupCategoryId, LookupCategoryName, ItemId, en, IsActive,
+                     CreatedBy, CreatedDate)
+                    VALUES (?, ?, ?, ?, ?, ?, 'Admin', ?)
+                    """, key, categoryId, parent, code, name, active, nowIso());
+            return;
+        }
+
+        requireUpdated(jdbc.update("""
+                UPDATE dbo.Lookup SET LookupCategoryId = ?, LookupCategoryName = ?, ItemId = ?,
+                                      en = ?, IsActive = ?, UpdatedBy = 'Admin', UpdatedDate = ?
+                WHERE _id = ?
+                """, categoryId, parent, code, name, active, nowIso(), id), "Lookup value");
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Modules & features                                                  */
+    /* ------------------------------------------------------------------ */
+
+    @Transactional
+    public void saveModule(String id, CatalogRowDto input) {
+        String name = requireText(input.name(), "Please enter Module Name", 200);
+        String active = input.active() ? "1" : "0";
+
+        if (isBlank(id)) {
+            String key = newRowId();
+            String rowId = nextId(
+                    "SELECT MAX(TRY_CAST(SUBSTRING(ModuleId, 3, 10) AS INT)) FROM dbo.Module", "MO%04d");
+            jdbc.update("""
+                    INSERT INTO dbo.Module (_id, ModuleId, ModuleName, IsActive, CreatedBy, CreatedDate)
+                    VALUES (?, ?, ?, ?, 'Admin', ?)
+                    """, key, rowId, name, active, nowIso());
+            return;
+        }
+
+        requireUpdated(jdbc.update("""
+                UPDATE dbo.Module SET ModuleName = ?, IsActive = ?,
+                                      UpdatedBy = 'Admin', UpdatedDate = ?
+                WHERE _id = ?
+                """, name, active, nowIso(), id), "Module");
+    }
+
+    @Transactional
+    public void saveFeature(String id, CatalogRowDto input) {
+        String parent = requireText(input.parent(), "Please select a Module", 200);
+        String name = requireText(input.name(), "Please enter Feature Name", 200);
+        String code = requireText(input.code(), "Please enter Alias Feature Id", 200);
+        String active = input.active() ? "1" : "0";
+        String moduleId = lookup("SELECT TOP 1 ModuleId FROM dbo.Module WHERE ModuleName = ?", parent);
+
+        if (isBlank(id)) {
+            String key = newRowId();
+            String rowId = nextId(
+                    "SELECT MAX(TRY_CAST(SUBSTRING(FeatureId, 3, 10) AS INT)) FROM dbo.Feature", "FT%04d");
+            jdbc.update("""
+                    INSERT INTO dbo.Feature
+                    (_id, ModuleId, ModuleName, FeatureId, FeatureName, AliasFeatureId, IsActive,
+                     CreatedBy, CreatedDate)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, 'Admin', ?)
+                    """, key, moduleId, parent, rowId, name, code, active, nowIso());
+            return;
+        }
+
+        requireUpdated(jdbc.update("""
+                UPDATE dbo.Feature SET ModuleId = ?, ModuleName = ?, FeatureName = ?,
+                                       AliasFeatureId = ?, IsActive = ?,
+                                       UpdatedBy = 'Admin', UpdatedDate = ?
+                WHERE _id = ?
+                """, moduleId, parent, name, code, active, nowIso(), id), "Feature");
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Roles                                                               */
+    /* ------------------------------------------------------------------ */
+
+    @Transactional
+    public void saveRole(String id, RoleDto input) {
+        String name = requireText(input.name(), "Please enter Role Name", 200);
+        String geoLevel = optionalText(input.geoLevel(), 100);
+        String active = input.active() ? "1" : "0";
+
+        if (isBlank(id)) {
+            String key = newRowId();
+            String rowId = nextId(
+                    "SELECT MAX(TRY_CAST(SUBSTRING(RoleId, 3, 10) AS INT)) FROM dbo.Role", "RL%06d");
+            jdbc.update("""
+                    INSERT INTO dbo.Role
+                    (_id, RoleId, RoleName, HighestSalesAreaLevelAccessField, IsActive,
+                     CreatedBy, CreatedDate)
+                    VALUES (?, ?, ?, ?, ?, 'Admin', ?)
+                    """, key, rowId, name, geoLevel, active, nowIso());
+            return;
+        }
+
+        String previousName = jdbc.query(
+                "SELECT RoleName FROM dbo.Role WHERE _id = ?",
+                rs -> rs.next() ? rs.getString(1) : null,
+                id);
+        if (previousName == null) {
+            throw new InvalidFilterException("Role not found.");
+        }
+
+        requireUpdated(jdbc.update("""
+                UPDATE dbo.Role SET RoleName = ?, HighestSalesAreaLevelAccessField = ?,
+                                    IsActive = ?, UpdatedBy = 'Admin', UpdatedDate = ?
+                WHERE _id = ?
+                """, name, geoLevel, active, nowIso(), id), "Role");
+
+        // Keep the denormalised copy on the users in sync when renaming.
+        if (!previousName.equals(name)) {
+            jdbc.update("UPDATE dbo.UserDetails SET RoleName = ? WHERE RoleName = ?", name, previousName);
+        }
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Users                                                               */
+    /* ------------------------------------------------------------------ */
+
+    @Transactional
+    public void saveUser(String id, AdminUserInput input) {
+        String userName = requireText(input.userName(), "Please enter User Name", 100);
+        String firstName = requireText(input.firstName(), "Please enter First Name", 200);
+        String lastName = optionalText(input.lastName(), 200);
+        String mobile = requireText(input.mobile(), "Please enter Mobile", 30);
+        String role = requireText(input.role(), "Please select a Role", 200);
+        String version = optionalText(input.version(), 50);
+        String greytHR = optionalText(input.greytHR(), 50);
+        String doj = storeDate(input.doj());
+        String resign = storeDate(input.resignDate());
+        String active = input.active() ? "1" : "0";
+        String password = optionalText(input.password(), 200);
+        String roleId = lookup("SELECT TOP 1 RoleId FROM dbo.Role WHERE RoleName = ?", role);
+
+        String duplicateSql = """
+                SELECT COUNT(*) FROM dbo.UserDetails
+                WHERE LOWER(LTRIM(RTRIM(UserName))) = LOWER(?) AND _id <> ?
+                """;
+        Integer duplicates = jdbc.queryForObject(duplicateSql, Integer.class, userName, id == null ? "" : id);
+        if (duplicates != null && duplicates > 0) {
+            throw new InvalidFilterException("A user with this user name already exists.");
+        }
+
+        if (isBlank(id)) {
+            String key = newRowId();
+            jdbc.update("""
+                    INSERT INTO dbo.UserDetails
+                    (_id, UserName, FirstName, LastName, Mobile, Password, RoleId, RoleName,
+                     VersionNo, DateOfJoining, DateOfResignOrBreak, GreytHR, IsActive,
+                     TenantId, TenantName, CreatedBy, CreatedDate)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', '', 'Admin', ?)
+                    """,
+                    key, userName, firstName, lastName, mobile, password == null ? "" : password,
+                    roleId, role, version, doj, resign, greytHR, active, nowIso());
+            return;
+        }
+
+        int updated;
+        if (password != null) {
+            updated = jdbc.update("""
+                    UPDATE dbo.UserDetails
+                    SET UserName = ?, FirstName = ?, LastName = ?, Mobile = ?, Password = ?,
+                        RoleId = ?, RoleName = ?, VersionNo = ?, DateOfJoining = ?,
+                        DateOfResignOrBreak = ?, GreytHR = ?, IsActive = ?,
+                        UpdatedBy = 'Admin', UpdatedDate = ?
+                    WHERE _id = ?
+                    """,
+                    userName, firstName, lastName, mobile, password, roleId, role, version,
+                    doj, resign, greytHR, active, nowIso(), id);
+        } else {
+            updated = jdbc.update("""
+                    UPDATE dbo.UserDetails
+                    SET UserName = ?, FirstName = ?, LastName = ?, Mobile = ?,
+                        RoleId = ?, RoleName = ?, VersionNo = ?, DateOfJoining = ?,
+                        DateOfResignOrBreak = ?, GreytHR = ?, IsActive = ?,
+                        UpdatedBy = 'Admin', UpdatedDate = ?
+                    WHERE _id = ?
+                    """,
+                    userName, firstName, lastName, mobile, roleId, role, version,
+                    doj, resign, greytHR, active, nowIso(), id);
+        }
+        requireUpdated(updated, "User");
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Helpers                                                             */
+    /* ------------------------------------------------------------------ */
+
+    /** Admin → Users lock action: only the password column is changed. */
+    @Transactional
+    public void resetPassword(String id, String password) {
+        if (isBlank(id)) {
+            throw new InvalidFilterException("A user is required.");
+        }
+        String value = requireText(password, "Please enter Password", 200);
+        int updated = jdbc.update("""
+                UPDATE dbo.UserDetails
+                SET Password = ?, UpdatedBy = 'Admin', UpdatedDate = ?
+                WHERE _id = ?
+                """, value, nowIso(), id);
+        requireUpdated(updated, "User");
+    }
+
+    private static String normaliseLevel(String level) {
+        if (level == null || level.isBlank()) {
+            throw new InvalidFilterException("A geo level is required.");
+        }
+        return level.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private String lookup(String sql, String value) {
+        try {
+            String id = jdbc.queryForObject(sql, String.class, value);
+            return id == null ? "" : id;
+        } catch (org.springframework.dao.DataAccessException ex) {
+            return "";
+        }
+    }
+
+    private String nextId(String maxSql, String format) {
+        Integer max = jdbc.queryForObject(maxSql, Integer.class);
+        int next = (max == null ? 0 : max) + 1;
+        return String.format(format, next);
+    }
+
+    private static String newRowId() {
+        // Unique numeric string with the same shape as the Mongo ObjectId
+        // decimals used by the source export (no reliance on the DB sequence).
+        String id;
+        do {
+            id = String.valueOf(System.currentTimeMillis())
+                    + String.format("%03d", ThreadLocalRandom.current().nextInt(0, 1000));
+        } while (id.length() < 16);
+        return id;
+    }
+
+    private static String nowIso() {
+        return java.time.OffsetDateTime.now().format(NOW_FORMAT);
+    }
+
+    /** yyyy-MM-dd (from the date picker) -> IST midnight stored as UTC 18:30. */
+    static String storeDate(String isoDay) {
+        if (isoDay == null || isoDay.isBlank()) {
+            return "";
+        }
+        String trimmed = isoDay.trim();
+        if (!trimmed.matches("\\d{4}-\\d{2}-\\d{2}")) {
+            return "";
+        }
+        LocalDate date = LocalDate.parse(trimmed);
+        return date.minusDays(1) + "T18:30:00.000+0000";
+    }
+
+    private static String jsonText(String value) {
+        if (value == null) {
+            return "";
+        }
+        String escaped = value.replace("\\", "\\\\").replace("\"", "\\\"");
+        return "{\"en\":\"" + escaped + "\"}";
+    }
+
+    private static String requireText(String value, String message, int maxLength) {
+        String trimmed = value == null ? null : value.trim();
+        if (trimmed == null || trimmed.isEmpty()) {
+            throw new InvalidFilterException(message);
+        }
+        if (trimmed.length() > maxLength) {
+            throw new InvalidFilterException(message + " (too long)");
+        }
+        return trimmed;
+    }
+
+    private static String optionalText(String value, int maxLength) {
+        String trimmed = value == null ? null : value.trim();
+        if (trimmed == null || trimmed.isEmpty()) {
+            return "";
+        }
+        return trimmed.substring(0, Math.min(trimmed.length(), maxLength));
+    }
+
+    private static void requireUpdated(int rows, String label) {
+        if (rows == 0) {
+            throw new InvalidFilterException(label + " not found.");
+        }
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
+    }
+
+    /* Kept for symmetry with the DTO records used by the controller. */
+    public Map<String, Object> saved() {
+        return Map.of("saved", true);
+    }
+}

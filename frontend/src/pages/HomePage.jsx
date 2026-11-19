@@ -226,7 +226,7 @@ export default function HomePage() {
           <div className="home-coming-soon">
             <span>More modules</span>
             <p>
-              Expense, HR Supplies, Activities, Demo, Map and Admin are visible in the
+              Expense, HO Supplies, Activities, Demo, Map and Admin are visible in the
               sidebar and marked as coming soon.
             </p>
           </div>

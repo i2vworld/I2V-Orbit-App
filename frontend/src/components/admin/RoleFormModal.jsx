@@ -1,19 +1,21 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ShieldCheck } from 'lucide-react'
+import { adminApi } from '../../api/client'
 
 const GEO_LEVELS = ['COUNTRY', 'UNITS', 'SQUADS', 'TERRITORIES', 'FOT']
 
-export default function RoleFormModal({ mode, roleName, onClose }) {
+export default function RoleFormModal({ mode, role, onClose, onSaved }) {
   const [form, setForm] = useState({
-    role: mode === 'edit' ? roleName : '',
-    geoLevel: '',
-    active: true,
+    role: role?.name || '',
+    geoLevel: role?.geoLevel || '',
+    active: role ? role.active !== false : true,
   })
+  const [error, setError] = useState(null)
+  const [saving, setSaving] = useState(false)
 
   useEffect(() => {
     const onKeyDown = (event) => {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape' && !saving) onClose()
     }
     window.addEventListener('keydown', onKeyDown)
     const previousOverflow = document.body.style.overflow
@@ -22,14 +24,45 @@ export default function RoleFormModal({ mode, roleName, onClose }) {
       window.removeEventListener('keydown', onKeyDown)
       document.body.style.overflow = previousOverflow
     }
-  }, [onClose])
+  }, [onClose, saving])
+
+  const handleSave = async () => {
+    if (saving) return
+    if (!form.role.trim()) {
+      setError('Please enter Role Name')
+      return
+    }
+    if (!form.geoLevel) {
+      setError('Please select the highest geo level access')
+      return
+    }
+
+    setSaving(true)
+    setError(null)
+    const payload = {
+      name: form.role.trim(),
+      geoLevel: form.geoLevel,
+      active: Boolean(form.active),
+    }
+    try {
+      if (mode === 'edit' && role?.id) {
+        await adminApi.updateRole(role.id, payload)
+      } else {
+        await adminApi.createRole(payload)
+      }
+      onSaved?.()
+    } catch (saveError) {
+      setError(saveError?.message || 'The role could not be saved.')
+      setSaving(false)
+    }
+  }
 
   return createPortal(
     <div
       className="modal-backdrop"
       role="presentation"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose()
+        if (event.target === event.currentTarget && !saving) onClose()
       }}
     >
       <section
@@ -50,7 +83,9 @@ export default function RoleFormModal({ mode, roleName, onClose }) {
             <input
               type="text"
               value={form.role}
-              onChange={(event) => setForm((current) => ({ ...current, role: event.target.value }))}
+              onChange={(event) =>
+                setForm((current) => ({ ...current, role: event.target.value }))
+              }
             />
           </label>
 
@@ -86,22 +121,18 @@ export default function RoleFormModal({ mode, roleName, onClose }) {
           </label>
         </div>
 
-        <p className="admin-form-note">
-          <ShieldCheck size={15} aria-hidden="true" />
-          Saving is not enabled in this build — roles are managed in the source system.
-        </p>
+        {error ? (
+          <p className="catalog-error-banner" role="alert">
+            {error}
+          </p>
+        ) : null}
 
         <footer className="admin-form-footer">
-          <button type="button" className="button button-secondary" onClick={onClose}>
+          <button type="button" className="button button-secondary" onClick={onClose} disabled={saving}>
             Cancel
           </button>
-          <button
-            type="button"
-            className="admin-save-button"
-            disabled
-            title="Managed in the source system"
-          >
-            Save
+          <button type="button" className="admin-save-button" onClick={handleSave} disabled={saving}>
+            {saving ? 'Saving…' : 'Save'}
           </button>
         </footer>
       </section>

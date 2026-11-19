@@ -15,7 +15,7 @@ export const navigationItems = [
   { label: 'Home', to: '/', icon: Home, end: true },
   { label: 'Attendance', to: '/attendance', icon: Fingerprint },
   { label: 'Expense', to: '/expense', icon: Receipt },
-  { label: 'HR Supplies', to: '/hr-supplies', icon: Package },
+  { label: 'HO Supplies', to: '/hr-supplies', icon: Package },
   { label: 'Activities', to: '/activities', icon: Activity },
   { label: 'Demo', to: '/demo', icon: PlayCircle },
   { label: 'Map', to: '/map', icon: Map },

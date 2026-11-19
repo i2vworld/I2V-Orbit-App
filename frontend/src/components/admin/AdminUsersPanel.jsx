@@ -1,20 +1,43 @@
 import { useMemo, useState } from 'react'
-import { FileSpreadsheet, LoaderCircle, Lock, Pencil, Plus, Search, Users } from 'lucide-react'
+import {
+  FileSpreadsheet,
+  Filter,
+  LoaderCircle,
+  Lock,
+  Pencil,
+  Plus,
+  Search,
+  Users,
+} from 'lucide-react'
 import EmptyState from '../EmptyState'
 import Pagination from '../Pagination'
-import { downloadXlsx, excelCell } from '../../utils/exportExcel'
+import { downloadReport, intCell, textCell } from '../../utils/exportExcel'
 import { formatNumber } from '../../utils/format'
+
+function compareVersions(a, b) {
+  const left = String(a || '').split('.').map(Number)
+  const right = String(b || '').split('.').map(Number)
+  const length = Math.max(left.length, right.length)
+  for (let index = 0; index < length; index += 1) {
+    const one = Number.isFinite(left[index]) ? left[index] : 0
+    const two = Number.isFinite(right[index]) ? right[index] : 0
+    if (one !== two) return one - two
+  }
+  return 0
+}
+
+const LATEST_FIRST = (a, b) => compareVersions(b, a)
 
 const COLUMNS = [
   { key: 'userId', label: 'User name' },
   { key: 'name', label: 'First name' },
-  { key: 'lastName', label: 'Last name', missing: true },
-  { key: 'mobile', label: 'Mobile', missing: true },
+  { key: 'lastName', label: 'Last name' },
+  { key: 'mobile', label: 'Mobile' },
   { key: 'role', label: 'Role name' },
-  { key: 'version', label: 'Version', missing: true },
-  { key: 'doj', label: 'DOJ', missing: true },
-  { key: 'resign', label: 'Resign date', missing: true },
-  { key: 'greythr', label: 'Greythr', missing: true },
+  { key: 'version', label: 'Version' },
+  { key: 'doj', label: 'DOJ' },
+  { key: 'resign', label: 'Resign date' },
+  { key: 'greythr', label: 'Greythr' },
   { key: 'status', label: 'Status' },
 ]
 
@@ -30,15 +53,36 @@ export default function AdminUsersPanel({
   latestDate,
   onAddUser,
   onEditUser,
+  onResetPassword,
 }) {
   const [roleChip, setRoleChip] = useState('')
   const [status, setStatus] = useState('all')
   const [search, setSearch] = useState('')
   const [columnFilters, setColumnFilters] = useState({})
+  const [versionFilter, setVersionFilter] = useState('')
+  const [joinedFilter, setJoinedFilter] = useState('')
+  const [showFilters, setShowFilters] = useState(true)
   const [page, setPage] = useState(0)
   const [pageSize, setPageSize] = useState(100)
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState(null)
+
+  const versions = useMemo(
+    () =>
+      [...new Set(rows.map((row) => row.version).filter((value) => value && value !== '—'))]
+        .sort(LATEST_FIRST),
+    [rows],
+  )
+  const latestVersion = versions[0] || ''
+
+  const joinedYears = useMemo(() => {
+    const years = new Set()
+    rows.forEach((row) => {
+      const match = /^(\d{2})-(\d{2})-(\d{4})$/.exec(row.doj || '')
+      if (match) years.add(match[3])
+    })
+    return [...years].sort((a, b) => b.localeCompare(a))
+  }, [rows])
 
   const totals = useMemo(() => {
     const active = rows.filter((row) => row.active).length
@@ -57,29 +101,61 @@ export default function AdminUsersPanel({
       .slice(0, 3)
   }, [rows])
 
-  const checks = useMemo(
-    () => [
+  const checks = useMemo(() => {
+    const mobileCounts = new Map()
+    rows.forEach((row) => {
+      if (row.mobile && row.mobile !== '—') {
+        mobileCounts.set(row.mobile, (mobileCounts.get(row.mobile) || 0) + 1)
+      }
+    })
+    const resigned = rows.filter((row) => row.resign && row.resign !== '—').length
+    return [
+      { key: 'resigned', label: 'Resigned', count: resigned, tone: 'warn' },
       {
-        key: 'no-role',
-        label: 'No role recorded',
-        count: rows.filter((row) => row.role === '—').length,
+        key: 'resigned-active',
+        label: 'Resigned but active',
+        count: rows.filter(
+          (row) => row.resign && row.resign !== '—' && row.active,
+        ).length,
         tone: 'warn',
       },
       {
-        key: 'no-hierarchy',
-        label: 'No unit/squad',
-        count: rows.filter((row) => !row.unitName || !row.squadName).length,
+        key: 'outdated-app',
+        label: 'Outdated app',
+        count: rows.filter(
+          (row) =>
+            row.version &&
+            row.version !== '—' &&
+            latestVersion &&
+            compareVersions(row.version, latestVersion) < 0,
+        ).length,
         tone: 'warn',
       },
       {
-        key: 'seen-latest',
-        label: 'Seen on latest day',
-        count: rows.filter((row) => row.lastDate === latestDate).length,
-        tone: 'ok',
+        key: 'no-version',
+        label: 'No app version',
+        count: rows.filter((row) => !row.version || row.version === '—').length,
+        tone: 'warn',
       },
-    ],
-    [rows, latestDate],
-  )
+      {
+        key: 'no-greythr',
+        label: 'No GreytHR',
+        count: rows.filter((row) => !row.greythr || row.greythr === '—').length,
+        tone: 'warn',
+      },
+      {
+        key: 'duplicate-mobile',
+        label: 'Duplicate mobile',
+        count: rows.filter(
+          (row) =>
+            row.mobile &&
+            row.mobile !== '—' &&
+            (mobileCounts.get(row.mobile) || 0) > 1,
+        ).length,
+        tone: 'warn',
+      },
+    ]
+  }, [rows, latestVersion])
 
   const filteredRows = useMemo(
     () =>
@@ -87,18 +163,35 @@ export default function AdminUsersPanel({
         if (roleChip && row.role !== roleChip) return false
         if (status === 'active' && !row.active) return false
         if (status === 'inactive' && row.active) return false
+        if (versionFilter && (row.version || '—') !== versionFilter) return false
+        if (joinedFilter) {
+          if (joinedFilter === '__none__') {
+            if (row.doj && row.doj !== '—') return false
+          } else if (!String(row.doj || '').endsWith(joinedFilter)) {
+            return false
+          }
+        }
         if (
           search &&
           !matches(row.userId, search) &&
           !matches(row.name, search) &&
+          !matches(row.lastName, search) &&
+          !matches(row.mobile, search) &&
+          !matches(row.greythr, search) &&
           !matches(row.unitName, search) &&
           !matches(row.squadName, search)
         ) {
           return false
         }
-        return COLUMNS.every((column) => matches(row[column.key], columnFilters[column.key]))
+        return COLUMNS.every((column) => {
+          if (column.key === 'status') {
+            const label = row.active ? 'Active' : 'Inactive'
+            return matches(label, columnFilters.status)
+          }
+          return matches(row[column.key], columnFilters[column.key])
+        })
       }),
-    [rows, roleChip, status, search, columnFilters],
+    [rows, roleChip, status, search, columnFilters, versionFilter, joinedFilter],
   )
 
   const totalPages = Math.max(Math.ceil(filteredRows.length / pageSize), 1)
@@ -106,7 +199,7 @@ export default function AdminUsersPanel({
   const pageRows = filteredRows.slice(safePage * pageSize, safePage * pageSize + pageSize)
 
   const hasFilters =
-    Boolean(roleChip || status !== 'all' || search) ||
+    Boolean(roleChip || status !== 'all' || search || versionFilter || joinedFilter) ||
     Object.values(columnFilters).some((value) => String(value || '').trim())
 
   const setColumnFilter = (key, value) => {
@@ -118,25 +211,33 @@ export default function AdminUsersPanel({
     setExporting(true)
     setExportError(null)
     try {
-      const header = ['#', 'User name', 'First name', 'Last name', 'Mobile', 'Role name',
-        'Version', 'DOJ', 'Resign date', 'Greythr', 'Status']
-      const data = [
-        header,
-        ...filteredRows.map((row, index) => [
-          index + 1,
-          excelCell(row.userId),
-          excelCell(row.name),
-          excelCell(row.lastName),
-          excelCell(row.mobile),
-          excelCell(row.role),
-          excelCell(row.version),
-          excelCell(row.doj),
-          excelCell(row.resign),
-          excelCell(row.greythr),
-          row.active ? 'Active' : 'Inactive',
-        ]),
-      ]
-      await downloadXlsx(`admin-users-${latestDate || 'all'}.xlsx`, data)
+      await downloadReport(`admin-users-${latestDate || 'all'}.xlsx`, {
+        title: 'User management report',
+        subtitle: `${latestDate ? `Latest attendance day: ${latestDate} · ` : ''}${formatNumber(filteredRows.length)} users · ${formatNumber(totals.active)} active · ${formatNumber(totals.inactive)} inactive`,
+        columns: [6, 14, 22, 10, 14, 20, 10, 12, 12, 10, 12],
+        sections: [
+          {
+            type: 'table',
+            header: [
+              '#', 'User name', 'First name', 'Last name', 'Mobile',
+              'Role name', 'Version', 'DOJ', 'Resign date', 'Greythr', 'Status',
+            ],
+            rows: filteredRows.map((row, index) => [
+              intCell(index + 1),
+              textCell(row.userId),
+              textCell(row.name),
+              textCell(row.lastName),
+              textCell(row.mobile),
+              textCell(row.role),
+              textCell(row.version),
+              textCell(row.doj),
+              textCell(row.resign),
+              textCell(row.greythr),
+              textCell(row.active ? 'Active' : 'Inactive'),
+            ]),
+          },
+        ],
+      })
     } catch (error) {
       setExportError(error.message || 'The export could not be created.')
     } finally {
@@ -224,7 +325,7 @@ export default function AdminUsersPanel({
           <Search size={16} aria-hidden="true" />
           <input
             type="search"
-            placeholder="Search username, name, unit or squad"
+            placeholder="Search username, name, mobile, GreytHR"
             value={search}
             onChange={(event) => {
               setSearch(event.target.value)
@@ -233,6 +334,58 @@ export default function AdminUsersPanel({
             aria-label="Search users"
           />
         </label>
+
+        {showFilters ? (
+          <>
+            <label className="admin-select">
+              <span>App version</span>
+              <select
+                value={versionFilter}
+                onChange={(event) => {
+                  setVersionFilter(event.target.value)
+                  setPage(0)
+                }}
+              >
+                <option value="">All versions</option>
+                {versions.map((version) => (
+                  <option key={version} value={version}>
+                    {version}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="admin-select">
+              <span>Joined</span>
+              <select
+                value={joinedFilter}
+                onChange={(event) => {
+                  setJoinedFilter(event.target.value)
+                  setPage(0)
+                }}
+              >
+                <option value="">Any time</option>
+                {joinedYears.map((year) => (
+                  <option key={year} value={year}>
+                    {year}
+                  </option>
+                ))}
+                <option value="__none__">No DOJ</option>
+              </select>
+            </label>
+          </>
+        ) : null}
+
+        <button
+          type="button"
+          className="admin-filter-toggle"
+          aria-pressed={showFilters}
+          title="Toggle filters"
+          aria-label="Toggle filters"
+          onClick={() => setShowFilters((value) => !value)}
+        >
+          <Filter size={16} />
+        </button>
       </div>
 
       <div className="admin-checks">
@@ -251,6 +404,8 @@ export default function AdminUsersPanel({
               setStatus('all')
               setSearch('')
               setColumnFilters({})
+              setVersionFilter('')
+              setJoinedFilter('')
               setPage(0)
             }}
           >
@@ -268,7 +423,7 @@ export default function AdminUsersPanel({
       {loading ? (
         <div className="all-emp-loading" aria-label="Loading users">
           <LoaderCircle size={20} className="is-spinning" />
-          <span>Reading employees from the attendance table…</span>
+          <span>Reading users from the directory…</span>
         </div>
       ) : filteredRows.length === 0 ? (
         <EmptyState
@@ -343,9 +498,9 @@ export default function AdminUsersPanel({
                         <button
                           type="button"
                           className="icon-button"
-                          disabled
-                          title="Account access is managed in the source system"
-                          aria-label={`Account access for ${row.name} is managed in the source system`}
+                          onClick={() => onResetPassword(row)}
+                          title="Reset password"
+                          aria-label={`Reset the password for ${row.name}`}
                         >
                           <Lock size={14} />
                         </button>

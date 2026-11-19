@@ -7,7 +7,7 @@ import { useLoadingState } from '../context/LoadingContext'
  * response can never be shown against newer filters.
  */
 export function useApiQuery(loader, dependencies, options = {}) {
-  const { enabled = true } = options
+  const { enabled = true, globalLoading = false } = options
   const requestKey = useMemo(
     () => `${JSON.stringify(dependencies)}|${enabled}`,
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -29,8 +29,11 @@ export function useApiQuery(loader, dependencies, options = {}) {
   const { update: updateGlobalLoading } = useLoadingState()
 
   useEffect(() => {
-    updateGlobalLoading(loadingIdRef.current, enabled ? state.loading : false)
-  }, [enabled, state.loading, updateGlobalLoading])
+    updateGlobalLoading(
+      loadingIdRef.current,
+      globalLoading && enabled ? state.loading : false,
+    )
+  }, [enabled, globalLoading, state.loading, updateGlobalLoading])
 
   useEffect(
     () => () => {

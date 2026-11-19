@@ -4,8 +4,9 @@ const LoadingContext = createContext(null)
 const EMPTY_PENDING = new Set()
 
 /**
- * Tracks in-flight API queries so the shared loading overlay can be shown
- * anywhere in the app without every page wiring its own overlay.
+ * Tracks only API requests that explicitly opt into the shared blocking
+ * overlay. Most pages use local skeletons so one slow query cannot hide the
+ * entire workspace.
  */
 export function LoadingProvider({ children }) {
   const [pendingIds, setPendingIds] = useState(EMPTY_PENDING)

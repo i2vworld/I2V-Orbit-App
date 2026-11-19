@@ -1,6 +1,5 @@
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import {
-  Activity,
   Map,
   Package,
   PlayCircle,
@@ -16,6 +15,7 @@ import HomePage from './pages/HomePage'
 import LeavesPage from './pages/LeavesPage'
 import LoginPage from './pages/LoginPage'
 import ModulePlaceholderPage from './pages/ModulePlaceholderPage'
+import ActivitiesPage from './pages/ActivitiesPage'
 import AdminPage from './pages/AdminPage'
 import NightHaltPage from './pages/NightHaltPage'
 import NotFoundPage from './pages/NotFoundPage'
@@ -76,24 +76,14 @@ export default function App() {
             path="hr-supplies"
             element={
               <ModulePlaceholderPage
-                title="HR Supplies"
+                title="HO Supplies"
                 eyebrow="People operations"
                 description="Equipment, uniforms and field supplies issued to teams will live here."
                 icon={Package}
               />
             }
           />
-          <Route
-            path="activities"
-            element={
-              <ModulePlaceholderPage
-                title="Activities"
-                eyebrow="Field operations"
-                description="Planned field activities and visit coverage will live here."
-                icon={Activity}
-              />
-            }
-          />
+          <Route path="activities" element={<ActivitiesPage />} />
           <Route
             path="demo"
             element={

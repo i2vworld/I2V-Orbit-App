@@ -1,18 +1,20 @@
 import { useMemo, useState } from 'react'
-import { Layers3, List, Package, Settings, ShieldCheck, Users as UsersIcon } from 'lucide-react'
+import { Layers3, List, Settings, ShieldCheck, Users as UsersIcon } from 'lucide-react'
 import EmptyState from '../components/EmptyState'
 import ErrorState from '../components/ErrorState'
 import AdminDirectoryPanel from '../components/admin/AdminDirectoryPanel'
+import AdminFeaturesPanel from '../components/admin/AdminFeaturesPanel'
 import AdminGeoPanel from '../components/admin/AdminGeoPanel'
+import AdminLookupsPanel from '../components/admin/AdminLookupsPanel'
+import AdminModulesPanel from '../components/admin/AdminModulesPanel'
+import AdminProductsPanel from '../components/admin/AdminProductsPanel'
 import AdminRolesPanel from '../components/admin/AdminRolesPanel'
 import AdminUsersPanel from '../components/admin/AdminUsersPanel'
+import PasswordFormModal from '../components/admin/PasswordFormModal'
 import RoleFormModal from '../components/admin/RoleFormModal'
 import UserFormModal from '../components/admin/UserFormModal'
-import { attendanceApi } from '../api/client'
-import { useMeta } from '../context/MetaContext'
+import { adminApi } from '../api/client'
 import { useApiQuery } from '../hooks/useApiQuery'
-import useLeaveRoles from '../hooks/useLeaveRoles'
-import { addIsoDays } from '../utils/format'
 import '../styles-admin.css'
 
 const TOP_TABS = [
@@ -32,100 +34,60 @@ const SECTIONS = [
 ]
 
 const EMPTY_SECTIONS = {
-  modules: {
-    icon: Layers3,
-    title: 'No module registry in this database',
-    description:
-      'Modules are part of the application build, not the AttendanceManagementDB export.',
-  },
-  features: {
-    icon: Settings,
-    title: 'No feature flags in this database',
-    description:
-      'Feature configuration is part of the application build, not the AttendanceManagementDB export.',
-  },
   roleFeatures: {
     icon: List,
     title: 'No role-feature mapping in this database',
     description:
       'The source export stores attendance, correction tickets and leaves only.',
   },
-  products: {
-    icon: Package,
-    title: 'No product data in this database',
-    description: 'Products are not part of the AttendanceManagementDB export.',
-  },
-  lookups: {
-    icon: List,
-    title: 'No lookup tables in this database',
-    description: 'Lookups are not part of the AttendanceManagementDB export.',
-  },
 }
 
 export default function AdminPage() {
-  const {
-    meta,
-    error: metaError,
-    reload: reloadMeta,
-  } = useMeta()
-
   const [topTab, setTopTab] = useState('management')
   const [section, setSection] = useState('users')
   const [userModal, setUserModal] = useState(null)
   const [roleModal, setRoleModal] = useState(null)
+  const [passwordModal, setPasswordModal] = useState(null)
 
   const needsUsers = topTab === 'management' || topTab === 'directory'
-  const usersQuery = useApiQuery(
-    (signal) => attendanceApi.users(signal),
+  const adminUsersQuery = useApiQuery(
+    (signal) => adminApi.users(signal),
     [],
     { enabled: needsUsers },
   )
-  const { roles } = useLeaveRoles(needsUsers)
+  const rolesQuery = useApiQuery((signal) => adminApi.roles(signal), [], {
+    enabled: topTab === 'management',
+  })
 
-  const latestDate = meta?.latestDate || ''
-  const activeCutoff = useMemo(
-    () => (latestDate ? addIsoDays(latestDate, -30) : ''),
-    [latestDate],
-  )
+  const latestDate = ''
 
-  const rows = useMemo(
-    () =>
-      (usersQuery.data || []).map((user) => {
-        const key = String(user.userId || '').trim()
-        return {
-          ...user,
-          key,
-          name: user.employeeName || key,
-          role: roles.get(key.toLowerCase()) || '—',
-          lastName: '—',
-          mobile: '—',
-          version: '—',
-          doj: '—',
-          resign: '—',
-          greythr: '—',
-          active: Boolean(user.lastDate && activeCutoff && user.lastDate >= activeCutoff),
-        }
-      }),
-    [usersQuery.data, roles, activeCutoff],
-  )
+  const rows = useMemo(() => {
+    return (adminUsersQuery.data || []).map((user) => ({
+      key: user.id,
+      userId: user.userName || '—',
+      name: user.firstName || user.userName || '—',
+      lastName: user.lastName || '—',
+      mobile: user.mobile || '—',
+      role: user.role || '—',
+      version: user.version || '—',
+      doj: user.doj || '—',
+      resign: user.resignDate || '—',
+      greythr: user.greytHR || '—',
+      active: Boolean(user.active),
+      unitName: user.unitName || '',
+      squadName: user.squadName || '',
+      territoryName: user.territoryName || '',
+      fotName: user.fotName || '',
+      password: user.password || '',
+      lastDate: null,
+    }))
+  }, [adminUsersQuery.data])
 
   const roleNames = useMemo(
     () => [...new Set(rows.map((row) => row.role).filter((role) => role && role !== '—'))]
       .sort((a, b) => a.localeCompare(b)),
     [rows],
   )
-
-  if (metaError && !meta) {
-    return (
-      <div className="attendance-state-card">
-        <ErrorState
-          error={metaError}
-          onRetry={reloadMeta}
-          title="Unable to connect to the attendance database"
-        />
-      </div>
-    )
-  }
 
   const renderEmpty = (key) => {
     const config = EMPTY_SECTIONS[key]
@@ -175,29 +137,47 @@ export default function AdminPage() {
 
           <div className="admin-content">
             {section === 'users' ? (
-              usersQuery.error ? (
+              adminUsersQuery.error ? (
                 <ErrorState
-                  error={usersQuery.error}
-                  onRetry={usersQuery.reload}
+                  error={adminUsersQuery.error}
+                  onRetry={adminUsersQuery.reload}
                   title="Unable to load the employee directory"
                 />
               ) : (
                 <AdminUsersPanel
                   rows={rows}
                   roleNames={roleNames}
-                  loading={usersQuery.loading && rows.length === 0}
+                  loading={adminUsersQuery.loading && rows.length === 0}
                   latestDate={latestDate}
                   onAddUser={() => setUserModal({ mode: 'add', row: null })}
                   onEditUser={(row) => setUserModal({ mode: 'edit', row })}
+                  onResetPassword={(row) => setPasswordModal(row)}
                 />
               )
             ) : section === 'roles' ? (
               <AdminRolesPanel
                 rows={rows}
-                loading={usersQuery.loading && rows.length === 0}
-                onAddRole={() => setRoleModal({ mode: 'add', roleName: '' })}
-                onEditRole={(roleName) => setRoleModal({ mode: 'edit', roleName })}
+                loading={adminUsersQuery.loading && rows.length === 0}
+                onAddRole={() =>
+                  setRoleModal({
+                    mode: 'add',
+                    role: { name: '', geoLevel: '', active: true },
+                  })
+                }
+                onEditRole={(roleName) => {
+                  const found = (rolesQuery.data || []).find(
+                    (role) => role.name === roleName,
+                  )
+                  setRoleModal({
+                    mode: 'edit',
+                    role: found || { name: roleName, geoLevel: '', active: true },
+                  })
+                }}
               />
+            ) : section === 'modules' ? (
+              <AdminModulesPanel />
+            ) : section === 'features' ? (
+              <AdminFeaturesPanel />
             ) : (
               renderEmpty(section)
             )}
@@ -206,21 +186,21 @@ export default function AdminPage() {
       ) : null}
 
       {topTab === 'directory' ? (
-        usersQuery.error ? (
+        adminUsersQuery.error ? (
           <ErrorState
-            error={usersQuery.error}
-            onRetry={usersQuery.reload}
+            error={adminUsersQuery.error}
+            onRetry={adminUsersQuery.reload}
             title="Unable to load the employee directory"
           />
         ) : (
-          <AdminDirectoryPanel rows={rows} loading={usersQuery.loading && rows.length === 0} />
+          <AdminDirectoryPanel rows={rows} loading={adminUsersQuery.loading && rows.length === 0} />
         )
       ) : null}
 
-      {topTab === 'geo' ? <AdminGeoPanel latestDate={latestDate} /> : null}
+      {topTab === 'geo' ? <AdminGeoPanel /> : null}
 
-      {topTab === 'products' ? renderEmpty('products') : null}
-      {topTab === 'lookups' ? renderEmpty('lookups') : null}
+      {topTab === 'products' ? <AdminProductsPanel /> : null}
+      {topTab === 'lookups' ? <AdminLookupsPanel /> : null}
 
       {userModal ? (
         <UserFormModal
@@ -228,14 +208,34 @@ export default function AdminPage() {
           row={userModal.row}
           roles={roleNames}
           onClose={() => setUserModal(null)}
+          onSaved={() => {
+            adminUsersQuery.reload()
+            setUserModal(null)
+          }}
         />
       ) : null}
 
       {roleModal ? (
         <RoleFormModal
           mode={roleModal.mode}
-          roleName={roleModal.roleName}
+          role={roleModal.role}
           onClose={() => setRoleModal(null)}
+          onSaved={() => {
+            adminUsersQuery.reload()
+            rolesQuery.reload()
+            setRoleModal(null)
+          }}
+        />
+      ) : null}
+
+      {passwordModal ? (
+        <PasswordFormModal
+          row={passwordModal}
+          onClose={() => setPasswordModal(null)}
+          onSaved={() => {
+            adminUsersQuery.reload()
+            setPasswordModal(null)
+          }}
         />
       ) : null}
     </div>

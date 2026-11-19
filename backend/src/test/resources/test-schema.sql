@@ -68,3 +68,35 @@ CREATE TABLE dbo.Leaves (
     Remarks VARCHAR(500),
     ApprovalRemarks VARCHAR(500)
 );
+
+CREATE TABLE dbo.GeneralActivities (
+    _id VARCHAR(50) NOT NULL PRIMARY KEY,
+    Activity VARCHAR(50),
+    ActivityValue VARCHAR(200),
+    Brand VARCHAR(200),
+    Crop VARCHAR(200),
+    DateOfGeneralActivity VARCHAR(50),
+    L2Name VARCHAR(100),
+    L3Name VARCHAR(100),
+    L4Name VARCHAR(100),
+    L5Name VARCHAR(100),
+    GeneralActivityVillage VARCHAR(200),
+    Address VARCHAR(500),
+    GeneralActivityRemarks VARCHAR(1000),
+    GeneralActivityFarmersCount VARCHAR(50),
+    Expense VARCHAR(50),
+    CreatedBy VARCHAR(50),
+    Latitude VARCHAR(50),
+    Longitude VARCHAR(50),
+    GeneralActivityPhoto1 VARCHAR(1000),
+    GeneralActivityPhoto2 VARCHAR(1000),
+    GeneralActivityPhoto3 VARCHAR(1000),
+    JsonData VARCHAR(10000)
+);
+
+CREATE TABLE dbo.UserDetails (
+    _id VARCHAR(50) NOT NULL PRIMARY KEY,
+    UserName VARCHAR(100),
+    FirstName VARCHAR(200),
+    LastName VARCHAR(200)
+);

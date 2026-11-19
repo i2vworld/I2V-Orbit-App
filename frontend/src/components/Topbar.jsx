@@ -16,7 +16,7 @@ const pageTitles = {
   '/attendance/leaves': 'Leaves',
   '/attendance/night-halt': 'Night Halt',
   '/expense': 'Expense',
-  '/hr-supplies': 'HR Supplies',
+  '/hr-supplies': 'HO Supplies',
   '/activities': 'Activities',
   '/demo': 'Demo',
   '/map': 'Map',

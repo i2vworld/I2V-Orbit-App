@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ShieldCheck } from 'lucide-react'
+import { adminApi } from '../../api/client'
 
 function Field({ label, required, type = 'text', value, onChange, placeholder }) {
   return (
@@ -19,23 +19,35 @@ function Field({ label, required, type = 'text', value, onChange, placeholder })
   )
 }
 
-export default function UserFormModal({ mode, row, roles, onClose }) {
+/** dd-MM-yyyy (API display) → yyyy-MM-dd (date input). */
+function toInputDate(display) {
+  if (!display || display === '—') return ''
+  const match = /^(\d{2})-(\d{2})-(\d{4})$/.exec(display)
+  return match ? `${match[3]}-${match[2]}-${match[1]}` : ''
+}
+
+const clean = (value) => (value && value !== '—' ? value : '')
+
+export default function UserFormModal({ mode, row, roles, onClose, onSaved }) {
   const [form, setForm] = useState(() => ({
-    firstName: mode === 'edit' && row ? row.name : '',
-    lastName: '',
-    mobile: '',
-    doj: '',
-    greythr: '',
-    resign: '',
-    roleName: mode === 'edit' && row && row.role !== '—' ? row.role : '',
-    userName: mode === 'edit' && row ? row.userId : '',
+    firstName: clean(row?.name),
+    lastName: clean(row?.lastName),
+    mobile: clean(row?.mobile),
+    doj: toInputDate(row?.doj),
+    greythr: clean(row?.greythr),
+    resign: toInputDate(row?.resign),
+    roleName: clean(row?.role),
+    userName: clean(row?.userId),
+    version: clean(row?.version),
     password: '',
-    active: mode === 'edit' && row ? row.active : true,
+    active: row ? Boolean(row.active) : true,
   }))
+  const [error, setError] = useState(null)
+  const [saving, setSaving] = useState(false)
 
   useEffect(() => {
     const onKeyDown = (event) => {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape' && !saving) onClose()
     }
     window.addEventListener('keydown', onKeyDown)
     const previousOverflow = document.body.style.overflow
@@ -44,7 +56,7 @@ export default function UserFormModal({ mode, row, roles, onClose }) {
       window.removeEventListener('keydown', onKeyDown)
       document.body.style.overflow = previousOverflow
     }
-  }, [onClose])
+  }, [onClose, saving])
 
   const update = (key) => (event) =>
     setForm((current) => ({
@@ -52,12 +64,56 @@ export default function UserFormModal({ mode, row, roles, onClose }) {
       [key]: event.target.type === 'checkbox' ? event.target.checked : event.target.value,
     }))
 
+  const handleSave = async () => {
+    if (saving) return
+    const required = [
+      ['userName', 'Please enter User Name'],
+      ['firstName', 'Please enter First name'],
+      ['lastName', 'Please enter Last name'],
+      ['mobile', 'Please enter Mobile'],
+      ['roleName', 'Please select a Role'],
+    ]
+    for (const [key, message] of required) {
+      if (!String(form[key] || '').trim()) {
+        setError(message)
+        return
+      }
+    }
+
+    setSaving(true)
+    setError(null)
+    const payload = {
+      userName: form.userName.trim(),
+      firstName: form.firstName.trim(),
+      lastName: form.lastName.trim(),
+      mobile: form.mobile.trim(),
+      role: form.roleName,
+      version: form.version.trim(),
+      doj: form.doj,
+      resignDate: form.resign,
+      greytHR: form.greythr.trim(),
+      password: form.password,
+      active: Boolean(form.active),
+    }
+    try {
+      if (mode === 'edit' && row) {
+        await adminApi.updateUser(row.key, payload)
+      } else {
+        await adminApi.createUser(payload)
+      }
+      onSaved?.()
+    } catch (saveError) {
+      setError(saveError?.message || 'The user could not be saved.')
+      setSaving(false)
+    }
+  }
+
   return createPortal(
     <div
       className="modal-backdrop"
       role="presentation"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose()
+        if (event.target === event.currentTarget && !saving) onClose()
       }}
     >
       <section
@@ -71,33 +127,14 @@ export default function UserFormModal({ mode, row, roles, onClose }) {
         </header>
 
         <div className="admin-form-grid">
-          <Field
-            label="First name"
-            required
-            value={form.firstName}
-            onChange={update('firstName')}
-          />
-          <Field
-            label="Last name"
-            required
-            value={form.lastName}
-            onChange={update('lastName')}
-          />
+          <Field label="First name" required value={form.firstName} onChange={update('firstName')} />
+          <Field label="Last name" required value={form.lastName} onChange={update('lastName')} />
           <Field label="Mobile" required value={form.mobile} onChange={update('mobile')} />
-          <Field
-            label="Date of joining"
-            type="date"
-            value={form.doj}
-            onChange={update('doj')}
-          />
+          <Field label="Date of joining" type="date" value={form.doj} onChange={update('doj')} />
 
           <Field label="Greyt HR" value={form.greythr} onChange={update('greythr')} />
-          <Field
-            label="Date of resign"
-            type="date"
-            value={form.resign}
-            onChange={update('resign')}
-          />
+          <Field label="Date of resign" type="date" value={form.resign} onChange={update('resign')} />
+          <Field label="App version" value={form.version} onChange={update('version')} />
 
           <label className="admin-field">
             <span>
@@ -113,47 +150,34 @@ export default function UserFormModal({ mode, row, roles, onClose }) {
             </select>
           </label>
 
-          <Field
-            label="User name"
-            required
-            value={form.userName}
-            onChange={update('userName')}
-          />
+          <Field label="User name" required value={form.userName} onChange={update('userName')} />
 
           <Field
-            label="Password"
+            label={mode === 'edit' ? 'Password (leave blank to keep)' : 'Password'}
             type="password"
             value={form.password}
             onChange={update('password')}
           />
 
           <label className="admin-toggle-row">
-            <input
-              type="checkbox"
-              checked={form.active}
-              onChange={update('active')}
-            />
+            <input type="checkbox" checked={form.active} onChange={update('active')} />
             <span className="admin-toggle" aria-hidden="true" />
             <span className="admin-toggle-label">Active</span>
           </label>
         </div>
 
-        <p className="admin-form-note">
-          <ShieldCheck size={15} aria-hidden="true" />
-          Saving is not enabled in this build — accounts are managed in the source system.
-        </p>
+        {error ? (
+          <p className="catalog-error-banner" role="alert">
+            {error}
+          </p>
+        ) : null}
 
         <footer className="admin-form-footer">
-          <button type="button" className="button button-secondary" onClick={onClose}>
+          <button type="button" className="button button-secondary" onClick={onClose} disabled={saving}>
             Cancel
           </button>
-          <button
-            type="button"
-            className="admin-save-button"
-            disabled
-            title="Managed in the source system"
-          >
-            Save
+          <button type="button" className="admin-save-button" onClick={handleSave} disabled={saving}>
+            {saving ? 'Saving…' : 'Save'}
           </button>
         </footer>
       </section>
