@@ -15,7 +15,7 @@ import Pagination from './Pagination'
 import { attendanceApi } from '../api/client'
 import { useApiQuery } from '../hooks/useApiQuery'
 import useLeaveStats from '../hooks/useLeaveStats'
-import { downloadXlsx, excelCell } from '../utils/exportExcel'
+import { downloadReport, intCell, textCell } from '../utils/exportExcel'
 import { formatNumber, formatShortDate } from '../utils/format'
 
 const EMPTY_FILTERS = { country: '', unit: '', squad: '', territory: '', fot: '' }
@@ -297,28 +297,58 @@ export default function PeriodSummaryView({ mode, meta, onSwitchView }) {
     setExportError(null)
     try {
       if (kind === 'rows') {
-        const data = [
-          ['#', ...columns.map((column) => column.label)],
-          ...filteredRows.map((row, index) => [
-            index + 1,
-            ...columns.map((column) => excelCell(row[column.key])),
-          ]),
-        ]
-        await downloadXlsx(`attendance-${mode}-${period.start}-to-${period.end}.xlsx`, data)
+        await downloadReport(
+          `attendance-${mode}-${period.start}-to-${period.end}.xlsx`,
+          {
+            title: 'Attendance period report',
+            subtitle: `${mode === 'hr' ? 'HR view' : 'Admin view'} · ${period.start} to ${period.end} · ${filteredRows.length} employees`,
+            columns: [6, ...columns.map(() => 16)],
+            sections: [
+              {
+                type: 'table',
+                header: ['#', ...columns.map((column) => column.label)],
+                rows: filteredRows.map((row, index) => [
+                  intCell(index + 1),
+                  ...columns.map((column) =>
+                    typeof row[column.key] === 'number'
+                      ? intCell(row[column.key])
+                      : textCell(row[column.key]),
+                  ),
+                ]),
+              },
+            ],
+          },
+        )
       } else {
-        const data = [
-          ['Attendance distribution'],
-          ['Period', `${period.start} to ${period.end}`],
-          ['Period days', statsQuery.data?.periodDays ?? 0],
-          ['Sundays', statsQuery.data?.sundays ?? 0],
-          ['Holidays', 'Not available'],
-          ['Night halts', statsQuery.data?.nightHalts ?? 0],
-          ['Employees', filteredRows.length],
-          [],
-          ['Present days bucket', 'Employees'],
-          ...BUCKETS.map((bucket) => [bucket.label, distribution[bucket.key]]),
-        ]
-        await downloadXlsx(`attendance-${mode}-distribution-${period.start}.xlsx`, data)
+        await downloadReport(
+          `attendance-${mode}-distribution-${period.start}.xlsx`,
+          {
+            title: 'Attendance distribution',
+            subtitle: `${period.start} to ${period.end}`,
+            columns: [28, 16],
+            sections: [
+              {
+                type: 'kpi',
+                rows: [
+                  ['Period days', intCell(statsQuery.data?.periodDays ?? 0)],
+                  ['Sundays', intCell(statsQuery.data?.sundays ?? 0)],
+                  ['Holidays', textCell('Not available')],
+                  ['Night halts', intCell(statsQuery.data?.nightHalts ?? 0)],
+                  ['Employees', intCell(filteredRows.length)],
+                ],
+              },
+              {
+                type: 'table',
+                title: 'Present days bucket',
+                header: ['Bucket', 'Employees'],
+                rows: BUCKETS.map((bucket) => [
+                  textCell(bucket.label),
+                  intCell(distribution[bucket.key]),
+                ]),
+              },
+            ],
+          },
+        )
       }
     } catch (exportFailure) {
       setExportError(exportFailure.message || 'The export could not be created.')

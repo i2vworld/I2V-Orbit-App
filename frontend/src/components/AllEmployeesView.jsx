@@ -10,7 +10,7 @@ import ErrorState from './ErrorState'
 import Pagination from './Pagination'
 import useAllDayRecords from '../hooks/useAllDayRecords'
 import useLeaveRoles from '../hooks/useLeaveRoles'
-import { downloadXlsx, excelCell } from '../utils/exportExcel'
+import { downloadReport, intCell, textCell } from '../utils/exportExcel'
 import { formatDdMmYyyy, formatNumber } from '../utils/format'
 
 const LocationMapModal = lazy(() => import('./LocationMapModal'))
@@ -206,27 +206,31 @@ export default function AllEmployeesView({ date, minDate, maxDate, onDateChange,
     setExportError(null)
     try {
       if (kind === 'rows') {
-        const header = [
-          '#',
-          ...COLUMNS.map((column) => column.label),
-        ]
-        const data = [
-          header,
-          ...filteredRows.map((row, index) => [
-            index + 1,
-            excelCell(row.squad),
-            excelCell(row.territory),
-            excelCell(row.fot),
-            excelCell(row.userId),
-            excelCell(row.userName),
-            excelCell(row.role),
-            excelCell(row.status),
-            excelCell(row.duration),
-            excelCell(row.signIn),
-            excelCell(row.signOff),
-          ]),
-        ]
-        await downloadXlsx(`attendance-${date}.xlsx`, data)
+        const presentCount = filteredRows.filter((row) => row.present).length
+        await downloadReport(`attendance-${date}.xlsx`, {
+          title: 'Attendance report',
+          subtitle: `${date} · ${filteredRows.length} employees · ${presentCount} present`,
+          columns: [6, 16, 18, 18, 12, 26, 16, 14, 12, 10, 10],
+          sections: [
+            {
+              type: 'table',
+              header: ['#', ...COLUMNS.map((column) => column.label)],
+              rows: filteredRows.map((row, index) => [
+                intCell(index + 1),
+                textCell(row.squad),
+                textCell(row.territory),
+                textCell(row.fot),
+                textCell(row.userId),
+                textCell(row.userName),
+                textCell(row.role),
+                textCell(row.status),
+                textCell(row.duration),
+                textCell(row.signIn),
+                textCell(row.signOff),
+              ]),
+            },
+          ],
+        })
       } else {
         const bySquad = new Map()
         filteredRows.forEach((row) => {
@@ -247,20 +251,30 @@ export default function AllEmployeesView({ date, minDate, maxDate, onDateChange,
           bySquad.set(key, bucket)
         })
 
-        const data = [
-          ['Squad', 'Employees', 'Present', 'Absent', 'Records', 'With work-start location'],
-          ...[...bySquad.values()]
-            .sort((a, b) => b.records - a.records)
-            .map((bucket) => [
-              excelCell(bucket.squad),
-              bucket.employees.size,
-              bucket.present,
-              bucket.absent,
-              bucket.records,
-              bucket.withLocation,
-            ]),
-        ]
-        await downloadXlsx(`attendance-${date}-squad-summary.xlsx`, data)
+        await downloadReport(`attendance-${date}-squad-summary.xlsx`, {
+          title: 'Attendance squad summary',
+          subtitle: `${date} · ${bySquad.size} squads`,
+          columns: [22, 14, 12, 12, 12, 20],
+          sections: [
+            {
+              type: 'table',
+              header: [
+                'Squad', 'Employees', 'Present', 'Absent', 'Records',
+                'With work-start location',
+              ],
+              rows: [...bySquad.values()]
+                .sort((a, b) => b.records - a.records)
+                .map((bucket) => [
+                  textCell(bucket.squad),
+                  intCell(bucket.employees.size),
+                  intCell(bucket.present),
+                  intCell(bucket.absent),
+                  intCell(bucket.records),
+                  intCell(bucket.withLocation),
+                ]),
+            },
+          ],
+        })
       }
     } catch (exportFailure) {
       setExportError(exportFailure.message || 'The export could not be created.')

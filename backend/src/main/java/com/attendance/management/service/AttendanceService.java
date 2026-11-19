@@ -50,6 +50,7 @@ public class AttendanceService {
     private final Object metaLock = new Object();
     private AttendanceMetaDto cachedMeta;
     private long cachedMetaExpiresAt;
+    private boolean metaRefreshRunning;
 
     public AttendanceService(AttendanceRepository repository,
                              AttendanceStatusClassifier classifier) {
@@ -58,20 +59,48 @@ public class AttendanceService {
     }
 
     /**
-     * All-time counts require an expensive scan of the legacy heap. The result
-     * is immutable for this read-only workspace and is cached for five minutes
-     * (and primed by MetadataWarmup at startup). Filtered data is never cached.
+     * All-time counts require an expensive scan of the legacy heap (about 40
+     * seconds cold against Azure). The result is immutable for this read-only
+     * workspace: fresh values are served from a five-minute cache, and once the
+     * cache is stale the previous value is served immediately while a
+     * background thread re-primes it — so a request never waits on the scan a
+     * second time. Filtered data is never cached.
      */
     public AttendanceMetaDto getMeta() {
         synchronized (metaLock) {
             long now = System.currentTimeMillis();
-            if (cachedMeta != null && now < cachedMetaExpiresAt) {
+            if (cachedMeta != null) {
+                if (now < cachedMetaExpiresAt) {
+                    return cachedMeta;
+                }
+                if (!metaRefreshRunning) {
+                    metaRefreshRunning = true;
+                    Thread.ofVirtual().name("attendance-meta-refresh").start(() -> {
+                        try {
+                            refreshMetaCache();
+                        } catch (RuntimeException ex) {
+                            // Keep serving the stale value; the next call retries.
+                        } finally {
+                            synchronized (metaLock) {
+                                metaRefreshRunning = false;
+                            }
+                        }
+                    });
+                }
                 return cachedMeta;
             }
             AttendanceMetaDto meta = loadMeta();
             cachedMeta = meta;
             cachedMetaExpiresAt = System.currentTimeMillis() + META_CACHE_TTL_MILLIS;
             return meta;
+        }
+    }
+
+    private void refreshMetaCache() {
+        AttendanceMetaDto meta = loadMeta();
+        synchronized (metaLock) {
+            cachedMeta = meta;
+            cachedMetaExpiresAt = System.currentTimeMillis() + META_CACHE_TTL_MILLIS;
         }
     }
 
