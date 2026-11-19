@@ -856,6 +856,81 @@
   min-width: 860px;
 }
 
+/* Compact Roles table: use the real role registry and keep its columns close. */
+.admin-roles-table-wrap {
+  width: min(100%, 920px);
+  overflow-x: auto;
+}
+
+.admin-roles-compact-table {
+  width: 100%;
+  min-width: 700px;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.admin-roles-compact-table th,
+.admin-roles-compact-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid #e5eae3;
+  text-align: left;
+}
+
+.admin-roles-compact-table thead tr:first-child {
+  background: #eaf3e9;
+}
+
+.admin-roles-compact-table thead th {
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.admin-roles-compact-table thead th:nth-child(1) { width: 34%; }
+.admin-roles-compact-table thead th:nth-child(2) { width: 38%; }
+.admin-roles-compact-table thead th:nth-child(3) { width: 18%; }
+.admin-roles-compact-table thead th.is-actions { width: 10%; }
+
+.admin-roles-compact-table .admin-roles-search-row th {
+  padding-top: 5px;
+  padding-bottom: 9px;
+}
+
+.admin-roles-search-row input {
+  width: 100%;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid #d5e0d3;
+  border-radius: 7px;
+  background: #ffffff;
+  font: inherit;
+  font-size: 12px;
+}
+
+.admin-roles-compact-table tbody tr:nth-child(even) {
+  background: #fafbf9;
+}
+
+.admin-roles-compact-table tbody tr:hover {
+  background: #f2f7f1;
+}
+
+.admin-roles-compact-table .admin-role-name {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.admin-roles-compact-table td.is-actions,
+.admin-roles-compact-table th.is-actions {
+  text-align: center;
+}
+
+.admin-roles-empty {
+  padding: 30px 14px !important;
+  color: var(--muted);
+  text-align: center !important;
+}
+
 .admin-status-dot {
   display: inline-block;
   width: 11px;

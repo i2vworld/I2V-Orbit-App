@@ -81,15 +81,7 @@ export default function AdminModulesPanel() {
   ]
 
   return (
-    <div className="admin-layout">
-      <nav className="admin-sections" aria-label="Module sections">
-        <button type="button" className="admin-section is-active" aria-pressed="true">
-          Modules
-        </button>
-      </nav>
-
-      <div className="admin-content">
-        <div className="catalog-panel">
+    <div className="catalog-panel">
           <div className="catalog-topbar">
             <button
               type="button"
@@ -139,9 +131,6 @@ export default function AdminModulesPanel() {
               </button>
             </aside>
           </div>
-        </div>
-      </div>
-
       {modal ? (
         <CatalogFormModal
           title={modal.mode === 'add' ? 'New Module' : 'Edit Module'}

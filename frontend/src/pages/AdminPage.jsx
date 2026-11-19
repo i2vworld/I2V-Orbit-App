@@ -155,25 +155,25 @@ export default function AdminPage() {
                 />
               )
             ) : section === 'roles' ? (
-              <AdminRolesPanel
-                rows={rows}
-                loading={adminUsersQuery.loading && rows.length === 0}
-                onAddRole={() =>
-                  setRoleModal({
-                    mode: 'add',
-                    role: { name: '', geoLevel: '', active: true },
-                  })
-                }
-                onEditRole={(roleName) => {
-                  const found = (rolesQuery.data || []).find(
-                    (role) => role.name === roleName,
-                  )
-                  setRoleModal({
-                    mode: 'edit',
-                    role: found || { name: roleName, geoLevel: '', active: true },
-                  })
-                }}
-              />
+              rolesQuery.error ? (
+                <ErrorState
+                  error={rolesQuery.error}
+                  onRetry={rolesQuery.reload}
+                  title="Unable to load roles"
+                />
+              ) : (
+                <AdminRolesPanel
+                  roles={rolesQuery.data || []}
+                  loading={rolesQuery.loading && !rolesQuery.data}
+                  onAddRole={() =>
+                    setRoleModal({
+                      mode: 'add',
+                      role: { name: '', geoLevel: '', active: true },
+                    })
+                  }
+                  onEditRole={(role) => setRoleModal({ mode: 'edit', role })}
+                />
+              )
             ) : section === 'modules' ? (
               <AdminModulesPanel />
             ) : section === 'features' ? (

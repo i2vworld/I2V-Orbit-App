@@ -114,15 +114,7 @@ export default function AdminFeaturesPanel() {
   ]
 
   return (
-    <div className="admin-layout">
-      <nav className="admin-sections" aria-label="Feature sections">
-        <button type="button" className="admin-section is-active" aria-pressed="true">
-          Features
-        </button>
-      </nav>
-
-      <div className="admin-content">
-        <div className="catalog-panel">
+    <div className="catalog-panel">
           <div className="catalog-topbar">
             <button
               type="button"
@@ -172,9 +164,6 @@ export default function AdminFeaturesPanel() {
               </button>
             </aside>
           </div>
-        </div>
-      </div>
-
       {modal ? (
         <CatalogFormModal
           title={modal.mode === 'add' ? 'New Feature' : 'Edit Feature'}
