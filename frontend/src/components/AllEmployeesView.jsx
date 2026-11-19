@@ -67,7 +67,7 @@ function FilterSelect({ label, value, options, onChange }) {
 
 export default function AllEmployeesView({ date, minDate, maxDate, onDateChange, onBack }) {
   const { records, loading, error, reload } = useAllDayRecords(date, Boolean(date))
-  const { roles } = useLeaveRoles(Boolean(date))
+  const { roles, loading: rolesLoading, error: rolesError } = useLeaveRoles(Boolean(date))
 
   const [draft, setDraft] = useState(EMPTY_FILTERS)
   const [applied, setApplied] = useState(EMPTY_FILTERS)
@@ -98,7 +98,9 @@ export default function AllEmployeesView({ date, minDate, maxDate, onDateChange,
           fot: record.fotName || '—',
           userId: employeeId || '—',
           userName: record.employeeName || '—',
-          role: roles.get(employeeId.toLowerCase()) || '—',
+          role:
+            roles.get(employeeId.toLowerCase()) ||
+            (rolesLoading ? 'Loading…' : rolesError ? 'Unavailable' : '—'),
           status: record.statusLabel || '—',
           duration: record.duration || '—',
           signIn: record.punchInTime || '—',
@@ -114,7 +116,7 @@ export default function AllEmployeesView({ date, minDate, maxDate, onDateChange,
           record,
         }
       }),
-    [records, roles],
+    [records, roles, rolesLoading, rolesError],
   )
 
   const options = useMemo(() => {
