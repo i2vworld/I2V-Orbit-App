@@ -19,7 +19,7 @@ const pageTitles = {
   '/hr-supplies': 'HO Supplies',
   '/activities': 'Activities',
   '/demo': 'Demo',
-  '/map': 'Map',
+  '/map': 'Maps',
   '/admin': 'Admin',
 }
 
@@ -36,7 +36,10 @@ function currentTitle(pathname) {
 
 function readTheme() {
   try {
-    return window.localStorage.getItem(THEME_STORAGE_KEY) || 'green'
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY)
+    // Migrate the previous dark-theme key to the updated graphite palette.
+    if (saved === 'red-black') return 'graphite-teal'
+    return saved || 'green'
   } catch {
     return 'green'
   }
@@ -164,13 +167,13 @@ export default function Topbar({ onToggleMenu, sidebarOpen }) {
               <button
                 type="button"
                 role="menuitemradio"
-                aria-checked={theme === 'red-black'}
-                className={`profile-theme-option ${theme === 'red-black' ? 'is-selected' : ''}`}
-                onClick={() => setTheme('red-black')}
+                aria-checked={theme === 'graphite-teal'}
+                className={`profile-theme-option ${theme === 'graphite-teal' ? 'is-selected' : ''}`}
+                onClick={() => setTheme('graphite-teal')}
               >
-                <span className="theme-toggle theme-toggle-red-black" aria-hidden="true" />
-                <span className="profile-theme-label">Red · Black</span>
-                {theme === 'red-black' ? (
+                <span className="theme-toggle theme-toggle-graphite-teal" aria-hidden="true" />
+                <span className="profile-theme-label">Graphite · Teal</span>
+                {theme === 'graphite-teal' ? (
                   <Check className="profile-theme-check" size={18} aria-hidden="true" />
                 ) : null}
               </button>

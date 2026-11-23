@@ -18,7 +18,7 @@ export const navigationItems = [
   { label: 'HO Supplies', to: '/hr-supplies', icon: Package },
   { label: 'Activities', to: '/activities', icon: Activity },
   { label: 'Demo', to: '/demo', icon: PlayCircle },
-  { label: 'Map', to: '/map', icon: Map },
+  { label: 'Maps', to: '/map', icon: Map },
   { label: 'Admin', to: '/admin', icon: Settings },
 ]
 
@@ -30,7 +30,7 @@ export default function Sidebar({ open, onClose }) {
       aria-label="Primary navigation"
     >
       <div className="sidebar-brand">
-        <img className="brand-logo" src="/i2v-logo.png" alt="i2v" />
+        <span className="brand-logo" role="img" aria-label="i2v" />
         <button
           type="button"
           className="sidebar-close"

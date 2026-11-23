@@ -272,7 +272,7 @@
 
 .act-geo-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 10px;
 }
 
@@ -1288,7 +1288,11 @@
 
 .act-chart-legend i.is-activities { background: #2f6fed; }
 .act-chart-legend i.is-reach { background: #e07b39; border-radius: 50%; }
-.act-chart-legend i.is-expense { background: #2c7258; }
+.act-chart-legend i.is-expense { background: var(--green-600); }
+
+:root[data-theme='graphite-teal'] .act-chart-bar.is-expense {
+  fill: #14b8a6;
+}
 
 .act-chart-svg {
   width: 100%;
@@ -1389,6 +1393,86 @@
 
 .act-chart-axis.is-right {
   fill: var(--muted);
+}
+
+/* Native date/select controls and popup menus need explicit dark colors in
+   Graphite · Teal; their browser defaults otherwise remain white. */
+:root[data-theme='graphite-teal'] .act-type-chips,
+:root[data-theme='graphite-teal'] .act-date-chips,
+:root[data-theme='graphite-teal'] .act-custom-range,
+:root[data-theme='graphite-teal'] .act-dropdown-trigger,
+:root[data-theme='graphite-teal'] .act-dropdown-panel,
+:root[data-theme='graphite-teal'] .act-geo-panel {
+  border-color: #484848;
+  background-color: #242424;
+  color: #eeeeee;
+  color-scheme: dark;
+}
+
+:root[data-theme='graphite-teal'] .act-type-chips button,
+:root[data-theme='graphite-teal'] .act-date-chips button {
+  color: #dedede;
+}
+
+:root[data-theme='graphite-teal'] .act-type-chips button.is-active,
+:root[data-theme='graphite-teal'] .act-date-chips button.is-active {
+  background: #0f766e;
+  color: #ffffff;
+}
+
+:root[data-theme='graphite-teal'] .act-custom-range input,
+:root[data-theme='graphite-teal'] .act-dropdown-search input,
+:root[data-theme='graphite-teal'] .act-geo-grid select {
+  border-color: #4b4b4b;
+  background: #292929;
+  color: #f2f2f2;
+  color-scheme: dark;
+}
+
+:root[data-theme='graphite-teal'] .act-custom-range input::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  opacity: 0.8;
+}
+
+:root[data-theme='graphite-teal'] .act-dropdown-search {
+  border-color: #454545;
+  background: #1c1c1c;
+  color: #bcbcbc;
+}
+
+:root[data-theme='graphite-teal'] .act-option {
+  color: #eeeeee;
+}
+
+:root[data-theme='graphite-teal'] .act-option:hover,
+:root[data-theme='graphite-teal'] .act-option.is-all.is-checked {
+  background: #303030;
+}
+
+:root[data-theme='graphite-teal'] .act-checkbox {
+  border-color: #656565;
+  background: #202020;
+  color: #ffffff;
+}
+
+:root[data-theme='graphite-teal'] .act-checkbox.is-checked {
+  border-color: #14b8a6;
+  background: #0f766e;
+}
+
+:root[data-theme='graphite-teal'] .act-geo-title,
+:root[data-theme='graphite-teal'] .act-dropdown-empty {
+  color: #c4cecb;
+}
+
+:root[data-theme='graphite-teal'] .act-geo-clear {
+  color: #5eead4;
+}
+
+:root[data-theme='graphite-teal'] .act-dropdown-trigger.is-active,
+:root[data-theme='graphite-teal'] .act-dropdown-trigger.has-selection {
+  border-color: #168f83;
+  background: #18312f;
 }
 
 .act-mom-table-wrap {

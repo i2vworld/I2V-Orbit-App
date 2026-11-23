@@ -12,6 +12,7 @@ import com.attendance.management.repository.projection.HierarchyNameProjection;
 import com.attendance.management.repository.projection.HierarchyStatsProjection;
 import com.attendance.management.repository.projection.MetaProjection;
 import com.attendance.management.repository.projection.StatusCountProjection;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -42,7 +43,10 @@ class AttendanceServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new AttendanceService(repository, new AttendanceStatusClassifier());
+        service = new AttendanceService(
+                repository,
+                new AttendanceStatusClassifier(),
+                new SnapshotCache(new ObjectMapper(), "", 300_000L, 40));
     }
 
     @Test
@@ -99,7 +103,7 @@ class AttendanceServiceTest {
 
     @Test
     void missingDatesResolveToTheLatestDateInTheDatabase() {
-        when(repository.findLatestDate()).thenReturn(LATEST);
+        when(repository.findMeta()).thenReturn(new Meta(LATEST, LATEST, 1L, 1L));
         when(repository.findUnitNames()).thenReturn(List.of());
         when(repository.findUnitStats(
                 LATEST, LATEST,

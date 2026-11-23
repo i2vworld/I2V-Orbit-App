@@ -30,6 +30,8 @@ public class MetadataWarmup {
                 attendanceService.getMeta();
                 long millis = (System.nanoTime() - startedAt) / 1_000_000;
                 log.info("Attendance metadata warm-up completed and cached in {} ms", millis);
+
+                attendanceService.refreshDefaultSnapshot();
             } catch (RuntimeException ex) {
                 log.warn("Attendance metadata warm-up failed; the API will retry on first request: {}",
                         ex.getMessage());

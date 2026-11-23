@@ -166,13 +166,13 @@
 }
 
 .admin-chip:hover {
-  background: #f4f7f2;
+  background: var(--surface-soft);
 }
 
 .admin-chip.is-active {
-  border-color: #188a40;
+  border-color: var(--green-600);
   color: #ffffff;
-  background: #188a40;
+  background: var(--green-600);
 }
 
 .admin-chip.is-active strong {
@@ -184,7 +184,7 @@
   padding: 3px;
   border: 1px solid var(--border);
   border-radius: 11px;
-  background: #f4f5f2;
+  background: var(--surface-muted);
 }
 
 .admin-status-switch button {
@@ -203,7 +203,7 @@
 
 .admin-status-switch button.is-active {
   color: #ffffff;
-  background: #188a40;
+  background: var(--green-600);
   box-shadow: var(--shadow-xs);
 }
 
@@ -224,7 +224,7 @@
   border: 0;
   border-radius: 9px;
   color: #ffffff;
-  background: linear-gradient(180deg, #22a35a 0%, #188a40 100%);
+  background: linear-gradient(180deg, var(--green-500) 0%, var(--green-700) 100%);
   box-shadow: inset 0 -2px 0 rgba(11, 82, 43, 0.25);
   font-size: 13px;
   font-weight: 750;
@@ -454,8 +454,8 @@
   top: 0;
   z-index: 1;
   padding: 13px 14px;
-  border-bottom: 1px solid #dfe8dd;
-  background: #eaf3e9;
+  border-bottom: 1px solid var(--border);
+  background: var(--green-100);
   color: var(--ink-soft);
   font-size: 11.5px;
   font-weight: 800;
@@ -613,8 +613,8 @@
   top: 0;
   z-index: 1;
   padding: 13px 16px;
-  border-bottom: 1px solid #dfe8dd;
-  background: #f1f4ef;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-muted);
   color: var(--ink-soft);
   font-size: 11.5px;
   font-weight: 800;
@@ -641,7 +641,7 @@
 }
 
 .directory-counts-table .is-active-count {
-  color: #157a3d;
+  color: var(--green-700);
   font-weight: 800;
 }
 
@@ -666,7 +666,7 @@
   padding: 4px 11px;
   border-radius: 999px;
   background: #e2f3e6;
-  color: #157a3d;
+  color: var(--green-700);
   font-size: 12px;
   font-weight: 800;
   text-align: center;
@@ -799,13 +799,13 @@
 }
 
 .admin-status-pill.is-active {
-  color: #157a3d;
+  color: var(--green-700);
   border-color: #bfe5cb;
-  background: #e8f7ed;
+  background: var(--green-50);
 }
 
 .admin-status-pill.is-active i {
-  background: #22a35a;
+  background: var(--green-600);
 }
 
 .admin-status-pill.is-inactive {
@@ -844,7 +844,7 @@
 }
 
 .admin-table-footer .is-active-count {
-  color: #157a3d;
+  color: var(--green-700);
 }
 
 .admin-table-footer .is-inactive-count {
@@ -877,7 +877,7 @@
 }
 
 .admin-roles-compact-table thead tr:first-child {
-  background: #eaf3e9;
+  background: var(--green-100);
 }
 
 .admin-roles-compact-table thead th {
@@ -912,7 +912,7 @@
 }
 
 .admin-roles-compact-table tbody tr:hover {
-  background: #f2f7f1;
+  background: var(--surface-soft);
 }
 
 .admin-roles-compact-table .admin-role-name {
@@ -939,7 +939,7 @@
 }
 
 .admin-status-dot.is-on {
-  background: #22a35a;
+  background: var(--green-600);
 }
 
 .admin-status-dot.is-off {
@@ -985,7 +985,7 @@
   place-items: center;
   border-radius: 10px;
   color: var(--green-900);
-  background: #e8f1e3;
+  background: var(--green-50);
   font-size: 12px;
   font-weight: 800;
 }
@@ -1245,8 +1245,8 @@
 
 .admin-field input:focus,
 .admin-field select:focus {
-  border-bottom-color: #188a40;
-  box-shadow: 0 1px 0 #188a40;
+  border-bottom-color: var(--green-600);
+  box-shadow: 0 1px 0 var(--green-600);
 }
 
 .admin-field input[type='password'] {
@@ -1516,12 +1516,12 @@
 }
 
 .catalog-table thead tr {
-  background: #eaf3e9;
+  background: var(--green-100);
 }
 
 .catalog-table thead th {
   padding: 11px 14px;
-  border-bottom: 1px solid #dfe8dd;
+  border-bottom: 1px solid var(--border);
   color: var(--ink-soft);
   font-size: 12.5px;
   font-weight: 750;
@@ -1606,7 +1606,7 @@
 }
 
 .catalog-dot.is-active {
-  background: #22a06b;
+  background: var(--green-600);
 }
 
 .catalog-dot.is-inactive {
@@ -1911,4 +1911,154 @@
     flex-wrap: wrap;
     gap: 12px;
   }
+}
+
+/* Graphite · Teal theme: Admin has several legacy fixed-white controls, so
+   explicitly theme those controls as dark surfaces with readable text. */
+:root[data-theme='graphite-teal'] .admin-chip {
+  border-color: #454545;
+  background: #272727;
+  color: #eeeeee;
+}
+
+:root[data-theme='graphite-teal'] .admin-chip strong {
+  color: #d0d0d0;
+}
+
+:root[data-theme='graphite-teal'] .admin-chip:hover {
+  background: #333333;
+}
+
+:root[data-theme='graphite-teal'] .admin-chip.is-active {
+  border-color: #14b8a6;
+  background: #0f766e;
+  color: #ffffff;
+}
+
+:root[data-theme='graphite-teal'] .admin-status-switch {
+  border-color: #454545;
+  background: #272727;
+}
+
+:root[data-theme='graphite-teal'] .admin-status-switch button {
+  color: #dedede;
+}
+
+:root[data-theme='graphite-teal'] .admin-status-switch button.is-active {
+  background: #0f766e;
+  color: #ffffff;
+}
+
+:root[data-theme='graphite-teal'] .admin-add-button {
+  background: linear-gradient(180deg, #2dd4bf 0%, #0f766e 100%);
+  box-shadow: inset 0 -2px 0 rgba(5, 45, 43, 0.5);
+}
+
+:root[data-theme='graphite-teal'] .admin-select select,
+:root[data-theme='graphite-teal'] .admin-filter-toggle,
+:root[data-theme='graphite-teal'] .admin-search,
+:root[data-theme='graphite-teal'] .directory-search,
+:root[data-theme='graphite-teal'] .directory-reveal,
+:root[data-theme='graphite-teal'] .catalog-search-row input,
+:root[data-theme='graphite-teal'] .admin-roles-search-row input,
+:root[data-theme='graphite-teal'] .catalog-field input,
+:root[data-theme='graphite-teal'] .catalog-field select {
+  border-color: #4a4a4a;
+  background: #252525;
+  color: #f2f2f2;
+}
+
+:root[data-theme='graphite-teal'] .admin-check-pill {
+  border-color: #555555;
+  background: #242424;
+  color: #dedede;
+}
+
+:root[data-theme='graphite-teal'] .admin-check-pill strong {
+  color: #ff8a4c;
+}
+
+:root[data-theme='graphite-teal'] .admin-status-pill.is-active {
+  border-color: #31524f;
+  background: #18312f;
+  color: #5eead4;
+}
+
+:root[data-theme='graphite-teal'] .admin-status-pill.is-active i,
+:root[data-theme='graphite-teal'] .admin-status-dot.is-on {
+  background: #2dd4bf;
+}
+
+:root[data-theme='graphite-teal'] .admin-role-badge,
+:root[data-theme='graphite-teal'] .directory-role-badge {
+  border: 1px solid #55402b;
+  background: #2b241b;
+  color: #ffc46b;
+}
+
+:root[data-theme='graphite-teal'] .directory-segment {
+  border-color: #454545;
+  background: #252525;
+}
+
+:root[data-theme='graphite-teal'] .directory-segment button.is-active {
+  background: #0f766e;
+  color: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+:root[data-theme='graphite-teal'] .directory-reveal[aria-pressed='true'] {
+  border-color: #14b8a6;
+  background: #18312f;
+  color: #5eead4;
+}
+
+:root[data-theme='graphite-teal'] .catalog-export {
+  border-color: #14b8a6;
+  background: #0f766e;
+  color: #ffffff;
+}
+
+:root[data-theme='graphite-teal'] .catalog-fab {
+  border-color: #14b8a6;
+  background: #0f766e;
+  color: #ffffff;
+}
+
+:root[data-theme='graphite-teal'] .catalog-modal-title,
+:root[data-theme='graphite-teal'] .catalog-field-label,
+:root[data-theme='graphite-teal'] .catalog-toggle-field,
+:root[data-theme='graphite-teal'] .catalog-table td,
+:root[data-theme='graphite-teal'] .catalog-counts-table td {
+  color: #eeeeee;
+}
+
+:root[data-theme='graphite-teal'] .catalog-table tbody tr,
+:root[data-theme='graphite-teal'] .catalog-table tbody tr:nth-child(even),
+:root[data-theme='graphite-teal'] .admin-roles-compact-table tbody tr:nth-child(even) {
+  border-color: #383838;
+  background: #202020;
+}
+
+:root[data-theme='graphite-teal'] .catalog-table tbody tr:hover,
+:root[data-theme='graphite-teal'] .admin-roles-compact-table tbody tr:hover {
+  background: #302020;
+}
+
+:root[data-theme='graphite-teal'] .catalog-cancel {
+  border-color: #515151;
+  background: #292929;
+  color: #eeeeee;
+}
+
+:root[data-theme='graphite-teal'] .catalog-save,
+:root[data-theme='graphite-teal'] .admin-save-button {
+  background: linear-gradient(180deg, #2dd4bf 0%, #0f766e 100%);
+  color: #ffffff;
+}
+
+:root[data-theme='graphite-teal'] .catalog-notice {
+  border-color: #695226;
+  background: #302716;
+  color: #f2d78c;
 }

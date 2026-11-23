@@ -341,13 +341,11 @@ export default function ActivityFilters({
             allLabel="All Brands"
             searchPlaceholder="Search brands..."
             labelFor={(selected, allSelected) =>
-              allSelected
+              allSelected || selected.length === 0
                 ? 'All Brands'
-                : selected.length === 0
-                  ? 'No brands'
-                  : selected.length === 1
-                    ? selected[0]
-                    : `${selected.length} brands`
+                : selected.length === 1
+                  ? selected[0]
+                  : `${selected.length} brands`
             }
           />
         )}
@@ -359,13 +357,11 @@ export default function ActivityFilters({
             allLabel="All Crops"
             searchPlaceholder="Search crops..."
             labelFor={(selected, allSelected) =>
-              allSelected
+              allSelected || selected.length === 0
                 ? 'All Crops'
-                : selected.length === 0
-                  ? 'No crops'
-                  : selected.length === 1
-                    ? selected[0]
-                    : `${selected.length} crops`
+                : selected.length === 1
+                  ? selected[0]
+                  : `${selected.length} crops`
             }
           />
         )}

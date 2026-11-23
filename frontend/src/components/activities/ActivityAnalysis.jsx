@@ -233,6 +233,7 @@ function MonthChart({ months, kpis }) {
                       width={barWidth}
                       height={Math.max(2, padTop + plotHeight - top)}
                       rx={7}
+                      className={`act-chart-bar is-${entry.key}`}
                       fill={entry.color}
                       filter="url(#act-bar-shadow)"
                     />

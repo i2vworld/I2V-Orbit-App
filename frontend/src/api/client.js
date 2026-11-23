@@ -350,6 +350,73 @@ export const activitiesApi = {
       { signal },
     )
   },
+
+  map(
+    {
+      startDate,
+      endDate,
+      unit,
+      squad,
+      territory,
+      fot,
+      category,
+      activityTypes,
+      brands,
+      crops,
+    },
+    signal,
+  ) {
+    return request(
+      `/activities/map${buildQuery({
+        startDate,
+        endDate,
+        unit,
+        squad,
+        territory,
+        fot,
+        category,
+        activityTypes,
+        brands,
+        crops,
+      })}`,
+      { signal },
+    )
+  },
+}
+
+/**
+ * Demo workspace over dbo.Demos and dbo.SeedDemos (read-only).
+ */
+export const demosApi = {
+  summary(
+    {
+      startDate,
+      endDate,
+      source,
+      unit,
+      squad,
+      territory,
+      fot,
+      brands,
+      crops,
+    },
+    signal,
+  ) {
+    return request(
+      `/demos/summary${buildQuery({
+        startDate,
+        endDate,
+        source,
+        unit,
+        squad,
+        territory,
+        fot,
+        brands,
+        crops,
+      })}`,
+      { signal },
+    )
+  },
 }
 
 /**

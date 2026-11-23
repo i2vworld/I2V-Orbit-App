@@ -1,8 +1,6 @@
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import {
-  Map,
   Package,
-  PlayCircle,
   Receipt,
 } from 'lucide-react'
 import AppShell from './components/AppShell'
@@ -11,12 +9,14 @@ import { MetaProvider } from './context/MetaContext'
 import AttendanceLayout from './pages/AttendanceLayout'
 import AttendancePage from './pages/AttendancePage'
 import CorrectionsPage from './pages/CorrectionsPage'
+import DemoPage from './pages/DemoPage'
 import HomePage from './pages/HomePage'
 import LeavesPage from './pages/LeavesPage'
 import LoginPage from './pages/LoginPage'
 import ModulePlaceholderPage from './pages/ModulePlaceholderPage'
 import ActivitiesPage from './pages/ActivitiesPage'
 import AdminPage from './pages/AdminPage'
+import MapPage from './pages/MapPage'
 import NightHaltPage from './pages/NightHaltPage'
 import NotFoundPage from './pages/NotFoundPage'
 
@@ -84,28 +84,8 @@ export default function App() {
             }
           />
           <Route path="activities" element={<ActivitiesPage />} />
-          <Route
-            path="demo"
-            element={
-              <ModulePlaceholderPage
-                title="Demo"
-                eyebrow="Workspace"
-                description="Recorded product walkthroughs and training material will live here."
-                icon={PlayCircle}
-              />
-            }
-          />
-          <Route
-            path="map"
-            element={
-              <ModulePlaceholderPage
-                title="Map"
-                eyebrow="Field operations"
-                description="A live map of units, territories and employee activity will live here."
-                icon={Map}
-              />
-            }
-          />
+          <Route path="demo" element={<DemoPage />} />
+          <Route path="map" element={<MapPage />} />
           <Route path="admin" element={<AdminPage />} />
 
           <Route path="*" element={<NotFoundPage />} />

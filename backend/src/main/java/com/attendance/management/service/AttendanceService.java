@@ -16,6 +16,9 @@ import com.attendance.management.repository.projection.MetaProjection;
 import com.attendance.management.repository.projection.StatusCountProjection;
 import com.attendance.management.repository.specification.AttendanceSpecifications;
 import com.attendance.management.service.AttendanceStatusClassifier.Category;
+import com.fasterxml.jackson.databind.JavaType;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -41,67 +44,39 @@ import java.util.Map;
 @Transactional(readOnly = true)
 public class AttendanceService {
 
+    private static final Logger log = LoggerFactory.getLogger(AttendanceService.class);
     private static final int MAX_PAGE_SIZE = 200;
-    private static final long META_CACHE_TTL_MILLIS = 5 * 60 * 1000L;
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
+    private static final String KEY_SEPARATOR = "\u001f";
+    private static final String META_KEY = "attendance-meta";
 
     private final AttendanceRepository repository;
     private final AttendanceStatusClassifier classifier;
-    private final Object metaLock = new Object();
-    private AttendanceMetaDto cachedMeta;
-    private long cachedMetaExpiresAt;
-    private boolean metaRefreshRunning;
+    private final SnapshotCache snapshotCache;
+    private final JavaType metaType;
+    private final JavaType summaryType;
+    private final JavaType hierarchyListType;
+    private final JavaType recordsPageType;
 
     public AttendanceService(AttendanceRepository repository,
-                             AttendanceStatusClassifier classifier) {
+                             AttendanceStatusClassifier classifier,
+                             SnapshotCache snapshotCache) {
         this.repository = repository;
         this.classifier = classifier;
+        this.snapshotCache = snapshotCache;
+        this.metaType = snapshotCache.type(AttendanceMetaDto.class);
+        this.summaryType = snapshotCache.type(AttendanceSummaryDto.class);
+        this.hierarchyListType = snapshotCache.type(List.class, HierarchyNodeDto.class);
+        this.recordsPageType = snapshotCache.type(PageResponse.class, AttendanceRecordDto.class);
     }
 
     /**
-     * All-time counts require an expensive scan of the legacy heap (about 40
-     * seconds cold against Azure). The result is immutable for this read-only
-     * workspace: fresh values are served from a five-minute cache, and once the
-     * cache is stale the previous value is served immediately while a
-     * background thread re-primes it — so a request never waits on the scan a
-     * second time. Filtered data is never cached.
+     * All-time counts come from a scan of the legacy heap. The snapshot cache
+     * keeps the result for five minutes, serves the previous value while a
+     * background thread refreshes it, and persists it across restarts.
      */
     public AttendanceMetaDto getMeta() {
-        synchronized (metaLock) {
-            long now = System.currentTimeMillis();
-            if (cachedMeta != null) {
-                if (now < cachedMetaExpiresAt) {
-                    return cachedMeta;
-                }
-                if (!metaRefreshRunning) {
-                    metaRefreshRunning = true;
-                    Thread.ofVirtual().name("attendance-meta-refresh").start(() -> {
-                        try {
-                            refreshMetaCache();
-                        } catch (RuntimeException ex) {
-                            // Keep serving the stale value; the next call retries.
-                        } finally {
-                            synchronized (metaLock) {
-                                metaRefreshRunning = false;
-                            }
-                        }
-                    });
-                }
-                return cachedMeta;
-            }
-            AttendanceMetaDto meta = loadMeta();
-            cachedMeta = meta;
-            cachedMetaExpiresAt = System.currentTimeMillis() + META_CACHE_TTL_MILLIS;
-            return meta;
-        }
-    }
-
-    private void refreshMetaCache() {
-        AttendanceMetaDto meta = loadMeta();
-        synchronized (metaLock) {
-            cachedMeta = meta;
-            cachedMetaExpiresAt = System.currentTimeMillis() + META_CACHE_TTL_MILLIS;
-        }
+        return snapshotCache.get(META_KEY, metaType, this::loadMeta, true);
     }
 
     private AttendanceMetaDto loadMeta() {
@@ -125,6 +100,15 @@ public class AttendanceService {
         if (range == null) {
             return List.of();
         }
+        String key = hierarchyKey("attendance-units", range, null);
+        return snapshotCache.get(
+                key,
+                hierarchyListType,
+                () -> computeUnits(range),
+                isLatestDay(range));
+    }
+
+    private List<HierarchyNodeDto> computeUnits(DateRange range) {
         List<HierarchyNameProjection> names = repository.findUnitNames();
         List<HierarchyStatsProjection> stats = repository.findUnitStats(
                 range.start().toString(),
@@ -140,9 +124,18 @@ public class AttendanceService {
         if (range == null) {
             return List.of();
         }
-        List<HierarchyNameProjection> names = repository.findSquadNames(normalizedUnitId);
+        String key = hierarchyKey("attendance-squads", range, normalizedUnitId);
+        return snapshotCache.get(
+                key,
+                hierarchyListType,
+                () -> computeSquads(normalizedUnitId, range),
+                false);
+    }
+
+    private List<HierarchyNodeDto> computeSquads(String unitId, DateRange range) {
+        List<HierarchyNameProjection> names = repository.findSquadNames(unitId);
         List<HierarchyStatsProjection> stats = repository.findSquadStats(
-                normalizedUnitId,
+                unitId,
                 range.start().toString(),
                 range.end().toString(),
                 classifier.presentStatusesLower(),
@@ -156,9 +149,18 @@ public class AttendanceService {
         if (range == null) {
             return List.of();
         }
-        List<HierarchyNameProjection> names = repository.findTerritoryNames(normalizedSquadId);
+        String key = hierarchyKey("attendance-territories", range, normalizedSquadId);
+        return snapshotCache.get(
+                key,
+                hierarchyListType,
+                () -> computeTerritories(normalizedSquadId, range),
+                false);
+    }
+
+    private List<HierarchyNodeDto> computeTerritories(String squadId, DateRange range) {
+        List<HierarchyNameProjection> names = repository.findTerritoryNames(squadId);
         List<HierarchyStatsProjection> stats = repository.findTerritoryStats(
-                normalizedSquadId,
+                squadId,
                 range.start().toString(),
                 range.end().toString(),
                 classifier.presentStatusesLower(),
@@ -185,19 +187,57 @@ public class AttendanceService {
             return new PageResponse<>(List.of(), safePage, safeSize, 0, 0, true, true);
         }
 
+        String normalizedUnitId = blankToNull(unitId);
+        String normalizedSquadId = blankToNull(squadId);
+        String normalizedTerritoryId = blankToNull(territoryId);
+        String statusValue = normalizeRecordStatus(status);
+        String searchTerm = blankToNull(search);
+
+        String key = recordsKey(
+                range, normalizedUnitId, normalizedSquadId, normalizedTerritoryId,
+                blankHierarchy, statusValue, searchTerm, safePage, safeSize);
+        boolean persistent = safePage == 0
+                && isLatestDay(range)
+                && normalizedUnitId == null
+                && normalizedSquadId == null
+                && normalizedTerritoryId == null
+                && !blankHierarchy
+                && statusValue == null
+                && searchTerm == null;
+
+        return snapshotCache.get(
+                key,
+                recordsPageType,
+                () -> computeRecords(
+                        range, normalizedUnitId, normalizedSquadId, normalizedTerritoryId,
+                        blankHierarchy, statusValue, searchTerm, safePage, safeSize),
+                persistent);
+    }
+
+    private PageResponse<AttendanceRecordDto> computeRecords(
+            DateRange range,
+            String unitId,
+            String squadId,
+            String territoryId,
+            boolean blankHierarchy,
+            String statusValue,
+            String searchTerm,
+            int page,
+            int size) {
+
         Specification<AttendanceRecord> specification = AttendanceSpecifications.filtered(
                 range.start(),
                 range.end(),
-                blankToNull(unitId),
-                blankToNull(squadId),
-                blankToNull(territoryId),
+                unitId,
+                squadId,
+                territoryId,
                 blankHierarchy,
-                normalizeRecordStatus(status),
-                blankToNull(search));
+                statusValue,
+                searchTerm);
 
         Pageable pageable = PageRequest.of(
-                safePage,
-                safeSize,
+                page,
+                size,
                 Sort.by(
                         Sort.Order.desc("attendanceDate"),
                         Sort.Order.asc("userName"),
@@ -222,15 +262,50 @@ public class AttendanceService {
             return emptySummary(null, null);
         }
 
+        String normalizedUnitId = blankToNull(unitId);
+        String normalizedSquadId = blankToNull(squadId);
+        String normalizedTerritoryId = blankToNull(territoryId);
         String searchTerm = normalizeSearch(search);
         StatusFilter statusFilter = normalizeStatusFilter(status);
+
+        String key = summaryKey(
+                range, normalizedUnitId, normalizedSquadId, normalizedTerritoryId,
+                statusFilter, searchTerm);
+        boolean persistent = isLatestDay(range)
+                && normalizedUnitId == null
+                && normalizedSquadId == null
+                && normalizedTerritoryId == null
+                && statusFilter.mode() == 0
+                && searchTerm == null;
+
+        return snapshotCache.get(
+                key,
+                summaryType,
+                () -> computeSummary(
+                        range, normalizedUnitId, normalizedSquadId, normalizedTerritoryId,
+                        statusFilter, searchTerm),
+                persistent);
+    }
+
+    /**
+     * Computes a summary from the legacy heap. Callers should go through
+     * {@link #getSummary} so the result is cached; this method is also used by
+     * the latest-day refresh.
+     */
+    private AttendanceSummaryDto computeSummary(
+            DateRange range,
+            String unitId,
+            String squadId,
+            String territoryId,
+            StatusFilter statusFilter,
+            String searchTerm) {
 
         List<StatusCountProjection> counts = repository.summarise(
                 range.start().toString(),
                 range.end().toString(),
-                blankToNull(unitId),
-                blankToNull(squadId),
-                blankToNull(territoryId),
+                unitId,
+                squadId,
+                territoryId,
                 statusFilter.mode(),
                 statusFilter.value(),
                 searchTerm);
@@ -300,6 +375,103 @@ public class AttendanceService {
                 unknownCount,
                 presentPercent,
                 breakdown);
+    }
+
+    /**
+     * Recomputes and stores the unfiltered latest-day summary and unit list.
+     * Called at startup and by the scheduled refresh. It goes through the
+     * same per-key lock as a live request, so a page load during warm-up
+     * waits for the scan instead of starting a second one.
+     */
+    public void refreshDefaultSnapshot() {
+        LocalDate latest = parseDate(repository.findLatestDate());
+        if (latest == null) {
+            return;
+        }
+
+        DateRange range = new DateRange(latest, latest);
+        StatusFilter noStatus = new StatusFilter(0, null);
+
+        long startedAt = System.nanoTime();
+        snapshotCache.get(
+                summaryKey(range, null, null, null, noStatus, null),
+                summaryType,
+                () -> computeSummary(range, null, null, null, noStatus, null),
+                true);
+        snapshotCache.get(
+                hierarchyKey("attendance-units", range, null),
+                hierarchyListType,
+                () -> computeUnits(range),
+                true);
+        snapshotCache.get(
+                recordsKey(range, null, null, null, false, null, null, 0, 20),
+                recordsPageType,
+                () -> computeRecords(range, null, null, null, false, null, null, 0, 20),
+                true);
+
+        log.info("Attendance latest-day snapshot ready in {} ms",
+                (System.nanoTime() - startedAt) / 1_000_000);
+    }
+
+    private String summaryKey(DateRange range,
+                              String unitId,
+                              String squadId,
+                              String territoryId,
+                              StatusFilter statusFilter,
+                              String searchTerm) {
+        return String.join(KEY_SEPARATOR,
+                "attendance-summary",
+                range.start().toString(),
+                range.end().toString(),
+                keyValue(unitId),
+                keyValue(squadId),
+                keyValue(territoryId),
+                Integer.toString(statusFilter.mode()),
+                keyValue(statusFilter.value()),
+                keyValue(searchTerm));
+    }
+
+    private static String hierarchyKey(String kind, DateRange range, String parentId) {
+        return String.join(KEY_SEPARATOR,
+                kind,
+                range.start().toString(),
+                range.end().toString(),
+                keyValue(parentId));
+    }
+
+    private static String recordsKey(
+            DateRange range,
+            String unitId,
+            String squadId,
+            String territoryId,
+            boolean blankHierarchy,
+            String statusValue,
+            String searchTerm,
+            int page,
+            int size) {
+        return String.join(KEY_SEPARATOR,
+                "attendance-records",
+                range.start().toString(),
+                range.end().toString(),
+                keyValue(unitId),
+                keyValue(squadId),
+                keyValue(territoryId),
+                blankHierarchy ? "1" : "0",
+                keyValue(statusValue),
+                keyValue(searchTerm),
+                Integer.toString(page),
+                Integer.toString(size));
+    }
+
+    private static String keyValue(String value) {
+        return value == null ? "" : value;
+    }
+
+    private boolean isLatestDay(DateRange range) {
+        LocalDate latest = getMeta().latestDate();
+        return latest != null
+                && latest.equals(range.start())
+                && latest.equals(range.end());
     }
 
     private List<HierarchyNodeDto> buildNodes(List<HierarchyNameProjection> names,
@@ -435,7 +607,7 @@ public class AttendanceService {
 
     private DateRange resolveRange(LocalDate startDate, LocalDate endDate) {
         if (startDate == null && endDate == null) {
-            LocalDate latest = parseDate(repository.findLatestDate());
+            LocalDate latest = getMeta().latestDate();
             return latest == null ? null : new DateRange(latest, latest);
         }
         LocalDate start = startDate != null ? startDate : endDate;

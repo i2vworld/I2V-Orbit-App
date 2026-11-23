@@ -1,6 +1,7 @@
 package com.attendance.management.controller;
 
 import com.attendance.management.dto.ActivityMetaDto;
+import com.attendance.management.dto.ActivityMapDto;
 import com.attendance.management.dto.ActivitySummaryDto;
 import com.attendance.management.dto.PageResponse;
 import com.attendance.management.dto.ActivityDto;
@@ -68,5 +69,24 @@ public class ActivityController {
             @RequestParam(required = false) @Size(max = 50) List<String> activityTypes) {
         return activityService.summary(
                 startDate, endDate, unit, squad, territory, fot, activityTypes);
+    }
+
+    @GetMapping("/map")
+    public ActivityMapDto map(
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
+            @RequestParam(required = false) @Size(max = 120) String unit,
+            @RequestParam(required = false) @Size(max = 120) String squad,
+            @RequestParam(required = false) @Size(max = 120) String territory,
+            @RequestParam(required = false) @Size(max = 120) String fot,
+            @RequestParam(required = false) @Size(max = 40) String category,
+            @RequestParam(required = false) @Size(max = 50) List<String> activityTypes,
+            @RequestParam(required = false) @Size(max = 50) List<String> brands,
+            @RequestParam(required = false) @Size(max = 50) List<String> crops) {
+        return activityService.map(
+                startDate, endDate, unit, squad, territory, fot,
+                category, activityTypes, brands, crops);
     }
 }

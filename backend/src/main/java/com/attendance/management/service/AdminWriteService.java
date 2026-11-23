@@ -5,6 +5,7 @@ import com.attendance.management.dto.BrandDto;
 import com.attendance.management.dto.CatalogRowDto;
 import com.attendance.management.dto.RoleDto;
 import com.attendance.management.exception.InvalidFilterException;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
@@ -28,9 +30,11 @@ public class AdminWriteService {
             DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSZ");
 
     private final JdbcTemplate jdbc;
+    private final ApplicationEventPublisher events;
 
-    public AdminWriteService(JdbcTemplate jdbc) {
+    public AdminWriteService(JdbcTemplate jdbc, ApplicationEventPublisher events) {
         this.jdbc = jdbc;
+        this.events = events;
     }
 
     /* ------------------------------------------------------------------ */
@@ -334,6 +338,8 @@ public class AdminWriteService {
         String password = optionalText(input.password(), 200);
         String roleId = lookup("SELECT TOP 1 RoleId FROM dbo.Role WHERE RoleName = ?", role);
 
+        UserSnapshot previous = isBlank(id) ? null : loadUserSnapshot(id);
+
         String duplicateSql = """
                 SELECT COUNT(*) FROM dbo.UserDetails
                 WHERE LOWER(LTRIM(RTRIM(UserName))) = LOWER(?) AND _id <> ?
@@ -354,6 +360,16 @@ public class AdminWriteService {
                     """,
                     key, userName, firstName, lastName, mobile, password == null ? "" : password,
                     roleId, role, version, doj, resign, greytHR, active, nowIso());
+            String displayName = displayName(firstName, lastName);
+            events.publishEvent(new UserChangeEvent(
+                    "User added",
+                    displayName,
+                    userName,
+                    List.of(
+                            "Name: " + displayName,
+                            "Username: " + userName,
+                            "Role: " + role,
+                            "Status: " + activeLabel(input.active()))));
             return;
         }
 
@@ -382,6 +398,129 @@ public class AdminWriteService {
                     doj, resign, greytHR, active, nowIso(), id);
         }
         requireUpdated(updated, "User");
+
+        String displayName = displayName(firstName, lastName);
+        List<String> changes = userChanges(
+                previous,
+                displayName,
+                userName,
+                mobile,
+                role,
+                version,
+                doj,
+                resign,
+                greytHR,
+                input.active());
+        String action = "User edited";
+        if (previous != null && previous.active() != input.active()) {
+            action = input.active() ? "User activated" : "User deactivated";
+        }
+        if (changes.isEmpty()) {
+            changes = List.of("User details saved; no field values changed.");
+        }
+        events.publishEvent(new UserChangeEvent(action, displayName, userName, changes));
+    }
+
+    private UserSnapshot loadUserSnapshot(String id) {
+        return jdbc.query("""
+                SELECT FirstName, LastName, UserName, Mobile, RoleName, VersionNo,
+                       DateOfJoining, DateOfResignOrBreak, GreytHR, IsActive
+                FROM dbo.UserDetails
+                WHERE _id = ?
+                """, rs -> rs.next()
+                ? new UserSnapshot(
+                        rs.getString("FirstName"),
+                        rs.getString("LastName"),
+                        rs.getString("UserName"),
+                        rs.getString("Mobile"),
+                        rs.getString("RoleName"),
+                        rs.getString("VersionNo"),
+                        rs.getString("DateOfJoining"),
+                        rs.getString("DateOfResignOrBreak"),
+                        rs.getString("GreytHR"),
+                        isActiveValue(rs.getString("IsActive")))
+                : null, id);
+    }
+
+    private List<String> userChanges(
+            UserSnapshot previous,
+            String displayName,
+            String userName,
+            String mobile,
+            String role,
+            String version,
+            String doj,
+            String resign,
+            String greytHR,
+            boolean active) {
+        if (previous == null) {
+            return List.of(
+                    "Name: " + displayName,
+                    "Username: " + userName,
+                    "Role: " + role,
+                    "Status: " + activeLabel(active));
+        }
+
+        List<String> changes = new java.util.ArrayList<>();
+        addChange(changes, "Name", displayName(previous.firstName(), previous.lastName()), displayName);
+        addChange(changes, "Username", previous.userName(), userName);
+        addChange(changes, "Mobile", previous.mobile(), mobile);
+        addChange(changes, "Role", previous.role(), role);
+        addChange(changes, "Version", previous.version(), version);
+        addChange(changes, "Date of joining", previous.doj(), doj);
+        addChange(changes, "Resign date", previous.resignDate(), resign);
+        addChange(changes, "GreytHR", previous.greytHR(), greytHR);
+        if (previous.active() != active) {
+            changes.add("Status: " + activeLabel(previous.active())
+                    + " → " + activeLabel(active));
+        }
+        return List.copyOf(changes);
+    }
+
+    private static void addChange(List<String> changes, String label, String before, String after) {
+        String previous = emptyLabel(before);
+        String current = emptyLabel(after);
+        if (!previous.equals(current)) {
+            changes.add(label + ": " + previous + " → " + current);
+        }
+    }
+
+    private static String emptyLabel(String value) {
+        return value == null || value.isBlank() ? "—" : value.trim();
+    }
+
+    private static String displayName(String firstName, String lastName) {
+        String first = firstName == null ? "" : firstName.trim();
+        String last = lastName == null ? "" : lastName.trim();
+        String combined = (first + " " + last).trim();
+        return combined.isEmpty() ? "Unnamed user" : combined;
+    }
+
+    private static String activeLabel(boolean active) {
+        return active ? "Active" : "Inactive";
+    }
+
+    private static boolean isActiveValue(String value) {
+        if (value == null) {
+            return false;
+        }
+        String normalized = value.trim();
+        return "1".equals(normalized)
+                || "true".equalsIgnoreCase(normalized)
+                || "yes".equalsIgnoreCase(normalized);
+    }
+
+    private record UserSnapshot(
+            String firstName,
+            String lastName,
+            String userName,
+            String mobile,
+            String role,
+            String version,
+            String doj,
+            String resignDate,
+            String greytHR,
+            boolean active) {
     }
 
     /* ------------------------------------------------------------------ */

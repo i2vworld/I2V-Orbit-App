@@ -1,300 +1,273 @@
 import {
+  Activity,
   ArrowRight,
   CalendarCheck2,
   CheckCircle2,
   ClipboardList,
   Clock3,
   Database,
-  Layers3,
-  MapPin,
+  Fingerprint,
+  LockKeyhole,
+  Map,
+  Package,
+  PlayCircle,
+  Receipt,
   ShieldCheck,
   Users,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import ErrorState from '../components/ErrorState'
-import { attendanceApi } from '../api/client'
+import { activitiesApi, attendanceApi } from '../api/client'
 import { useMeta } from '../context/MetaContext'
 import { useApiQuery } from '../hooks/useApiQuery'
 import { formatDate, formatNumber, formatPercent } from '../utils/format'
 
+const LIVE_MODULES = [
+  {
+    title: 'Attendance',
+    description: 'Daily records, hierarchy drill-down, employee filters and exports.',
+    to: '/attendance',
+    icon: Fingerprint,
+    tone: 'teal',
+  },
+  {
+    title: 'Activities',
+    description: 'Field activity feed with database photos, reach and analysis.',
+    to: '/activities',
+    icon: Activity,
+    tone: 'blue',
+  },
+  {
+    title: 'Demo',
+    description: 'Demo coverage, efficacy and product performance by territory.',
+    to: '/demo',
+    icon: PlayCircle,
+    tone: 'rose',
+  },
+  {
+    title: 'Maps',
+    description: 'Geographic activity map with spend, reach and territory filters.',
+    to: '/map',
+    icon: Map,
+    tone: 'amber',
+  },
+  {
+    title: 'Admin',
+    description: 'User directory, roles, products, geo, lookups and saved changes.',
+    to: '/admin',
+    icon: ShieldCheck,
+    tone: 'violet',
+  },
+]
+
+const PLANNED_MODULES = [
+  { title: 'Expense', to: '/expense', icon: Receipt },
+  { title: 'HO Supplies', to: '/hr-supplies', icon: Package },
+]
+
+function StatCard({ icon: Icon, label, value, note, tone, loading }) {
+  return (
+    <article className={`home-stat-card tone-${tone}`}>
+      <span className="home-stat-icon"><Icon size={18} /></span>
+      <span className="home-stat-label">{label}</span>
+      {loading ? (
+        <span className="skeleton skeleton-value" aria-label={`Loading ${label}`} />
+      ) : (
+        <strong>{value}</strong>
+      )}
+      <span className="home-stat-note">{note}</span>
+    </article>
+  )
+}
+
 export default function HomePage() {
   const { meta, loading: metaLoading, error: metaError, reload: reloadMeta } = useMeta()
+  const activityMetaQuery = useApiQuery((signal) => activitiesApi.meta(signal), [])
+  const activityMeta = activityMetaQuery.data
+
   const summaryQuery = useApiQuery(
-    (signal) =>
-      attendanceApi.summary(
-        { startDate: meta?.latestDate, endDate: meta?.latestDate },
-        signal,
-      ),
-    [meta?.latestDate],
-    { enabled: Boolean(meta?.latestDate) },
+    (signal) => attendanceApi.summary({}, signal),
+    [],
   )
   const summary = summaryQuery.data
   const presentPercent = summary?.presentPercent || 0
 
   return (
-    <div className="home-page">
-      <section className="home-hero">
-        <div className="hero-copy">
-          <span className="eyebrow">Attendance management</span>
+    <div className="home-overview">
+      <section className="home-hero-v2">
+        <div className="home-hero-copy">
+          <span className="home-kicker"><span /> GroundOps field operations</span>
           <h1>
-            Every field team,
+            Your field teams,
             <br />
-            <span>accounted for.</span>
+            <em>in focus.</em>
           </h1>
           <p>
-            Explore stored attendance across units, squads and territories. This initial
-            release views the existing SQL Server data — no records are edited, created
-            or removed.
+            One workspace for attendance, field activity and administration—powered by your
+            existing GroundOps data.
           </p>
-          <div className="hero-actions">
-            <Link to="/attendance" className="button button-primary button-large">
-              Open attendance
-              <ArrowRight size={17} />
+          <div className="home-hero-actions">
+            <Link to="/attendance" className="home-primary-link">
+              Open attendance <ArrowRight size={17} />
             </Link>
-            {meta && (
-              <span className="hero-date">
-                <CalendarCheck2 size={15} />
-                Latest recorded day: {formatDate(meta.latestDate)}
-              </span>
-            )}
+            <Link to="/activities" className="home-secondary-link">
+              Explore activities
+            </Link>
           </div>
+          {meta?.latestDate ? (
+            <div className="home-latest-date">
+              <CalendarCheck2 size={15} />
+              Latest attendance: <strong>{formatDate(meta.latestDate)}</strong>
+            </div>
+          ) : null}
         </div>
 
-        <div className="hero-snapshot" aria-label="Latest attendance snapshot">
-          <div className="hero-snapshot-top">
+        <div className="home-snapshot-card" aria-label="Latest attendance snapshot">
+          <div className="home-snapshot-heading">
             <div>
-              <span className="eyebrow">Latest recorded day</span>
-              <strong>{meta?.latestDate ? formatDate(meta.latestDate) : 'Loading…'}</strong>
+              <span className="home-section-kicker">Attendance snapshot</span>
+              <h2>{meta?.latestDate ? formatDate(meta.latestDate) : 'Latest recorded day'}</h2>
             </div>
+            <span className="home-live-badge"><i /> Live data</span>
           </div>
 
           {metaError && !meta ? (
-            <ErrorState
-              error={metaError}
-              onRetry={reloadMeta}
-              compact
-              title="Database unavailable"
-            />
+            <ErrorState error={metaError} onRetry={reloadMeta} compact title="Database unavailable" />
           ) : (
             <>
-              <div className="hero-rate">
+              <div className="home-snapshot-main">
                 <div
-                  className="rate-donut"
-                  style={{
-                    background: `conic-gradient(var(--green-600) ${presentPercent}%, #dfe9da ${presentPercent}% 100%)`,
-                  }}
+                  className="home-rate-ring"
+                  style={{ '--home-rate': `${summary?.presentPercent || 0}%` }}
                 >
-                  <div className="rate-donut-inner">
-                    <strong>{summaryQuery.loading && !summary ? '—' : formatPercent(presentPercent)}</strong>
-                    <span>present</span>
+                  <div>
+                    {summaryQuery.loading && !summary ? '—' : formatPercent(presentPercent)}
+                    <small>present</small>
                   </div>
                 </div>
-                <div className="hero-rate-copy">
+                <div className="home-snapshot-copy">
                   <strong>
                     {summaryQuery.loading && !summary
-                      ? 'Loading snapshot'
+                      ? 'Loading attendance summary…'
                       : `${formatNumber(summary?.presentCount)} present records`}
                   </strong>
-                  <span>
-                    {formatNumber(summary?.employeeCount)} unique employees across{' '}
-                    {formatNumber(summary?.recordCount)} records.
-                  </span>
-                  <div className="hero-mini-stats">
-                    <span>
-                      <CheckCircle2 size={14} /> {formatNumber(summary?.presentCount)} present
-                    </span>
-                    <span>
-                      <Clock3 size={14} /> {formatNumber(summary?.inProgressCount)} in progress
-                    </span>
-                  </div>
+                  <p>
+                    {summaryQuery.loading && !summary
+                      ? 'Reading the latest day from Azure SQL.'
+                      : `${formatNumber(summary?.employeeCount)} unique employees · ${formatNumber(summary?.recordCount)} records`}
+                  </p>
+                  {summary && !summaryQuery.loading ? (
+                    <div className="home-snapshot-tags">
+                      <span><CheckCircle2 size={13} /> {formatNumber(summary.presentCount)} present</span>
+                      <span><Clock3 size={13} /> {formatNumber(summary.inProgressCount)} in progress</span>
+                    </div>
+                  ) : null}
                 </div>
               </div>
-              <div className="hero-snapshot-foot">
-                <span>
-                  <Users size={14} />
-                  {formatNumber(summary?.employeeCount)} employees
-                </span>
-                <span>
-                  <ClipboardList size={14} />
-                  {formatNumber(summary?.recordCount)} records
-                </span>
-                <span>
-                  <ShieldCheck size={14} />
-                  Snapshot only
-                </span>
+
+              <div className="home-snapshot-foot">
+                <span><Users size={14} /> {formatNumber(summary?.employeeCount)} employees</span>
+                <span><ClipboardList size={14} /> {formatNumber(summary?.recordCount)} records</span>
+                <span><ShieldCheck size={14} /> Attendance view</span>
               </div>
             </>
           )}
         </div>
       </section>
 
-      {metaLoading && !meta ? (
-        <div className="home-stats" aria-label="Loading database summary">
-          {[0, 1, 2, 3].map((item) => (
-            <div className="stat-card" key={item}>
-              <span className="skeleton skeleton-text is-short" />
-              <span className="skeleton skeleton-value" />
-              <span className="skeleton skeleton-text" style={{ width: '65%' }} />
-            </div>
-          ))}
+      <section className="home-stat-grid" aria-label="Workspace data summary">
+        <StatCard
+          icon={Database}
+          label="Attendance records"
+          value={formatNumber(meta?.recordCount)}
+          note="Stored employee-day records"
+          tone="teal"
+          loading={metaLoading && !meta}
+        />
+        <StatCard
+          icon={Users}
+          label="Employees"
+          value={formatNumber(meta?.employeeCount)}
+          note="Distinct employee IDs"
+          tone="blue"
+          loading={metaLoading && !meta}
+        />
+        <StatCard
+          icon={Activity}
+          label="Field activities"
+          value={activityMeta ? formatNumber(activityMeta.totalRecords) : '—'}
+          note="Activities with source photos"
+          tone="violet"
+          loading={activityMetaQuery.loading && !activityMeta}
+        />
+        <StatCard
+          icon={CalendarCheck2}
+          label="Attendance coverage"
+          value={meta ? `${formatDate(meta.minDate)} – ${formatDate(meta.latestDate)}` : '—'}
+          note="Earliest to latest recorded day"
+          tone="amber"
+          loading={metaLoading && !meta}
+        />
+      </section>
+
+      <section className="home-section-block">
+        <div className="home-section-heading">
+          <div>
+            <span className="home-section-kicker">Available now</span>
+            <h2>Explore your workspace</h2>
+          </div>
+          <span className="home-section-note">Connected to GroundOps Azure SQL</span>
         </div>
-      ) : meta ? (
-        <section className="home-stats" aria-label="Database summary">
-          <div className="stat-card">
-            <span className="stat-icon is-green">
-              <Database size={17} />
-            </span>
-            <span className="stat-label">Stored records</span>
-            <strong>{formatNumber(meta.recordCount)}</strong>
-            <span className="stat-note">One row per attendance record</span>
-          </div>
-          <div className="stat-card">
-            <span className="stat-icon is-blue">
-              <Users size={17} />
-            </span>
-            <span className="stat-label">Unique employees</span>
-            <strong>{formatNumber(meta.employeeCount)}</strong>
-            <span className="stat-note">Counted by employee ID</span>
-          </div>
-          <div className="stat-card">
-            <span className="stat-icon is-amber">
-              <CalendarCheck2 size={17} />
-            </span>
-            <span className="stat-label">Data coverage</span>
-            <strong className="stat-value-small">
-              {formatDate(meta.minDate)} – {formatDate(meta.latestDate)}
-            </strong>
-            <span className="stat-note">Latest available day</span>
-          </div>
-          <div className="stat-card">
-            <span className="stat-icon is-slate">
-              <ClipboardList size={17} />
-            </span>
-            <span className="stat-label">Stored statuses</span>
-            <strong>{formatNumber(meta.statuses?.length)}</strong>
-            <span className="stat-note">Including “Not marked”</span>
-          </div>
-        </section>
-      ) : null}
+        <div className="home-module-grid">
+          {LIVE_MODULES.map((module) => {
+            const Icon = module.icon
+            return (
+              <Link className={`home-module-card tone-${module.tone}`} to={module.to} key={module.to}>
+                <div className="home-module-top">
+                  <span className="home-module-icon"><Icon size={19} /></span>
+                  <span className="home-module-status"><i /> Live</span>
+                </div>
+                <h3>{module.title}</h3>
+                <p>{module.description}</p>
+                <span className="home-module-link">Open module <ArrowRight size={15} /></span>
+              </Link>
+            )
+          })}
+        </div>
+      </section>
 
-      <div className="home-columns">
-        <section className="home-panel home-workspace-panel">
-          <div className="home-panel-header">
-            <div>
-              <span className="eyebrow">Workspace</span>
-              <h2>Your attendance workspace</h2>
-            </div>
-            <span className="module-chip is-green">
-              <span className="status-dot is-ok" />
-              Available now
-            </span>
+      <section className="home-pending-panel">
+        <div className="home-section-heading">
+          <div>
+            <span className="home-section-kicker">On the roadmap</span>
+            <h2>More modules coming next</h2>
           </div>
-          <p className="home-panel-lede">
-            Start with the latest day, or choose any date range. Drill from a unit into its
-            squads, select a territory, then filter the employee records.
-          </p>
-          <div className="home-feature-grid">
-            <Link to="/attendance" className="home-feature-card is-primary">
-              <span className="feature-icon">
-                <Layers3 size={20} />
-              </span>
-              <div>
-                <strong>Attendance explorer</strong>
-                <p>Hierarchy, snapshot, territory tiles and records.</p>
-              </div>
-              <ArrowRight size={17} />
-            </Link>
-            <div className="home-feature-card is-muted">
-              <span className="feature-icon">
-                <MapPin size={20} />
-              </span>
-              <div>
-                <strong>Territory focus</strong>
-                <p>Select a territory to narrow the snapshot and table.</p>
-              </div>
-            </div>
-            <div className="home-feature-card is-muted">
-              <span className="feature-icon">
-                <ClipboardList size={20} />
-              </span>
-              <div>
-                <strong>Record-level detail</strong>
-                <p>Punch times, duration, status and hierarchy context.</p>
-              </div>
-            </div>
-          </div>
-          <div className="home-coming-soon">
-            <span>More modules</span>
-            <p>
-              Expense, HO Supplies, Activities, Demo, Map and Admin are visible in the
-              sidebar and marked as coming soon.
-            </p>
-          </div>
-        </section>
+          <span className="home-pending-count">{PLANNED_MODULES.length} planned</span>
+        </div>
+        <div className="home-pending-grid">
+          {PLANNED_MODULES.map((module) => {
+            const Icon = module.icon
+            return (
+              <Link className="home-pending-card" to={module.to} key={module.to}>
+                <span className="home-pending-icon"><Icon size={17} /></span>
+                <span><strong>{module.title}</strong><small>Coming soon</small></span>
+                <ArrowRight size={15} />
+              </Link>
+            )
+          })}
+        </div>
+      </section>
 
-        <section className="home-panel home-hierarchy-panel">
-          <div className="home-panel-header">
-            <div>
-              <span className="eyebrow">How it works</span>
-              <h2>Follow the hierarchy</h2>
-            </div>
-          </div>
-          <ol className="hierarchy-steps">
-            <li>
-              <span className="step-number">01</span>
-              <div>
-                <strong>Unit</strong>
-                <p>Choose a unit on the left to see its squads and counts.</p>
-              </div>
-            </li>
-            <li>
-              <span className="step-number">02</span>
-              <div>
-                <strong>Squad</strong>
-                <p>Select a squad to reveal its territories as tiles.</p>
-              </div>
-            </li>
-            <li>
-              <span className="step-number">03</span>
-              <div>
-                <strong>Territory & employees</strong>
-                <p>Pick a territory to focus the snapshot, filters and record table.</p>
-              </div>
-            </li>
-          </ol>
-          <div className="hierarchy-note-card">
-            <ShieldCheck size={18} />
-            <p>
-              Employee counts are unique employees. Present and absent values are record
-              counts, so an employee can contribute more than once across a date range.
-            </p>
-          </div>
-        </section>
-      </div>
-
-      <section className="data-integrity-card">
+      <section className="home-data-note">
+        <span className="home-data-icon"><LockKeyhole size={18} /></span>
         <div>
-          <span className="eyebrow">Data integrity</span>
-          <h2>Built around the existing database</h2>
+          <span className="home-section-kicker">Data &amp; access</span>
           <p>
-            The application validates the real schema at startup and uses parameterized
-            queries. It never creates, edits, deletes or re-imports attendance records.
+            Attendance and activity records are viewed from the source database. Admin forms
+            save user, role and catalog changes directly to Azure SQL.
           </p>
         </div>
-        <ul>
-          <li>
-            <CheckCircle2 size={15} /> Exact legacy table and column names
-          </li>
-          <li>
-            <CheckCircle2 size={15} /> <code>ddl-auto=validate</code>
-          </li>
-          <li>
-            <CheckCircle2 size={15} /> Local CORS allow-list
-          </li>
-          <li>
-            <CheckCircle2 size={15} /> No write operations
-          </li>
-        </ul>
+        <Link to="/admin">Open Admin <ArrowRight size={15} /></Link>
       </section>
     </div>
   )

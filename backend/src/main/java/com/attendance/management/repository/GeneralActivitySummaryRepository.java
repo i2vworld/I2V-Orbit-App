@@ -17,4 +17,25 @@ public interface GeneralActivitySummaryRepository {
      * growersText, jsonData].
      */
     List<Object[]> findSummaryRows(Specification<GeneralActivity> specification);
+
+    /**
+     * Rows matching the filter as
+     * [latitude, longitude, expenseText, growersText, jsonData, activityValue,
+     * brand, crop, unitName, squadName, territoryName, fotName, village].
+     */
+    List<Object[]> findMapRows(Specification<GeneralActivity> specification);
+
+    /**
+     * Unified map rows across the four field-activity sources:
+     * [category, latitude, longitude, expenseText, reachText, jsonData,
+     * brandText, cropText, unitName, squadName, territoryName, fotName,
+     * village, activityValue, detailedType].
+     */
+    List<Object[]> findUnifiedMapRows(
+            String startDate,
+            String endDateExclusive,
+            String unit,
+            String squad,
+            String territory,
+            String fot);
 }

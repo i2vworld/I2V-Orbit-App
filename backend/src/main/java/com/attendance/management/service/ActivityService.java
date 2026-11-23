@@ -1,6 +1,7 @@
 package com.attendance.management.service;
 
 import com.attendance.management.dto.ActivityDto;
+import com.attendance.management.dto.ActivityMapDto;
 import com.attendance.management.dto.ActivityMetaDto;
 import com.attendance.management.dto.ActivitySummaryDto;
 import com.attendance.management.dto.PageResponse;
@@ -10,6 +11,9 @@ import com.attendance.management.exception.InvalidFilterException;
 import com.attendance.management.repository.GeneralActivityRepository;
 import com.attendance.management.repository.UserDetailsRepository;
 import com.attendance.management.repository.specification.ActivitySpecifications;
+import com.fasterxml.jackson.databind.JavaType;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -43,9 +47,13 @@ public class ActivityService {
     static final int MAX_PAGE_SIZE = 200;
     static final int MAX_SUMMARY_DAYS = 366;
 
-    private static final long META_CACHE_TTL_MILLIS = 5 * 60 * 1000L;
+    private static final Logger log = LoggerFactory.getLogger(ActivityService.class);
     private static final long SUMMARY_CACHE_TTL_MILLIS = 5 * 60 * 1000L;
     private static final int SUMMARY_CACHE_MAX_ENTRIES = 12;
+    private static final String KEY_SEPARATOR = "\u001f";
+    private static final String META_KEY = "activities-meta";
+    private static final List<String> MAP_CATEGORIES =
+            List.of("CP demo", "Seed demo", "Activities", "Growers");
 
     /**
      * Fast extractors for the JsonData payload. A full Jackson tree parse
@@ -57,6 +65,9 @@ public class ActivityService {
     private static final java.util.regex.Pattern REACH_PATTERN =
             java.util.regex.Pattern.compile(
                     "\"GeneralActivityFarmersCount\"\\s*:\\s*\"([^\"]*)\"");
+    private static final java.util.regex.Pattern RETAILERS_PATTERN =
+            java.util.regex.Pattern.compile(
+                    "\"GeneralActivityRetailersCount\"\\s*:\\s*\"([^\"]*)\"");
     private static final java.util.regex.Pattern BRANDS_PATTERN =
             java.util.regex.Pattern.compile("\"BrandValue\"\\s*:\\s*\\[([^\\]]*)\\]");
     private static final java.util.regex.Pattern CROPS_PATTERN =
@@ -66,11 +77,10 @@ public class ActivityService {
 
     private final GeneralActivityRepository generalActivityRepository;
     private final UserDetailsRepository userDetailsRepository;
-
-    private final Object metaLock = new Object();
-    private ActivityMetaDto cachedMeta;
-    private long cachedMetaExpiresAt;
-    private boolean metaRefreshRunning;
+    private final SnapshotCache snapshotCache;
+    private final JavaType metaType;
+    private final JavaType mapType;
+    private final JavaType pageType;
 
     private final Object summaryLock = new Object();
     private final Map<String, CachedSummary> summaryCache =
@@ -83,46 +93,23 @@ public class ActivityService {
 
     public ActivityService(
             GeneralActivityRepository generalActivityRepository,
-            UserDetailsRepository userDetailsRepository) {
+            UserDetailsRepository userDetailsRepository,
+            SnapshotCache snapshotCache) {
         this.generalActivityRepository = generalActivityRepository;
         this.userDetailsRepository = userDetailsRepository;
+        this.snapshotCache = snapshotCache;
+        this.metaType = snapshotCache.type(ActivityMetaDto.class);
+        this.mapType = snapshotCache.type(ActivityMapDto.class);
+        this.pageType = snapshotCache.type(PageResponse.class, ActivityDto.class);
     }
 
     /**
      * Five distinct heap scans make the cold meta call very slow against
-     * Azure, so the result is cached for five minutes with
-     * stale-while-revalidate: an expired value is returned immediately while
-     * a background thread refreshes the cache. ActivityMetaWarmup primes it
-     * at startup so the first page load is already fast.
+     * Azure. The snapshot cache keeps it for five minutes, serves the previous
+     * value while refreshing it, and persists it across restarts.
      */
     public ActivityMetaDto meta() {
-        synchronized (metaLock) {
-            long now = System.currentTimeMillis();
-            if (cachedMeta != null) {
-                if (now < cachedMetaExpiresAt) {
-                    return cachedMeta;
-                }
-                if (!metaRefreshRunning) {
-                    metaRefreshRunning = true;
-                    Thread.ofVirtual().name("activity-meta-refresh").start(() -> {
-                        try {
-                            refreshMetaCache();
-                        } catch (RuntimeException ex) {
-                            // Keep serving the stale value; the next call retries.
-                        } finally {
-                            synchronized (metaLock) {
-                                metaRefreshRunning = false;
-                            }
-                        }
-                    });
-                }
-                return cachedMeta;
-            }
-            ActivityMetaDto meta = loadMeta();
-            cachedMeta = meta;
-            cachedMetaExpiresAt = System.currentTimeMillis() + META_CACHE_TTL_MILLIS;
-            return meta;
-        }
+        return snapshotCache.get(META_KEY, metaType, this::loadMeta, true);
     }
 
     private ActivityMetaDto loadMeta() {
@@ -133,14 +120,6 @@ public class ActivityService {
                 generalActivityRepository.findDistinctActivityValues(),
                 generalActivityRepository.findDistinctBrands(),
                 generalActivityRepository.findDistinctCrops());
-    }
-
-    private void refreshMetaCache() {
-        ActivityMetaDto meta = loadMeta();
-        synchronized (metaLock) {
-            cachedMeta = meta;
-            cachedMetaExpiresAt = System.currentTimeMillis() + META_CACHE_TTL_MILLIS;
-        }
     }
 
     public PageResponse<ActivityDto> getActivities(
@@ -157,13 +136,438 @@ public class ActivityService {
         ResolvedRange range = resolveRange(startDate, endDate);
         int safePage = Math.max(page, 0);
         int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
+        List<String> normalizedTypes = normalizeTypes(activityTypes);
+
+        String key = activitiesKey(
+                range, unit, squad, territory, fot, normalizedTypes, safePage, safeSize);
+        boolean persistent = safePage == 0
+                && safeSize == 100
+                && isBlank(unit) && isBlank(squad) && isBlank(territory) && isBlank(fot)
+                && normalizedTypes.isEmpty()
+                && isLatestActivityDay(range);
+
+        return snapshotCache.get(
+                key,
+                pageType,
+                () -> computeActivities(
+                        range, unit, squad, territory, fot,
+                        normalizedTypes, safePage, safeSize),
+                persistent);
+    }
+
+    /**
+     * Ensures the unfiltered latest-day first page is cached. Called at
+     * startup and by the scheduled refresh; the same per-key lock is shared
+     * with live requests so the scan runs only once.
+     */
+    public void refreshDefaultFeed() {
+        String latestDate = generalActivityRepository.findLatestActivityDate();
+        if (isBlank(latestDate)) {
+            return;
+        }
+
+        LocalDate latest = LocalDate.parse(latestDate.trim().substring(0, 10));
+        ResolvedRange range = new ResolvedRange(latest, latest);
+
+        long startedAt = System.nanoTime();
+        snapshotCache.get(
+                activitiesKey(range, null, null, null, null, List.of(), 0, 100),
+                pageType,
+                () -> computeActivities(range, null, null, null, null, List.of(), 0, 100),
+                true);
+
+        log.info("Activity latest-day feed ready in {} ms",
+                (System.nanoTime() - startedAt) / 1_000_000);
+    }
+
+    /**
+     * Aggregated map points across the four field-activity sources: CP demos,
+     * seed demos, general activities and grower registrations. The selected
+     * category filters the map; the category counts stay visible so the chips
+     * can show every layer total.
+     */
+    public ActivityMapDto map(
+            LocalDate startDate,
+            LocalDate endDate,
+            String unit,
+            String squad,
+            String territory,
+            String fot,
+            String category,
+            List<String> activityTypes,
+            List<String> brands,
+            List<String> crops) {
+
+        ResolvedRange range = resolveRange(startDate, endDate);
+        String selectedCategory = isBlank(category) ? "" : category.trim();
+        List<String> types = normalizedFilter(activityTypes);
+        List<String> brandFilter = normalizedFilter(brands);
+        List<String> cropFilter = normalizedFilter(crops);
+
+        String key = mapKey(
+                range, unit, squad, territory, fot, selectedCategory,
+                types, brandFilter, cropFilter);
+        boolean persistent = isDefaultMap(
+                range, unit, squad, territory, fot, selectedCategory,
+                types, brandFilter, cropFilter);
+
+        return snapshotCache.get(
+                key,
+                mapType,
+                () -> computeMap(
+                        range, unit, squad, territory, fot, selectedCategory,
+                        types, brandFilter, cropFilter),
+                persistent);
+    }
+
+    /** Warms the default MTD Activities map so the Map workspace opens fast. */
+    public void refreshDefaultMap() {
+        String latestText = generalActivityRepository.findLatestActivityDate();
+        if (isBlank(latestText)) {
+            return;
+        }
+        LocalDate latest = LocalDate.parse(latestText.trim().substring(0, 10));
+        LocalDate monthStart = latest.withDayOfMonth(1);
+
+        long startedAt = System.nanoTime();
+        map(monthStart, latest, null, null, null, null, "Activities", null, null, null);
+        log.info("Activity MTD map ready in {} ms",
+                (System.nanoTime() - startedAt) / 1_000_000);
+    }
+
+    private ActivityMapDto computeMap(
+            ResolvedRange range,
+            String unit,
+            String squad,
+            String territory,
+            String fot,
+            String category,
+            List<String> activityTypes,
+            List<String> brands,
+            List<String> crops) {
+
+        List<Object[]> rows = generalActivityRepository.findUnifiedMapRows(
+                range.start().toString(),
+                range.end().plusDays(1).toString(),
+                unit, squad, territory, fot);
+
+        Set<String> typeFilter = activityTypes.stream()
+                .map(ActivityService::typeKey)
+                .collect(Collectors.toSet());
+        Set<String> brandFilter = new java.util.HashSet<>(brands);
+        Set<String> cropFilter = new java.util.HashSet<>(crops);
+        String selectedCategory = category == null ? "" : category.trim();
+
+        List<MapRow> parsed = new ArrayList<>();
+        Map<String, CategoryAccumulator> categoryMap = new LinkedHashMap<>();
+        Map<String, BreakdownAccumulator> byUnitMap = new LinkedHashMap<>();
+        Map<String, BreakdownAccumulator> bySquadMap = new LinkedHashMap<>();
+        Map<String, BreakdownAccumulator> byTerritoryMap = new LinkedHashMap<>();
+        Map<String, BreakdownAccumulator> byBrandMap = new LinkedHashMap<>();
+        Map<String, BreakdownAccumulator> byTypeMap = new LinkedHashMap<>();
+        Set<String> brandOptions = new java.util.TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        Set<String> cropOptions = new java.util.TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+
+        long filteredActivities = 0;
+        long filteredGrowers = 0;
+        long filteredRetailers = 0;
+        double filteredReach = 0;
+        double filteredExpense = 0;
+
+        for (Object[] row : rows) {
+            String rawCategory = text(row[0]);
+            final String rowCategory = rawCategory == null ? "Activities" : rawCategory;
+
+            ActivityPayload payload = parsePayload(
+                    text(row[5]), text(row[6]), text(row[7]), text(row[4]));
+
+            for (String brand : payload.brands()) {
+                if (!isBlank(brand)) {
+                    brandOptions.add(brand.trim());
+                }
+            }
+            for (String crop : payload.crops()) {
+                if (!isBlank(crop)) {
+                    cropOptions.add(crop.trim());
+                }
+            }
+
+            if (!brandFilter.isEmpty() && payload.brands().stream()
+                    .filter(value -> !isBlank(value))
+                    .map(value -> value.trim().toLowerCase(Locale.ROOT))
+                    .noneMatch(brandFilter::contains)) {
+                continue;
+            }
+            if (!cropFilter.isEmpty() && payload.crops().stream()
+                    .filter(value -> !isBlank(value))
+                    .map(value -> value.trim().toLowerCase(Locale.ROOT))
+                    .noneMatch(cropFilter::contains)) {
+                continue;
+            }
+
+            double expense = parseDouble(row[3]);
+            double growers;
+            double retailers;
+            if ("Activities".equalsIgnoreCase(rowCategory)) {
+                growers = payload.reach();
+                retailers = payload.retailers();
+            } else {
+                growers = 1;
+                retailers = 0;
+            }
+            double reach = growers + retailers;
+
+            CategoryAccumulator categoryAcc = categoryMap.computeIfAbsent(
+                    rowCategory, ignored -> new CategoryAccumulator(rowCategory));
+            categoryAcc.activities++;
+            categoryAcc.reach += reach;
+            categoryAcc.expense += expense;
+
+            if (!selectedCategory.isEmpty()
+                    && !selectedCategory.equalsIgnoreCase(rowCategory)) {
+                continue;
+            }
+            if (!typeFilter.isEmpty()
+                    && "Activities".equalsIgnoreCase(rowCategory)
+                    && !typeFilter.contains(typeKey(text(row[13])))) {
+                continue;
+            }
+
+            String detailedType = text(row[14]);
+            if (isBlank(detailedType)) {
+                detailedType = "Activities".equalsIgnoreCase(rowCategory)
+                        ? (text(row[13]) == null ? "Activities" : text(row[13]))
+                        : rowCategory;
+            }
+
+            filteredActivities++;
+            filteredGrowers += Math.round(growers);
+            filteredRetailers += Math.round(retailers);
+            filteredReach += reach;
+            filteredExpense += expense;
+
+            String rowUnit = text(row[8]);
+            String rowSquad = text(row[9]);
+            String rowTerritory = text(row[10]);
+            addBreakdown(byUnitMap, rowUnit == null ? "—" : rowUnit, expense, reach);
+            addBreakdown(bySquadMap, rowSquad == null ? "—" : rowSquad, expense, reach);
+            addBreakdown(byTerritoryMap, rowTerritory == null ? "—" : rowTerritory, expense, reach);
+            addBreakdown(byTypeMap, detailedType, expense, reach);
+
+            if (payload.brands().isEmpty()) {
+                addBreakdown(byBrandMap, "Unbranded", expense, reach);
+            } else {
+                double brandShare = 1.0 / payload.brands().size();
+                for (String brand : payload.brands()) {
+                    addBreakdown(
+                            byBrandMap,
+                            isBlank(brand) ? "Unbranded" : brand.trim(),
+                            expense * brandShare,
+                            reach * brandShare);
+                }
+            }
+
+            double latitude = parseDouble(row[1]);
+            double longitude = parseDouble(row[2]);
+            if (!validCoordinate(latitude, longitude)) {
+                continue;
+            }
+
+            parsed.add(new MapRow(
+                    latitude,
+                    longitude,
+                    expense,
+                    reach,
+                    rowCategory,
+                    rowUnit,
+                    rowSquad,
+                    rowTerritory,
+                    text(row[11]),
+                    text(row[12])));
+        }
+
+        Map<String, PointAccumulator> pointMap = bucket(parsed, 0.01);
+        if (pointMap.size() > 6_000) {
+            pointMap = bucket(parsed, 0.05);
+        }
+        if (pointMap.size() > 6_000) {
+            pointMap = bucket(parsed, 0.1);
+        }
+
+        List<ActivityMapDto.Point> points = pointMap.values().stream()
+                .map(PointAccumulator::toDto)
+                .sorted(Comparator.comparingLong(ActivityMapDto.Point::activities).reversed())
+                .toList();
+
+        double costPerFarmer = filteredReach > 0 ? filteredExpense / filteredReach : 0;
+
+        List<ActivityMapDto.Category> categories = MAP_CATEGORIES.stream()
+                .map(label -> {
+                    CategoryAccumulator accumulator = categoryMap.get(label);
+                    return accumulator == null
+                            ? new ActivityMapDto.Category(label, 0, 0, 0)
+                            : accumulator.toDto();
+                })
+                .toList();
+
+        return new ActivityMapDto(
+                range.start(),
+                range.end(),
+                new ActivityMapDto.Kpis(
+                        filteredActivities,
+                        filteredReach,
+                        filteredExpense,
+                        costPerFarmer,
+                        filteredGrowers,
+                        filteredRetailers),
+                categories,
+                toBreakdownList(byUnitMap),
+                toBreakdownList(bySquadMap),
+                toBreakdownList(byTerritoryMap),
+                toBreakdownList(byBrandMap),
+                toBreakdownList(byTypeMap),
+                List.copyOf(brandOptions),
+                List.copyOf(cropOptions),
+                points);
+    }
+
+    private static void addBreakdown(
+            Map<String, BreakdownAccumulator> buckets,
+            String key,
+            double expense,
+            double reach) {
+        BreakdownAccumulator accumulator = buckets.computeIfAbsent(
+                key, ignored -> new BreakdownAccumulator());
+        accumulator.activities++;
+        accumulator.expense += expense;
+        accumulator.reach += reach;
+    }
+
+    private static List<ActivityMapDto.BreakdownRow> toBreakdownList(
+            Map<String, BreakdownAccumulator> buckets) {
+        return buckets.entrySet().stream()
+                .map(entry -> entry.getValue().toDto(entry.getKey()))
+                .sorted(Comparator
+                        .comparingDouble(ActivityMapDto.BreakdownRow::costPerFarmer)
+                        .thenComparing(entry -> entry.activities(),
+                                Comparator.reverseOrder()))
+                .toList();
+    }
+
+    private static Map<String, PointAccumulator> bucket(List<MapRow> rows, double grid) {
+        Map<String, PointAccumulator> points = new LinkedHashMap<>();
+        for (MapRow row : rows) {
+            long latitudeKey = Math.round(row.latitude() / grid);
+            long longitudeKey = Math.round(row.longitude() / grid);
+            String key = latitudeKey + ":" + longitudeKey;
+            points.computeIfAbsent(key, ignored -> new PointAccumulator())
+                    .add(row);
+        }
+        return points;
+    }
+
+    private boolean isDefaultMap(
+            ResolvedRange range,
+            String unit,
+            String squad,
+            String territory,
+            String fot,
+            String category,
+            List<String> types,
+            List<String> brands,
+            List<String> crops) {
+        if (!"Activities".equalsIgnoreCase(category)
+                || !isBlank(unit) || !isBlank(squad) || !isBlank(territory) || !isBlank(fot)
+                || !types.isEmpty() || !brands.isEmpty() || !crops.isEmpty()) {
+            return false;
+        }
+        String latest = meta().latestDate();
+        if (latest == null) {
+            return false;
+        }
+        LocalDate latestDate = LocalDate.parse(latest);
+        return range.end().equals(latestDate)
+                && range.start().equals(latestDate.withDayOfMonth(1));
+    }
+
+    private static List<String> normalizedFilter(List<String> values) {
+        if (values == null || values.isEmpty()) {
+            return List.of();
+        }
+        return values.stream()
+                .filter(value -> value != null && !value.isBlank())
+                .map(value -> value.trim().toLowerCase(Locale.ROOT))
+                .distinct()
+                .sorted()
+                .toList();
+    }
+
+    private static String mapKey(
+            ResolvedRange range,
+            String unit,
+            String squad,
+            String territory,
+            String fot,
+            String category,
+            List<String> types,
+            List<String> brands,
+            List<String> crops) {
+        return String.join(KEY_SEPARATOR,
+                "activities-map-v2",
+                range.start().toString(),
+                range.end().toString(),
+                keyValue(unit),
+                keyValue(squad),
+                keyValue(territory),
+                keyValue(fot),
+                keyValue(category),
+                String.join(",", types),
+                String.join(",", brands),
+                String.join(",", crops));
+    }
+
+    private static boolean validCoordinate(double latitude, double longitude) {
+        return !Double.isNaN(latitude) && !Double.isNaN(longitude)
+                && Math.abs(latitude) <= 90
+                && Math.abs(longitude) <= 180
+                && !(latitude == 0 && longitude == 0);
+    }
+
+    private static String typeKey(String value) {
+        if (isBlank(value)) {
+            return "others";
+        }
+        return value.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
+    }
+
+    private static String typeLabel(String value) {
+        return switch (typeKey(value)) {
+            case "farmerengagement" -> "Farmer Engagement";
+            case "retailerengagement" -> "Retailer Engagement";
+            case "generaladvertising" -> "General Advertising";
+            case "trainingreview" -> "Training/Review";
+            case "training" -> "Training";
+            case "others" -> "Others";
+            default -> value == null ? "Others" : value.trim();
+        };
+    }
+
+    private PageResponse<ActivityDto> computeActivities(
+            ResolvedRange range,
+            String unit,
+            String squad,
+            String territory,
+            String fot,
+            List<String> activityTypes,
+            int page,
+            int size) {
 
         Specification<GeneralActivity> specification = ActivitySpecifications.filtered(
                 range.start(), range.end(), unit, squad, territory, fot, activityTypes);
 
         Page<GeneralActivity> result = generalActivityRepository.findAll(
                 specification,
-                PageRequest.of(safePage, safeSize,
+                PageRequest.of(page, size,
                         Sort.by(Sort.Direction.DESC, "dateOfGeneralActivity")));
 
         Map<String, String> officerNames = loadOfficerNames(result.getContent());
@@ -180,6 +584,51 @@ public class ActivityService {
                 result.getTotalPages(),
                 result.isFirst(),
                 result.isLast());
+    }
+
+    private String activitiesKey(
+            ResolvedRange range,
+            String unit,
+            String squad,
+            String territory,
+            String fot,
+            List<String> activityTypes,
+            int page,
+            int size) {
+        return String.join(KEY_SEPARATOR,
+                "activities-feed",
+                keyValue(range.start()),
+                keyValue(range.end()),
+                keyValue(unit),
+                keyValue(squad),
+                keyValue(territory),
+                keyValue(fot),
+                String.join(",", activityTypes),
+                Integer.toString(page),
+                Integer.toString(size));
+    }
+
+    private static List<String> normalizeTypes(List<String> activityTypes) {
+        if (activityTypes == null || activityTypes.isEmpty()) {
+            return List.of();
+        }
+        return activityTypes.stream()
+                .filter(value -> value != null && !value.isBlank())
+                .map(value -> value.trim().toLowerCase(Locale.ROOT))
+                .distinct()
+                .sorted()
+                .toList();
+    }
+
+    private boolean isLatestActivityDay(ResolvedRange range) {
+        String latest = meta().latestDate();
+        return latest != null
+                && latest.equals(keyValue(range.start()))
+                && latest.equals(keyValue(range.end()));
+    }
+
+    private static String keyValue(Object value) {
+        return value == null ? "" : value.toString().trim();
     }
 
     public ActivitySummaryDto summary(
@@ -303,7 +752,7 @@ public class ActivityService {
         LocalDate end = endDate;
 
         if (start == null && end == null) {
-            String latestDate = generalActivityRepository.findLatestActivityDate();
+            String latestDate = meta().latestDate();
             if (isBlank(latestDate)) {
                 return new ResolvedRange(null, null);
             }
@@ -394,14 +843,24 @@ public class ActivityService {
         double reach = parseDouble(flatGrowers);
 
         if (isBlank(jsonData)) {
-            return new ActivityPayload(brands, crops, reach);
+            return new ActivityPayload(brands, crops, reach, 0);
         }
+
+        double retailers = 0;
 
         java.util.regex.Matcher reachMatch = REACH_PATTERN.matcher(jsonData);
         if (reachMatch.find()) {
             String reachText = reachMatch.group(1).trim();
             if (!reachText.isEmpty()) {
                 reach = parseDouble(reachText);
+            }
+        }
+
+        java.util.regex.Matcher retailersMatch = RETAILERS_PATTERN.matcher(jsonData);
+        if (retailersMatch.find()) {
+            String retailersText = retailersMatch.group(1).trim();
+            if (!retailersText.isEmpty()) {
+                retailers = parseDouble(retailersText);
             }
         }
 
@@ -421,7 +880,7 @@ public class ActivityService {
             }
         }
 
-        return new ActivityPayload(brands, crops, reach);
+        return new ActivityPayload(brands, crops, reach, retailers);
     }
 
     /** Extracts the quoted strings from a JSON array body such as {@code "A","B"}. */
@@ -526,7 +985,8 @@ public class ActivityService {
     private record ResolvedRange(LocalDate start, LocalDate end) {
     }
 
-    private record ActivityPayload(List<String> brands, List<String> crops, double reach) {
+    private record ActivityPayload(
+            List<String> brands, List<String> crops, double reach, double retailers) {
     }
 
     private record CachedSummary(ActivitySummaryDto value, long expiresAt) {
@@ -548,6 +1008,101 @@ public class ActivityService {
                         .collect(Collectors.joining(","));
         return range.start() + "|" + range.end() + "|" + unit + "|" + squad + "|"
                 + territory + "|" + fot + "|" + types;
+    }
+
+    private record MapRow(
+            double latitude,
+            double longitude,
+            double expense,
+            double reach,
+            String type,
+            String unit,
+            String squad,
+            String territory,
+            String fot,
+            String village) {
+    }
+
+    private static final class BreakdownAccumulator {
+        private long activities;
+        private double expense;
+        private double reach;
+
+        private ActivityMapDto.BreakdownRow toDto(String key) {
+            return new ActivityMapDto.BreakdownRow(
+                    key, activities, expense, reach,
+                    reach > 0 ? expense / reach : 0);
+        }
+    }
+
+    private static final class CategoryAccumulator {
+        private final String label;
+        private long activities;
+        private double reach;
+        private double expense;
+
+        private CategoryAccumulator(String label) {
+            this.label = label;
+        }
+
+        private String label() {
+            return label;
+        }
+
+        private long activities() {
+            return activities;
+        }
+
+        private ActivityMapDto.Category toDto() {
+            return new ActivityMapDto.Category(label, activities, reach, expense);
+        }
+    }
+
+    private static final class PointAccumulator {
+        private double latitudeSum;
+        private double longitudeSum;
+        private double reach;
+        private double expense;
+        private long activities;
+        private final Set<String> types = new java.util.LinkedHashSet<>();
+        private String unit;
+        private String squad;
+        private String territory;
+        private String fot;
+        private String village;
+
+        private void add(MapRow row) {
+            latitudeSum += row.latitude();
+            longitudeSum += row.longitude();
+            reach += row.reach();
+            expense += row.expense();
+            activities++;
+            types.add(row.type());
+            if (unit == null) {
+                unit = row.unit();
+            }
+            if (squad == null) {
+                squad = row.squad();
+            }
+            if (territory == null) {
+                territory = row.territory();
+            }
+            if (fot == null) {
+                fot = row.fot();
+            }
+            if (village == null) {
+                village = row.village();
+            }
+        }
+
+        private ActivityMapDto.Point toDto() {
+            double latitude = activities == 0 ? 0 : latitudeSum / activities;
+            double longitude = activities == 0 ? 0 : longitudeSum / activities;
+            String type = types.size() == 1 ? types.iterator().next() : "Mixed";
+            return new ActivityMapDto.Point(
+                    latitude, longitude, activities, reach, expense,
+                    unit, squad, territory, fot, village, type);
+        }
     }
 
     private static final class MutableBucket {

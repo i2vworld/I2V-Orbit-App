@@ -40,6 +40,11 @@ public class ActivityMetaWarmup {
                     LocalDate monthStart = latest.withDayOfMonth(1);
                     LocalDate yearStart = latest.withDayOfYear(1);
 
+                    // The feed is what users open first; warm it before the
+                    // heavier month/year analysis ranges.
+                    activityService.refreshDefaultFeed();
+                    activityService.refreshDefaultMap();
+
                     long summaryStartedAt = System.nanoTime();
                     activityService.summary(monthStart, latest, null, null, null, null, null);
                     log.info("Activity MTD summary pre-warmed in {} ms",

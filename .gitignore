@@ -3,6 +3,7 @@ backend/target/
 backend/*.log
 backend/hs_err_pid*
 backend/replay_pid*
+backend/.snapshots/
 
 # Node / Vite
 frontend/node_modules/
