@@ -1,0 +1,70 @@
+package com.attendance.management.security;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.web.servlet.HandlerInterceptor;
+
+import java.io.IOException;
+import java.net.URI;
+
+/** Protects API calls with the JWT returned by /api/auth/login. */
+public class BearerTokenInterceptor implements HandlerInterceptor {
+
+    private static final String LOGIN_PATH = "/api/auth/login";
+
+    private final JwtService jwtService;
+    private final ObjectMapper objectMapper;
+
+    public BearerTokenInterceptor(JwtService jwtService, ObjectMapper objectMapper) {
+        this.jwtService = jwtService;
+        this.objectMapper = objectMapper;
+    }
+
+    @Override
+    public boolean preHandle(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            Object handler) throws IOException {
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())
+                || LOGIN_PATH.equals(request.getRequestURI())) {
+            return true;
+        }
+
+        if (!jwtService.isEnforcementEnabled()) {
+            return true;
+        }
+
+        if (!jwtService.isConfigured()) {
+            writeProblem(response, HttpStatus.SERVICE_UNAVAILABLE,
+                    "Authentication is not configured. Set AUTH_JWT_SECRET.");
+            return false;
+        }
+
+        String authorization = request.getHeader(HttpHeaders.AUTHORIZATION);
+        if (authorization != null && authorization.regionMatches(true, 0, "Bearer ", 0, 7)
+                && jwtService.isValid(authorization.substring(7).trim())) {
+            return true;
+        }
+
+        writeProblem(response, HttpStatus.UNAUTHORIZED, "A valid Bearer token is required.");
+        return false;
+    }
+
+    private void writeProblem(
+            HttpServletResponse response,
+            HttpStatus status,
+            String detail) throws IOException {
+        response.setStatus(status.value());
+        response.setContentType("application/problem+json");
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
+        problem.setTitle(status == HttpStatus.UNAUTHORIZED
+                ? "Unauthorized"
+                : "Authentication not configured");
+        problem.setType(URI.create("https://attendance.local/problems/" + status.value()));
+        objectMapper.writeValue(response.getOutputStream(), problem);
+    }
+}

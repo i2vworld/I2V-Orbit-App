@@ -3,6 +3,7 @@ package com.attendance.management.service;
 import com.attendance.management.dto.LoginRequest;
 import com.attendance.management.dto.LoginUserDto;
 import com.attendance.management.exception.InvalidCredentialsException;
+import com.attendance.management.security.JwtService;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,13 +17,18 @@ import java.util.Locale;
 public class AuthenticationService {
 
     private final JdbcTemplate jdbc;
+    private final JwtService jwtService;
 
-    public AuthenticationService(JdbcTemplate jdbc) {
+    public AuthenticationService(JdbcTemplate jdbc, JwtService jwtService) {
         this.jdbc = jdbc;
+        this.jwtService = jwtService;
     }
 
     @Transactional(readOnly = true)
     public LoginUserDto login(LoginRequest request) {
+        if (jwtService.isEnforcementEnabled()) {
+            jwtService.ensureConfigured();
+        }
         if (request == null
                 || isBlank(request.username())
                 || request.password() == null
@@ -53,11 +59,21 @@ public class AuthenticationService {
             throw new InvalidCredentialsException();
         }
 
+        String displayName = displayName(account.firstName(), account.lastName(), account.username());
+        long expiresAt = jwtService.isConfigured() ? jwtService.expiresAtEpochMillis() : 0;
+        String accessToken = jwtService.isConfigured()
+                ? jwtService.issueToken(
+                        account.id(), clean(account.username()), clean(account.role()), expiresAt)
+                : "";
+
         return new LoginUserDto(
                 account.id(),
                 clean(account.username()),
-                displayName(account.firstName(), account.lastName(), account.username()),
-                clean(account.role()));
+                displayName,
+                clean(account.role()),
+                accessToken,
+                "Bearer",
+                expiresAt);
     }
 
     private static boolean passwordMatches(String supplied, String stored) {

@@ -32,6 +32,13 @@ public class ApiExceptionHandler {
         return response(HttpStatus.UNAUTHORIZED, "Sign-in failed", ex.getMessage());
     }
 
+    @ExceptionHandler(AuthenticationConfigurationException.class)
+    public ResponseEntity<ProblemDetail> handleAuthenticationConfiguration(
+            AuthenticationConfigurationException ex) {
+        return response(HttpStatus.SERVICE_UNAVAILABLE,
+                "Authentication not configured", ex.getMessage());
+    }
+
     @ExceptionHandler(HandlerMethodValidationException.class)
     public ResponseEntity<ProblemDetail> handleParameterValidation(HandlerMethodValidationException ex) {
         return response(HttpStatus.BAD_REQUEST, "Invalid request",

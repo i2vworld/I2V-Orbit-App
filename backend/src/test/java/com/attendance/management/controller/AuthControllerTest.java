@@ -29,7 +29,8 @@ class AuthControllerTest {
     @Test
     void successfulDatabaseLoginReturnsOnlySafeUserProfileFields() throws Exception {
         when(authenticationService.login(any())).thenReturn(
-                new LoginUserDto("user-id", "Admin", "Admin I", "Admin"));
+                new LoginUserDto(
+                        "user-id", "Admin", "Admin I", "Admin", "signed-token", "Bearer", 1_800_000_000_000L));
 
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -41,6 +42,8 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.username").value("Admin"))
                 .andExpect(jsonPath("$.displayName").value("Admin I"))
                 .andExpect(jsonPath("$.role").value("Admin"))
+                .andExpect(jsonPath("$.accessToken").value("signed-token"))
+                .andExpect(jsonPath("$.tokenType").value("Bearer"))
                 .andExpect(jsonPath("$.password").doesNotExist());
     }
 

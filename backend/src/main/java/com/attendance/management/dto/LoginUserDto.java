@@ -5,6 +5,9 @@ public record LoginUserDto(
         String id,
         String username,
         String displayName,
-        String role
+        String role,
+        String accessToken,
+        String tokenType,
+        long expiresAt
 ) {
 }

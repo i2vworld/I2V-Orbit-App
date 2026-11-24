@@ -1,3 +1,5 @@
+import { getAccessToken } from '../auth/session'
+
 const configuredBase = import.meta.env.VITE_API_URL || 'http://localhost:8080/api'
 export const API_BASE = configuredBase.replace(/\/+$/, '')
 
@@ -7,6 +9,10 @@ export const API_BASE = configuredBase.replace(/\/+$/, '')
 const GET_CACHE_TTL_MS = 90_000
 const GET_CACHE_MAX_ENTRIES = 100
 const getCache = new Map()
+
+export function clearApiGetCache() {
+  getCache.clear()
+}
 
 function cacheGet(key) {
   const entry = getCache.get(key)
@@ -65,11 +71,13 @@ async function request(path, { method = 'GET', body, signal } = {}) {
 
   let response
   try {
+    const accessToken = path === '/auth/login' ? null : getAccessToken()
     response = await fetch(cacheKey, {
       method,
       headers: {
         Accept: 'application/json',
         ...(body ? { 'Content-Type': 'application/json' } : {}),
+        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
       },
       body: body ? JSON.stringify(body) : undefined,
       signal,
