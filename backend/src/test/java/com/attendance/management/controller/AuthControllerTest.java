@@ -1,0 +1,60 @@
+package com.attendance.management.controller;
+
+import com.attendance.management.dto.LoginUserDto;
+import com.attendance.management.exception.InvalidCredentialsException;
+import com.attendance.management.service.AuthenticationService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@WebMvcTest(AuthController.class)
+class AuthControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private AuthenticationService authenticationService;
+
+    @Test
+    void successfulDatabaseLoginReturnsOnlySafeUserProfileFields() throws Exception {
+        when(authenticationService.login(any())).thenReturn(
+                new LoginUserDto("user-id", "Admin", "Admin I", "Admin"));
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"username":"Admin","password":"database-secret"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("user-id"))
+                .andExpect(jsonPath("$.username").value("Admin"))
+                .andExpect(jsonPath("$.displayName").value("Admin I"))
+                .andExpect(jsonPath("$.role").value("Admin"))
+                .andExpect(jsonPath("$.password").doesNotExist());
+    }
+
+    @Test
+    void invalidCredentialsReturnUnauthorized() throws Exception {
+        doThrow(new InvalidCredentialsException())
+                .when(authenticationService).login(any());
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"username":"Admin","password":"wrong"}
+                                """))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.detail").value("Invalid username or password."));
+    }
+}

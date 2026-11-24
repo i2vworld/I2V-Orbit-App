@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  BarChart3,
+  ArrowUpRight,
+  CalendarDays,
   FileSpreadsheet,
   LayoutGrid,
   Leaf,
@@ -92,20 +93,25 @@ function KpiCard({ label, value, note, primary, loading }) {
   )
 }
 
-function BarRow({ label, value, max, tone = 'green' }) {
+function BarRow({ label, value, max, tone = 'green', onClick }) {
   const width = max > 0 ? Math.max(2, (value / max) * 100) : 0
   return (
-    <div className="demo-bar-row">
+    <button
+      type="button"
+      className={`demo-bar-row ${onClick ? 'is-action' : ''}`}
+      onClick={onClick}
+      disabled={!onClick}
+    >
       <span className="demo-bar-label">{label}</span>
       <span className={`demo-bar-track is-${tone}`}>
         <i style={{ width: `${width}%` }} />
       </span>
       <strong>{formatNumber(value)}</strong>
-    </div>
+    </button>
   )
 }
 
-function DemoPanel({ icon: Icon, title, note, action, rows, tone = 'green' }) {
+function DemoPanel({ icon: Icon, title, note, action, rows, tone = 'green', onSelect }) {
   const max = Math.max(...(rows || []).map((row) => row.count), 1)
   return (
     <article className="demo-panel">
@@ -127,11 +133,42 @@ function DemoPanel({ icon: Icon, title, note, action, rows, tone = 'green' }) {
               value={row.count}
               max={max}
               tone={tone}
+              onClick={onSelect ? () => onSelect(row.key) : undefined}
             />
           ))
         )}
       </div>
     </article>
+  )
+}
+
+function ProgressByStage({ statuses, total }) {
+  const maximum = Math.max(...statuses.map((item) => item.count), 1)
+  return (
+    <section className="demo-stage-board" aria-label="Demo progress by stage">
+      <header className="demo-section-heading">
+        <div>
+          <span className="demo-section-kicker">Portfolio flow</span>
+          <h2>Progress by stage</h2>
+        </div>
+        <span className="demo-stage-total">{formatNumber(total)} records</span>
+      </header>
+      <div className="demo-stage-grid">
+        {statuses.map((item) => (
+          <article className={`demo-stage-card is-${statusTone(item.label)}`} key={item.key}>
+            <div className="demo-stage-top">
+              <span className="demo-stage-mark" />
+              <span>{item.label}</span>
+            </div>
+            <strong>{formatNumber(item.count)}</strong>
+            <span className="demo-stage-track">
+              <i style={{ width: `${total > 0 ? (item.count / total) * 100 : 0}%` }} />
+            </span>
+            <small>{maximum > 0 ? `${Math.round((item.count / maximum) * 100)}% of leading stage` : 'No records'}</small>
+          </article>
+        ))}
+      </div>
+    </section>
   )
 }
 
@@ -616,42 +653,37 @@ export default function DemoPage() {
         </section>
       ) : (
         <>
-          <section className="demo-summary-head">
-            <div className="demo-summary-title">
-              <LineChart size={22} />
-              <h1>Demos Summary</h1>
+          <section className="demo-hero">
+            <div className="demo-hero-copy">
+              <span className="demo-section-kicker">FIELD TRIALS / PERFORMANCE</span>
+              <h1>Field trial intelligence</h1>
+              <p>Product adoption, grower coverage and efficacy across your demo portfolio.</p>
+              <span className="demo-range-badge"><CalendarDays size={14} /> {rangeLabel}</span>
             </div>
-
-            <div className="demo-source-toggle" role="group" aria-label="Demo source">
-              {SOURCES.map((item) => (
-                <button
-                  key={item.key || 'all'}
-                  type="button"
-                  className={source === item.key ? 'is-active' : ''}
-                  aria-pressed={source === item.key}
-                  onClick={() => setSource(item.key)}
-                >
-                  {item.label}
-                </button>
-              ))}
+            <div className="demo-hero-controls">
+              <span className="demo-control-label">SOURCE</span>
+              <div className="demo-source-toggle" role="group" aria-label="Demo source">
+                {SOURCES.map((item) => (
+                  <button
+                    key={item.key || 'all'}
+                    type="button"
+                    className={source === item.key ? 'is-active' : ''}
+                    aria-pressed={source === item.key}
+                    onClick={() => setSource(item.key)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                className="demo-fullscreen"
+                onClick={toggleFullscreen}
+                aria-label={fullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+              >
+                {fullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+              </button>
             </div>
-
-            <button
-              type="button"
-              className="demo-view-demos"
-              onClick={() => setView('demos')}
-            >
-              <LayoutGrid size={16} /> View demos
-            </button>
-
-            <button
-              type="button"
-              className="demo-fullscreen"
-              onClick={toggleFullscreen}
-              aria-label={fullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
-            >
-              {fullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
-            </button>
           </section>
 
           <div className="demo-kpis">
@@ -688,71 +720,79 @@ export default function DemoPage() {
             />
           </div>
 
-          <div className="demo-status-row">
-            {statuses.map((item) => (
-              <span className="demo-status-chip" key={item.key}>
-                <i className={`demo-dot is-${statusTone(item.label)}`} />
-                {item.label}
-                <strong>{formatNumber(item.count)}</strong>
-              </span>
-            ))}
-          </div>
+          <ProgressByStage statuses={statuses} total={kpis.totalDemos} />
 
-          <div className="demo-panels">
-            <DemoPanel
-              icon={Tag}
-              title="Demos by brand"
-              note="tap to focus"
-              rows={(data?.byBrand || []).slice(0, 6)}
-              tone="brand"
-            />
+          <div className="demo-insight-grid">
+            <div className="demo-insight-main">
+              <DemoPanel
+                icon={Tag}
+                title="Product adoption"
+                note="Select a product to filter this report"
+                rows={(data?.byBrand || []).slice(0, 8)}
+                tone="brand"
+                onSelect={focusProduct}
+              />
 
-            <DemoPanel
-              icon={MapPin}
-              title="Where demos are happening"
-              rows={(data?.[geoField] || []).slice(0, 6)}
-              tone="green"
-              action={
-                <div className="demo-geo-toggle" role="group" aria-label="Geography level">
-                  {GEO_LEVELS.map((item) => (
-                    <button
-                      key={item.key}
-                      type="button"
-                      className={geoLevel === item.key ? 'is-active' : ''}
-                      aria-pressed={geoLevel === item.key}
-                      onClick={() => setGeoLevel(item.key)}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
+              <section className="demo-table-card demo-products-card">
+                <header className="demo-table-head">
+                  <div className="demo-table-heading-copy">
+                    <span><Package size={18} /> Product performance</span>
+                    <small>Coverage and reported efficacy by product</small>
+                  </div>
+                  <div className="demo-legend">
+                    <span><i className="demo-dot is-green" /> Good</span>
+                    <span><i className="demo-dot is-amber" /> Average</span>
+                    <span><i className="demo-dot is-red" /> Bad</span>
+                    <span><i className="demo-dot is-gray" /> Pending</span>
+                  </div>
+                </header>
+                {products.length > 0 ? (
+                  <ProductsTable products={products} onFocus={focusProduct} />
+                ) : (
+                  <p className="demo-empty">No product demos for these filters.</p>
+                )}
+              </section>
+            </div>
+
+            <aside className="demo-insight-side">
+              <DemoPanel
+                icon={MapPin}
+                title="Geographic coverage"
+                rows={(data?.[geoField] || []).slice(0, 8)}
+                tone="green"
+                action={
+                  <div className="demo-geo-toggle" role="group" aria-label="Geography level">
+                    {GEO_LEVELS.map((item) => (
+                      <button
+                        key={item.key}
+                        type="button"
+                        className={geoLevel === item.key ? 'is-active' : ''}
+                        aria-pressed={geoLevel === item.key}
+                        onClick={() => setGeoLevel(item.key)}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                }
+              />
+              <DemoPanel
+                icon={Leaf}
+                title="Crop mix"
+                note="Demos by recorded crop"
+                rows={(data?.byCrop || []).slice(0, 7)}
+                tone="green"
+              />
+              <section className="demo-quality-note">
+                <span className="demo-quality-icon"><Sprout size={17} /></span>
+                <div>
+                  <strong>{formatNumber(kpis.rated)} efficacy reports</strong>
+                  <small>{formatNumber(kpis.good)} rated good · {formatNumber(kpis.goodPercent)}% of rated trials</small>
                 </div>
-              }
-            />
-
-            <DemoPanel
-              icon={Leaf}
-              title="Demos by crop"
-              rows={(data?.byCrop || []).slice(0, 6)}
-              tone="green"
-            />
+                <ArrowUpRight size={16} />
+              </section>
+            </aside>
           </div>
-
-          <section className="demo-table-card demo-products-card">
-            <header className="demo-table-head">
-              <span><Package size={18} /> Products — coverage &amp; efficacy</span>
-              <div className="demo-legend">
-                <span><i className="demo-dot is-green" /> Good</span>
-                <span><i className="demo-dot is-amber" /> Average</span>
-                <span><i className="demo-dot is-red" /> Bad</span>
-                <span><i className="demo-dot is-gray" /> Pending</span>
-              </div>
-            </header>
-            {products.length > 0 ? (
-              <ProductsTable products={products} onFocus={focusProduct} />
-            ) : (
-              <p className="demo-empty">No product demos for these filters.</p>
-            )}
-          </section>
         </>
       )}
     </div>

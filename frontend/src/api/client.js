@@ -113,6 +113,16 @@ async function request(path, { method = 'GET', body, signal } = {}) {
   return payload
 }
 
+export const authApi = {
+  login({ username, password }, signal) {
+    return request('/auth/login', {
+      method: 'POST',
+      body: { username, password },
+      signal,
+    })
+  },
+}
+
 function dateParams(startDate, endDate) {
   return { startDate, endDate }
 }

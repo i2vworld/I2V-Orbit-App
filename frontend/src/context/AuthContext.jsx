@@ -5,25 +5,23 @@ import {
   useMemo,
   useState,
 } from 'react'
+import { authApi } from '../api/client'
 
-const AUTH_STORAGE_KEY = 'groundops.auth.session'
-const ADMIN_USERNAME = 'Admin'
-const ADMIN_PASSWORD = 'AdminI$V'
-const ADMIN_USER = {
-  username: ADMIN_USERNAME,
-  displayName: 'Admin',
-  role: 'Administrator',
-}
+const AUTH_STORAGE_KEY = 'groundops.auth.session.v2'
+const LEGACY_AUTH_STORAGE_KEY = 'groundops.auth.session'
 
 const AuthContext = createContext(null)
 
 function readStoredSession() {
   if (typeof window === 'undefined') return null
   try {
+    // Discard the former client-side hard-coded Admin session. A valid session
+    // now comes only from a successful database-backed login response.
+    window.localStorage.removeItem(LEGACY_AUTH_STORAGE_KEY)
     const raw = window.localStorage.getItem(AUTH_STORAGE_KEY)
     if (!raw) return null
     const session = JSON.parse(raw)
-    if (session?.username === ADMIN_USERNAME) return ADMIN_USER
+    if (session?.id && session?.username && session?.role) return session
     window.localStorage.removeItem(AUTH_STORAGE_KEY)
   } catch {
     // A blocked or malformed storage entry should not break the login page.
@@ -34,23 +32,21 @@ function readStoredSession() {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(readStoredSession)
 
-  const login = useCallback((username, password) => {
-    if (username.trim() !== ADMIN_USERNAME || password !== ADMIN_PASSWORD) {
-      return false
-    }
-
+  const login = useCallback(async (username, password) => {
+    const session = await authApi.login({ username: username.trim(), password })
     try {
-      window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(ADMIN_USER))
+      window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(session))
     } catch {
       // Keep the in-memory session even if storage is unavailable.
     }
-    setUser(ADMIN_USER)
-    return true
+    setUser(session)
+    return session
   }, [])
 
   const logout = useCallback(() => {
     try {
       window.localStorage.removeItem(AUTH_STORAGE_KEY)
+      window.localStorage.removeItem(LEGACY_AUTH_STORAGE_KEY)
     } catch {
       // Ignore storage failures during logout.
     }

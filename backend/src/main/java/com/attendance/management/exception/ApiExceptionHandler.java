@@ -27,6 +27,11 @@ public class ApiExceptionHandler {
         return response(HttpStatus.BAD_REQUEST, "Invalid filter", ex.getMessage());
     }
 
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ProblemDetail> handleInvalidCredentials(InvalidCredentialsException ex) {
+        return response(HttpStatus.UNAUTHORIZED, "Sign-in failed", ex.getMessage());
+    }
+
     @ExceptionHandler(HandlerMethodValidationException.class)
     public ResponseEntity<ProblemDetail> handleParameterValidation(HandlerMethodValidationException ex) {
         return response(HttpStatus.BAD_REQUEST, "Invalid request",
