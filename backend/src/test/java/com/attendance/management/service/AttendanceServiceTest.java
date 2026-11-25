@@ -174,7 +174,7 @@ class AttendanceServiceTest {
         when(record.getAttendanceDate()).thenReturn(LATEST);
         when(record.getAttendanceStatus()).thenReturn("StartedWork");
         when(record.getPunchInTime()).thenReturn("2026-09-29T09:06:12.123456");
-        when(record.getPunchOutTime()).thenReturn(null);
+        when(record.getPunchOutTime()).thenReturn("2026-09-29T19:02:45.123456+0000");
         when(record.getDuration()).thenReturn("00:00");
         when(record.getL2Id()).thenReturn("L2002");
         when(record.getL2Name()).thenReturn("West 1");
@@ -208,8 +208,8 @@ class AttendanceServiceTest {
         AttendanceRecordDto dto = response.content().getFirst();
         assertThat(dto.employeeName()).isEqualTo("1WZ013");
         assertThat(dto.statusCategory()).isEqualTo("in_progress");
-        assertThat(dto.punchInTime()).isEqualTo("09:06");
-        assertThat(dto.punchOutTime()).isNull();
+        assertThat(dto.punchInTime()).isEqualTo("09:06 AM");
+        assertThat(dto.punchOutTime()).isEqualTo("07:02 PM");
         assertThat(dto.territoryName()).isEqualTo("Nashik F&V");
         assertThat(dto.fotId()).isEqualTo("L50011");
         assertThat(dto.fotName()).isEqualTo("Yeola");

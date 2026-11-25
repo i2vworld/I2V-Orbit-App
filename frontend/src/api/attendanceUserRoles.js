@@ -1,12 +1,17 @@
 import { API_BASE, ApiError } from './client'
+import { getAccessToken } from '../auth/session'
 
 /** Minimal UserDetails role map for the Attendance employee table. */
 export async function fetchAttendanceUserRoles(signal) {
   let response
   try {
+    const accessToken = getAccessToken()
     response = await fetch(`${API_BASE}/attendance/user-roles`, {
       method: 'GET',
-      headers: { Accept: 'application/json' },
+      headers: {
+        Accept: 'application/json',
+        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+      },
       signal,
     })
   } catch (error) {

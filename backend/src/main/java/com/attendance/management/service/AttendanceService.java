@@ -46,7 +46,8 @@ public class AttendanceService {
 
     private static final Logger log = LoggerFactory.getLogger(AttendanceService.class);
     private static final int MAX_PAGE_SIZE = 200;
-    private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
+    private static final DateTimeFormatter TIME_FORMAT =
+            DateTimeFormatter.ofPattern("hh:mm a", Locale.ENGLISH);
     private static final String KEY_SEPARATOR = "\u001f";
     private static final String META_KEY = "attendance-meta";
 
@@ -450,7 +451,7 @@ public class AttendanceService {
             int page,
             int size) {
         return String.join(KEY_SEPARATOR,
-                "attendance-records",
+                "attendance-records-v2",
                 range.start().toString(),
                 range.end().toString(),
                 keyValue(unitId),
@@ -678,35 +679,35 @@ public class AttendanceService {
     }
 
     /**
-     * Punch times are stored as ISO local date-times (sometimes with micros).
-     * The UI only needs HH:mm, so normalise here and fall back to the raw value
-     * if an unexpected legacy format appears.
+     * The legacy attendance export stores punch values as local wall-clock
+     * timestamps without an offset. Preserve the stored clock value and format
+     * it as 12-hour IST-style time; do not apply a second timezone shift.
      */
     private String formatPunchTime(String value) {
         if (value == null || value.isBlank()) {
             return null;
         }
         String raw = value.trim();
+        String normalized = raw.replace(' ', 'T')
+                .replaceFirst("([+-]\\d{2})(\\d{2})$", "$1:$2");
         try {
-            return LocalDateTime.parse(raw).format(TIME_FORMAT);
+            return LocalDateTime.parse(normalized).format(TIME_FORMAT);
         } catch (DateTimeParseException ignored) {
-            // Try the other formats used by the export.
+            // Try timestamps that explicitly carry an offset.
         }
         try {
-            return OffsetDateTime.parse(raw).toLocalTime().format(TIME_FORMAT);
+            return OffsetDateTime.parse(normalized).toLocalTime().format(TIME_FORMAT);
         } catch (DateTimeParseException ignored) {
-            // Try a plain time or a space-separated timestamp.
+            // Try a legacy time-only value below.
         }
         try {
             return LocalTime.parse(raw).format(TIME_FORMAT);
         } catch (DateTimeParseException ignored) {
-            // Return the original value below.
-        }
-        String spaced = raw.replace(' ', 'T');
-        try {
-            return LocalDateTime.parse(spaced).format(TIME_FORMAT);
-        } catch (DateTimeParseException ignored) {
-            return raw;
+            try {
+                return LocalDateTime.parse(normalized).format(TIME_FORMAT);
+            } catch (DateTimeParseException ignoredAgain) {
+                return raw;
+            }
         }
     }
 
