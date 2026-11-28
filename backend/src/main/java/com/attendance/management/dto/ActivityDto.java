@@ -25,6 +25,8 @@ public record ActivityDto(
         String address,
         double expense,
         List<String> brands,
-        List<String> crops
+        List<String> crops,
+        String createdDate,
+        int rating
 ) {
 }

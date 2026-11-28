@@ -568,7 +568,8 @@ public class ActivityService {
         Page<GeneralActivity> result = generalActivityRepository.findAll(
                 specification,
                 PageRequest.of(page, size,
-                        Sort.by(Sort.Direction.DESC, "dateOfGeneralActivity")));
+                        Sort.by(Sort.Direction.DESC, "dateOfGeneralActivity")
+                                .and(Sort.by(Sort.Direction.DESC, "createdDate"))));
 
         Map<String, String> officerNames = loadOfficerNames(result.getContent());
 
@@ -805,12 +806,16 @@ public class ActivityService {
         addIfPresent(photos, row.getPhoto3());
 
         String dateText = text(row.getDateOfGeneralActivity());
+        String kind = text(row.getGeneralActivityValue());
+        if (kind == null) {
+            kind = text(row.getActivityValue());
+        }
         ActivityPayload payload = parsePayload(
                 row.getJsonData(), row.getBrand(), row.getCrop(), row.getGrowersText());
 
         return new ActivityDto(
                 row.getId(),
-                text(row.getActivityValue()),
+                kind,
                 dateText,
                 text(row.getUnitName()),
                 text(row.getSquadName()),
@@ -827,7 +832,9 @@ public class ActivityService {
                 text(row.getAddress()),
                 parseDouble(row.getExpenseText()),
                 payload.brands(),
-                payload.crops());
+                payload.crops(),
+                text(row.getCreatedDate()),
+                parseRating(row.getRatingText()));
     }
 
     /**
@@ -973,6 +980,18 @@ public class ActivityService {
         }
         try {
             return Double.parseDouble(trimmed);
+        } catch (NumberFormatException ex) {
+            return 0;
+        }
+    }
+
+    static int parseRating(String value) {
+        String trimmed = text(value);
+        if (trimmed == null) {
+            return 0;
+        }
+        try {
+            return Math.max(0, Math.min(5, Integer.parseInt(trimmed)));
         } catch (NumberFormatException ex) {
             return 0;
         }

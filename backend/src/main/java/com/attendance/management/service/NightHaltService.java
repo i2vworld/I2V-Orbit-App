@@ -3,8 +3,10 @@ package com.attendance.management.service;
 import com.attendance.management.dto.NightHaltFilterOptionsDto;
 import com.attendance.management.dto.NightHaltPageResponse;
 import com.attendance.management.dto.NightHaltRowDto;
+import com.attendance.management.entity.UserDetails;
 import com.attendance.management.exception.InvalidFilterException;
 import com.attendance.management.repository.AttendanceRepository;
+import com.attendance.management.repository.UserDetailsRepository;
 import com.attendance.management.repository.projection.NightHaltRecordProjection;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,12 +35,15 @@ public class NightHaltService {
             Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER);
 
     private final AttendanceRepository repository;
+    private final UserDetailsRepository userDetailsRepository;
     private final Object cacheLock = new Object();
     private final Map<String, CachedPeriod> cache =
             new LinkedHashMap<>(16, 0.75f, true);
 
-    public NightHaltService(AttendanceRepository repository) {
+    public NightHaltService(AttendanceRepository repository,
+                            UserDetailsRepository userDetailsRepository) {
         this.repository = repository;
+        this.userDetailsRepository = userDetailsRepository;
     }
 
     public NightHaltPageResponse getNightHalts(
@@ -161,8 +166,9 @@ public class NightHaltService {
             addOption(fots, record.getFotName());
         }
 
+        Map<String, String> roles = loadRoles(employees.keySet());
         List<NightHaltRowDto> rows = employees.values().stream()
-                .map(EmployeeNightHalt::toDto)
+                .map(employee -> employee.toDto(roles.get(employee.userId)))
                 .toList();
 
         return new PeriodData(
@@ -170,6 +176,21 @@ public class NightHaltService {
                 List.copyOf(squads),
                 List.copyOf(territories),
                 List.copyOf(fots));
+    }
+
+    private Map<String, String> loadRoles(java.util.Collection<String> userIds) {
+        Map<String, String> roles = new java.util.HashMap<>();
+        if (userIds == null || userIds.isEmpty()) {
+            return roles;
+        }
+        for (UserDetails user : userDetailsRepository.findByUserNameIn(userIds)) {
+            String id = blankToNull(user.getUserName());
+            String role = blankToNull(user.getRoleName());
+            if (id != null && role != null) {
+                roles.put(id, role);
+            }
+        }
+        return roles;
     }
 
     private void addOption(TreeSet<String> options, String value) {
@@ -268,7 +289,7 @@ public class NightHaltService {
             }
         }
 
-        private NightHaltRowDto toDto() {
+        private NightHaltRowDto toDto(String roleName) {
             String displayName = employeeName == null ? userId : employeeName;
             return new NightHaltRowDto(
                     userId,
@@ -277,6 +298,7 @@ public class NightHaltService {
                     squadName,
                     territoryName,
                     fotName,
+                    roleName,
                     haltDates.size(),
                     new ArrayList<>(haltDates));
         }

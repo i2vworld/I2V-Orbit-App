@@ -10,6 +10,7 @@ public record NightHaltRowDto(
         String squadName,
         String territoryName,
         String fotName,
+        String roleName,
         long nightHaltDays,
         List<LocalDate> haltDates
 ) {

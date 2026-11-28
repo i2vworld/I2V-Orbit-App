@@ -3,6 +3,7 @@ package com.attendance.management.service;
 import com.attendance.management.dto.NightHaltPageResponse;
 import com.attendance.management.exception.InvalidFilterException;
 import com.attendance.management.repository.AttendanceRepository;
+import com.attendance.management.repository.UserDetailsRepository;
 import com.attendance.management.repository.projection.NightHaltRecordProjection;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,11 +27,14 @@ class NightHaltServiceTest {
     @Mock
     private AttendanceRepository repository;
 
+    @Mock
+    private UserDetailsRepository userDetailsRepository;
+
     private NightHaltService service;
 
     @BeforeEach
     void setUp() {
-        service = new NightHaltService(repository);
+        service = new NightHaltService(repository, userDetailsRepository);
     }
 
     @Test

@@ -38,6 +38,7 @@ export default function ActivityDetailModal({
   const brands = activity.brands || []
   const crops = activity.crops || []
   const when = parseActivityDate(activity.activityDate)
+  const createdAt = parseActivityDate(activity.createdDate) || when
   const officerLabel = activity.officerName || activity.officerId || '—'
   const place = [activity.address, activity.village].filter(Boolean).join(', ')
 
@@ -85,7 +86,7 @@ export default function ActivityDetailModal({
             <p>
               {when && (
                 <>
-                  {formatFullDate(when)} <i>·</i> {formatFeedTime(when)}
+                  {formatFullDate(when)} <i>·</i> {formatFeedTime(createdAt)}
                   <span className="act-detail-sep" />
                 </>
               )}

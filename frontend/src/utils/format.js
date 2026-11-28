@@ -1,8 +1,42 @@
 const numberFormatter = new Intl.NumberFormat('en-US')
+const currencyFormatter = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  maximumFractionDigits: 0,
+})
 
 export function formatNumber(value) {
   const number = Number(value)
   return Number.isFinite(number) ? numberFormatter.format(number) : '0'
+}
+
+export function formatCurrency(value) {
+  const number = Number(value)
+  return Number.isFinite(number) ? currencyFormatter.format(number) : '₹0'
+}
+
+/**
+ * Compact Indian currency label: ₹25.8 Cr, ₹4.2 L, ₹18K.
+ * Used where a chart or KPI has no room for the full amount.
+ */
+export function formatCurrencyCompact(value) {
+  const number = Number(value)
+  if (!Number.isFinite(number)) return '₹0'
+  const absolute = Math.abs(number)
+  if (absolute >= 10_000_000) {
+    return `₹${trimDecimal(number / 10_000_000, absolute >= 100_000_000 ? 1 : 2)} Cr`
+  }
+  if (absolute >= 100_000) {
+    return `₹${trimDecimal(number / 100_000, absolute >= 1_000_000 ? 1 : 2)} L`
+  }
+  if (absolute >= 1_000) {
+    return `₹${trimDecimal(number / 1_000, absolute >= 10_000 ? 0 : 1)}K`
+  }
+  return formatCurrency(number)
+}
+
+function trimDecimal(value, digits) {
+  return value.toFixed(digits).replace(/\.0+$/, '').replace(/(\.\d*?)0+$/, '$1')
 }
 
 export function formatPercent(value) {

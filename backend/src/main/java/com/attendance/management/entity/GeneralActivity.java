@@ -35,6 +35,10 @@ public class GeneralActivity {
     private String activityValue;
 
     @JdbcTypeCode(SqlTypes.NVARCHAR)
+    @Column(name = "GeneralActivityValue", length = 1_073_741_823)
+    private String generalActivityValue;
+
+    @JdbcTypeCode(SqlTypes.NVARCHAR)
     @Column(name = "Brand", length = 1_073_741_823)
     private String brand;
 
@@ -45,6 +49,14 @@ public class GeneralActivity {
     @JdbcTypeCode(SqlTypes.NVARCHAR)
     @Column(name = "DateOfGeneralActivity", length = 1_073_741_823)
     private String dateOfGeneralActivity;
+
+    @JdbcTypeCode(SqlTypes.NVARCHAR)
+    @Column(name = "CreatedDate", length = 1_073_741_823)
+    private String createdDate;
+
+    @JdbcTypeCode(SqlTypes.NVARCHAR)
+    @Column(name = "Rating", length = 1_073_741_823)
+    private String ratingText;
 
     @JdbcTypeCode(SqlTypes.NVARCHAR)
     @Column(name = "L2Name", length = 1_073_741_823)
@@ -131,6 +143,10 @@ public class GeneralActivity {
         return activityValue;
     }
 
+    public String getGeneralActivityValue() {
+        return generalActivityValue;
+    }
+
     public String getBrand() {
         return brand;
     }
@@ -141,6 +157,14 @@ public class GeneralActivity {
 
     public String getDateOfGeneralActivity() {
         return dateOfGeneralActivity;
+    }
+
+    public String getCreatedDate() {
+        return createdDate;
+    }
+
+    public String getRatingText() {
+        return ratingText;
     }
 
     public String getUnitName() {

@@ -1,0 +1,184 @@
+/* --------------------------------------------------------------------------
+   Global readability pass
+   Raises the smallest subtitle, caption, helper and label text across the
+   workspace without changing headings, data values or layout structure.
+   Loaded after the shared and module stylesheets.
+   -------------------------------------------------------------------------- */
+
+small {
+  font-size: 11.5px !important;
+  line-height: 1.45;
+}
+
+[class*='kicker'],
+[class*='eyebrow'] {
+  font-size: 11.5px !important;
+}
+
+[class*='subtitle'] {
+  font-size: 13px !important;
+  line-height: 1.55;
+}
+
+[class*='hint'] {
+  font-size: 11.5px !important;
+  line-height: 1.5;
+}
+
+[class*='note'] {
+  font-size: 12px !important;
+  line-height: 1.5;
+}
+
+[class*='meta'] {
+  font-size: 11.5px !important;
+}
+
+.muted-text,
+.mono-text {
+  font-size: 11.5px !important;
+}
+
+.page-container table th {
+  font-size: 10.5px !important;
+}
+
+/* Home */
+.home-hero-copy > p {
+  font-size: 15px !important;
+}
+.home-stat-label {
+  font-size: 11.5px !important;
+}
+.home-stat-note {
+  font-size: 12px !important;
+}
+.home-section-note,
+.home-pending-count {
+  font-size: 12px !important;
+}
+.home-pending-card small {
+  font-size: 11.5px !important;
+}
+.home-data-note p {
+  font-size: 12px !important;
+}
+.home-latest-date {
+  font-size: 12px !important;
+}
+.home-module-card p {
+  font-size: 12.5px !important;
+  line-height: 1.55;
+}
+
+/* Attendance and Night Halt */
+.entity-cell span {
+  font-size: 11px !important;
+}
+.night-halt-records-label {
+  font-size: 13px !important;
+}
+.night-halt-employee span {
+  font-size: 13px !important;
+}
+.night-halt-filter-label {
+  font-size: 12px !important;
+}
+.night-halt-range-chip {
+  font-size: 12.5px !important;
+}
+.night-halt-detail-table th {
+  font-size: 11px !important;
+}
+
+/* Activities */
+.act-card-location,
+.act-card-remarks {
+  font-size: 12px !important;
+}
+.act-chip {
+  font-size: 12px !important;
+}
+.act-geo-title,
+.act-detail-count,
+.act-photo-count {
+  font-size: 12px !important;
+}
+.act-author-copy em {
+  font-size: 11.5px !important;
+}
+.act-detail-stat-label {
+  font-size: 11.5px !important;
+}
+.act-detail-logged em {
+  font-size: 12px !important;
+}
+.act-breakdown-row p {
+  font-size: 12.5px !important;
+}
+
+/* Demo */
+.demo-kpi-label {
+  font-size: 11px !important;
+}
+.demo-kpi small {
+  font-size: 12px !important;
+}
+.demo-panel header small,
+.demo-table-head small,
+.demo-legend {
+  font-size: 11.5px !important;
+}
+.demo-section-kicker {
+  font-size: 11px !important;
+}
+.demo-stage-card small,
+.demo-quality-note small,
+.demo-table-heading-copy > small {
+  font-size: 10.5px !important;
+}
+.demo-control-label {
+  font-size: 11px !important;
+}
+
+/* Maps and spend insights */
+.mapv-range-note {
+  font-size: 12px !important;
+}
+.mapv-kpi {
+  font-size: 11.5px !important;
+}
+.mapv-layers-title,
+.mapv-eyebrow {
+  font-size: 11px !important;
+}
+.mapv-insights-totals small {
+  font-size: 10.5px !important;
+}
+.mapv-insights-row small {
+  font-size: 11px !important;
+}
+.spend-metric-label {
+  font-size: 11.5px !important;
+}
+.spend-metric small,
+.spend-card-head small {
+  font-size: 12px !important;
+}
+
+/* Admin */
+.admin-select span {
+  font-size: 11.5px !important;
+}
+.directory-card-head span {
+  font-size: 12px !important;
+}
+.directory-last-seen {
+  font-size: 11.5px !important;
+}
+.directory-meta {
+  font-size: 12px !important;
+}
+.geo-level-hint {
+  font-size: 12px !important;
+}

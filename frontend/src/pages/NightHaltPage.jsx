@@ -19,12 +19,10 @@ import { useApiQuery } from '../hooks/useApiQuery'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import {
   addIsoDays,
-  endOfWeek,
   formatDate,
   formatDdMmYyyy,
   formatMonth,
   formatNumber,
-  startOfWeek,
 } from '../utils/format'
 
 const DEFAULT_PAGE_SIZE = 25
@@ -74,6 +72,14 @@ function NightHaltDetailSkeleton() {
   )
 }
 
+function monthlyRange(monthKey) {
+  const [year, month] = monthKey.split('-').map(Number)
+  if (!year || !month) return null
+  const start = new Date(Date.UTC(year, month - 2, 26)).toISOString().slice(0, 10)
+  const end = new Date(Date.UTC(year, month - 1, 27)).toISOString().slice(0, 10)
+  return { startDate: start, endDate: end }
+}
+
 function buildMonthOptions(latestDate, activeMonth) {
   if (!latestDate) return []
   const latest = new Date(`${latestDate}T00:00:00Z`)
@@ -83,10 +89,10 @@ function buildMonthOptions(latestDate, activeMonth) {
       Date.UTC(latest.getUTCFullYear(), latest.getUTCMonth() - index, 1),
     )
     const value = date.toISOString().slice(0, 7)
-    options.push({ value, label: formatMonth(value) })
+    options.push({ value, label: formatMonth(value).replace(/\s+\d{4}$/, '') })
   }
   if (activeMonth && !options.some((option) => option.value === activeMonth)) {
-    options.unshift({ value: activeMonth, label: formatMonth(activeMonth) })
+    options.unshift({ value: activeMonth, label: formatMonth(activeMonth).replace(/\s+\d{4}$/, '') })
   }
   return options
 }
@@ -263,13 +269,6 @@ function NightHaltDetailView({
               Unmarked <strong>{unmarkedCount}</strong>
             </button>
           </div>
-
-          <div className="night-halt-detail-total">
-            <span className="night-halt-total-badge">{markedCount}</span>
-            <span>
-              night halts / {rows.length} {rows.length === 1 ? 'day' : 'days'}
-            </span>
-          </div>
         </header>
 
         {markNotice ? (
@@ -398,10 +397,7 @@ export default function NightHaltPage() {
       setRangeInitialized(true)
       return
     }
-    setRange({
-      startDate: startOfWeek(meta.latestDate),
-      endDate: endOfWeek(meta.latestDate),
-    })
+    setRange(monthlyRange(meta.latestDate.slice(0, 7)))
     setRangeInitialized(true)
   }, [meta, rangeInitialized])
 
@@ -489,7 +485,7 @@ export default function NightHaltPage() {
   const records = data?.content || []
   const totalElements = data?.totalElements ?? lastSnapshot.totalElements
   const loading = query.loading || metaLoading
-  const activeMonth = range?.startDate ? range.startDate.slice(0, 7) : ''
+  const activeMonth = range?.endDate ? range.endDate.slice(0, 7) : ''
   const monthOptions = useMemo(
     () => buildMonthOptions(meta?.latestDate, activeMonth),
     [meta?.latestDate, activeMonth],
@@ -512,15 +508,9 @@ export default function NightHaltPage() {
 
   const changeMonth = (monthKey) => {
     if (!monthKey) return
-    const [year, month] = monthKey.split('-').map(Number)
-    const monthEnd = new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10)
-    const anchor = meta?.latestDate && monthEnd > meta.latestDate
-      ? meta.latestDate
-      : monthEnd
-    setRange({
-      startDate: startOfWeek(anchor),
-      endDate: endOfWeek(anchor),
-    })
+    const next = monthlyRange(monthKey)
+    if (!next) return
+    setRange(next)
     setPage(0)
   }
 
@@ -574,7 +564,7 @@ export default function NightHaltPage() {
           <Moon size={23} className="is-spinning" />
         </span>
         <strong>Loading night halt workspace</strong>
-        <p>Finding the latest recorded week in the attendance table…</p>
+        <p>Finding the latest recorded month in the attendance table…</p>
       </div>
     )
   }
@@ -776,12 +766,7 @@ export default function NightHaltPage() {
                       </div>
                     </td>
                     <td>
-                      <span
-                        className="muted-text"
-                        title="Role is not present in dbo.Attendence"
-                      >
-                        —
-                      </span>
+                      <span className="muted-text">{record.roleName || '—'}</span>
                     </td>
                     <td>
                       <span

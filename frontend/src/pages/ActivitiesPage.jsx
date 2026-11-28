@@ -11,6 +11,7 @@ import { useApiQuery } from '../hooks/useApiQuery'
 import {
   formatFeedDate,
   formatFeedTime,
+  parseActivityDate,
   resolveRange,
 } from '../data/activities'
 import { downloadReport, intCell, moneyCell, textCell } from '../utils/exportExcel'
@@ -199,12 +200,14 @@ export default function ActivitiesPage() {
               'Officer', 'Officer ID', 'Photo',
             ],
             rows: rows.map((row) => {
-              const when = row.activityDate ? new Date(row.activityDate) : null
+              const when = parseActivityDate(row.activityDate)
+              const createdAt = parseActivityDate(row.createdDate) || when
               const valid = when && !Number.isNaN(when.getTime())
+              const validCreated = createdAt && !Number.isNaN(createdAt.getTime())
               return [
                 textCell(row.id),
                 textCell(valid ? formatFeedDate(when) : ''),
-                textCell(valid ? formatFeedTime(when) : ''),
+                textCell(validCreated ? formatFeedTime(createdAt) : ''),
                 textCell(row.kind),
                 textCell(row.unit),
                 textCell(row.squad),
@@ -319,7 +322,7 @@ export default function ActivitiesPage() {
                     key={activity.id}
                     activity={activity}
                     onOpen={setOpenId}
-                    rating={ratings[activity.id] || 0}
+                    rating={ratings[activity.id] ?? activity.rating ?? 0}
                     onRate={(value) => setRating(activity.id, value)}
                   />
                 ))}
@@ -381,7 +384,7 @@ export default function ActivitiesPage() {
           onPrev={() => setOpenId(rows[openIndex - 1].id)}
           onNext={() => setOpenId(rows[openIndex + 1].id)}
           onClose={() => setOpenId(null)}
-          rating={ratings[rows[openIndex].id] || 0}
+          rating={ratings[rows[openIndex].id] ?? rows[openIndex].rating ?? 0}
           onRate={(value) => setRating(rows[openIndex].id, value)}
         />
       )}

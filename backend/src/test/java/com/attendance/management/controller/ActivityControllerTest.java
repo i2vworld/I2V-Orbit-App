@@ -36,7 +36,8 @@ class ActivityControllerTest {
                 3, "field visit", "1WZ064", "Ritesh",
                 List.of("https://example.test/photo-1.jpg"),
                 "22.6036983", "79.5605467", "", 120.0,
-                List.of("Aliette"), List.of("GARLIC"));
+                List.of("Aliette"), List.of("GARLIC"),
+                "2026-09-29T04:11:35.157+0000", 3);
         PageResponse<ActivityDto> response = new PageResponse<>(
                 List.of(row), 0, 100, 1, 1, true, true);
 
@@ -53,6 +54,7 @@ class ActivityControllerTest {
                 .andExpect(jsonPath("$.content[0].photos[0]")
                         .value("https://example.test/photo-1.jpg"))
                 .andExpect(jsonPath("$.content[0].officerName").value("Ritesh"))
+                .andExpect(jsonPath("$.content[0].rating").value(3))
                 .andExpect(jsonPath("$.content[0].brands[0]").value("Aliette"))
                 .andExpect(jsonPath("$.content[0].crops[0]").value("GARLIC"))
                 .andExpect(jsonPath("$.totalElements").value(1));

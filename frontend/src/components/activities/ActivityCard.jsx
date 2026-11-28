@@ -56,6 +56,7 @@ export default function ActivityCard({ activity, onOpen, rating, onRate }) {
   const brands = activity.brands || []
   const crops = activity.crops || []
   const when = parseActivityDate(activity.activityDate)
+  const createdAt = parseActivityDate(activity.createdDate) || when
   const officerLabel = activity.officerName || activity.officerId || '—'
 
   return (
@@ -121,7 +122,7 @@ export default function ActivityCard({ activity, onOpen, rating, onRate }) {
         <div className="act-card-chips">
           {when && (
             <span className="act-chip">
-              {formatFeedDate(when)} <i>·</i> {formatFeedTime(when)}
+              {formatFeedDate(when)} <i>·</i> {formatFeedTime(createdAt)}
             </span>
           )}
           {activity.growers > 0 && (
@@ -144,7 +145,7 @@ export default function ActivityCard({ activity, onOpen, rating, onRate }) {
           value={rating}
           onRate={onRate}
           compact
-          caption={rating === 0 ? 'Rate this' : ''}
+          caption={rating > 0 ? `${rating}.0/5` : 'Rate this'}
         />
         <span className="act-card-author">
           <span className="act-avatar">
