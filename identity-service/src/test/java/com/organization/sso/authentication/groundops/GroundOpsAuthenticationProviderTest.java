@@ -141,7 +141,10 @@ class GroundOpsAuthenticationProviderTest {
 
     private GroundOpsIdentity identity(boolean active, String format) {
         return new GroundOpsIdentity("ext-1", "employee1", "Field", "Officer", null,
-                "9999999999", "role-1", "Field Officer", "GH123", "West 1", active, format);
+                "9999999999", "role-1", "Field Officer", "GH123",
+                "L1001", "India", "L2001", "West 1", "L30009", "BHOPAL",
+                "L4001", "Guna", "L5001", "FOT One", "tenant-1", "GroundOps",
+                active, format);
     }
 
     private SsoUser localUser(AccountStatus status, boolean locked) {

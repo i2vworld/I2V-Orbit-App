@@ -37,7 +37,8 @@ implementation is no longer used by the Azure deployment.
 
 `GroundOpsUserProvisioningService` creates or updates:
 
-- `sso_users` — profile mirror, status, external identifier, no GroundOps password.
+- `sso_users` — profile mirror, status, external identifier, GroundOps role and L1–L5 GEO
+  hierarchy (IDs and names), no GroundOps password.
 - `sso_user_credentials` — no password hash; `password_algorithm = EXTERNAL_GROUNDOPS`.
 - `sso_external_identity_mapping` — provider `GROUNDOPS`, external `_id`, username and GroundOps
   employee code.

@@ -68,6 +68,44 @@ public class SsoUser extends AbstractMutableEntity {
     @Column(name = "password_reset_required", nullable = false)
     private boolean passwordResetRequired = true;
 
+    @Column(name = "l1_id", length = 100)
+    private String l1Id;
+
+    @Column(name = "l1_name", length = 150)
+    private String l1Name;
+
+    @Column(name = "l2_id", length = 100)
+    private String l2Id;
+
+    @Column(name = "l2_name", length = 150)
+    private String l2Name;
+
+    @Column(name = "l3_id", length = 100)
+    private String l3Id;
+
+    @Column(name = "l3_name", length = 150)
+    private String l3Name;
+
+    @Column(name = "l4_id", length = 100)
+    private String l4Id;
+
+    @Column(name = "l4_name", length = 150)
+    private String l4Name;
+
+    @Column(name = "l5_id", length = 100)
+    private String l5Id;
+
+    @Column(name = "l5_name", length = 150)
+    private String l5Name;
+
+    @Column(name = "groundops_role_id", length = 100)
+    private String groundopsRoleId;
+
+    @Column(name = "tenant_id", length = 100)
+    private String tenantId;
+
+    @Column(name = "tenant_name", length = 150)
+    private String tenantName;
     @Column(name = "last_login_at")
     private OffsetDateTime lastLoginAt;
 
@@ -199,6 +237,109 @@ public class SsoUser extends AbstractMutableEntity {
         this.passwordResetRequired = passwordResetRequired;
     }
 
+    public String getL1Id() {
+        return l1Id;
+    }
+
+    public void setL1Id(String l1Id) {
+        this.l1Id = l1Id;
+    }
+
+    public String getL1Name() {
+        return l1Name;
+    }
+
+    public void setL1Name(String l1Name) {
+        this.l1Name = l1Name;
+    }
+
+    public String getL2Id() {
+        return l2Id;
+    }
+
+    public void setL2Id(String l2Id) {
+        this.l2Id = l2Id;
+    }
+
+    public String getL2Name() {
+        return l2Name;
+    }
+
+    public void setL2Name(String l2Name) {
+        this.l2Name = l2Name;
+    }
+
+    public String getL3Id() {
+        return l3Id;
+    }
+
+    public void setL3Id(String l3Id) {
+        this.l3Id = l3Id;
+    }
+
+    public String getL3Name() {
+        return l3Name;
+    }
+
+    public void setL3Name(String l3Name) {
+        this.l3Name = l3Name;
+    }
+
+    public String getL4Id() {
+        return l4Id;
+    }
+
+    public void setL4Id(String l4Id) {
+        this.l4Id = l4Id;
+    }
+
+    public String getL4Name() {
+        return l4Name;
+    }
+
+    public void setL4Name(String l4Name) {
+        this.l4Name = l4Name;
+    }
+
+    public String getL5Id() {
+        return l5Id;
+    }
+
+    public void setL5Id(String l5Id) {
+        this.l5Id = l5Id;
+    }
+
+    public String getL5Name() {
+        return l5Name;
+    }
+
+    public void setL5Name(String l5Name) {
+        this.l5Name = l5Name;
+    }
+
+    public String getGroundopsRoleId() {
+        return groundopsRoleId;
+    }
+
+    public void setGroundopsRoleId(String groundopsRoleId) {
+        this.groundopsRoleId = groundopsRoleId;
+    }
+
+    public String getTenantId() {
+        return tenantId;
+    }
+
+    public void setTenantId(String tenantId) {
+        this.tenantId = tenantId;
+    }
+
+    public String getTenantName() {
+        return tenantName;
+    }
+
+    public void setTenantName(String tenantName) {
+        this.tenantName = tenantName;
+    }
     public OffsetDateTime getLastLoginAt() {
         return lastLoginAt;
     }

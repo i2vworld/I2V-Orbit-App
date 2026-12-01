@@ -69,6 +69,9 @@
 | SSO tables created in Azure | 26 tables; existing GroundOps tables 97 -> 97 |
 | OIDC flow after Azure migration | `200`; refresh rotation and reuse protection passed |
 | RIslam login after Azure migration | `302` to `/`; authenticated home `200` |
+| Roles in `/api/v1/auth/me` | Returned (e.g. `GROUNDOPS_HEAD_OFFICE`) |
+| GEO in sign-in output | L1–L5 returned when present in GroundOps |
+| Roles/GEO in `/userinfo` and ID token | Returned |
 
 ## Database changes
 
@@ -84,8 +87,9 @@ additive only:
 
 ### SSO schema
 
-- `V1__initial_schema.sql`, `V2__seed_rbac_and_groundops.sql` and
-  `V3__groundops_identity_alignment.sql` were applied.
+- `V1__initial_schema.sql`, `V2__seed_rbac_and_groundops.sql`,
+  `V3__groundops_identity_alignment.sql` and
+  `V4__user_geo_and_external_role.sql` were applied.
 - Two SSO-only unique indexes were replaced with non-unique indexes because GroundOps
   contains duplicate mobile numbers and employee codes.
 - The SSO administrator username is `sso.admin` to avoid colliding with a GroundOps employee

@@ -10,6 +10,7 @@ import com.organization.sso.security.SsoLoginFailureHandler;
 import com.organization.sso.security.SsoLoginSuccessHandler;
 import com.organization.sso.security.SsoLogoutHandler;
 import com.organization.sso.security.SsoOidcLogoutSuccessHandler;
+import com.organization.sso.security.SsoOidcUserInfoMapper;
 import com.organization.sso.security.SsoSessionActivityFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -70,6 +71,7 @@ public class SecurityConfig {
             SsoSessionActivityFilter sessionActivityFilter,
             MfaEnforcementFilter mfaEnforcementFilter,
             SsoOidcLogoutSuccessHandler oidcLogoutSuccessHandler,
+            SsoOidcUserInfoMapper oidcUserInfoMapper,
             SsoJwtAuthenticationConverter jwtAuthenticationConverter,
             JwtDecoder jwtDecoder) throws Exception {
         OAuth2AuthorizationServerConfigurer authorizationServerConfigurer =
@@ -77,8 +79,9 @@ public class SecurityConfig {
 
         http.securityMatcher(authorizationServerConfigurer.getEndpointsMatcher())
                 .with(authorizationServerConfigurer, authorizationServer -> authorizationServer
-                        .oidc(oidc -> oidc.logoutEndpoint(logout -> logout
-                                .logoutResponseHandler(oidcLogoutSuccessHandler))))
+                        .oidc(oidc -> oidc
+                                .logoutEndpoint(logout -> logout.logoutResponseHandler(oidcLogoutSuccessHandler))
+                                .userInfoEndpoint(userInfo -> userInfo.userInfoMapper(oidcUserInfoMapper))))
                 .authorizeHttpRequests(authorize -> authorize.anyRequest().authenticated())
                 .exceptionHandling(exceptions -> exceptions.defaultAuthenticationEntryPointFor(
                         new LoginUrlAuthenticationEntryPoint("/login"),

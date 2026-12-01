@@ -140,6 +140,25 @@ public class AuthorizationServerConfig {
                 claims.claim("email_verified", subject.emailVerified());
             }
             claims.claim("roles", new ArrayList<>(subject.roles().stream().sorted().toList()));
+            addClaim(claims, "employee_code", subject.employeeCode());
+            addClaim(claims, "department", subject.department());
+            addClaim(claims, "designation", subject.designation());
+            addClaim(claims, "role_name", subject.designation());
+            addClaim(claims, "groundops_role_id", subject.groundopsRoleId());
+            addClaim(claims, "tenant_id", subject.tenantId());
+            addClaim(claims, "tenant_name", subject.tenantName());
+            addClaim(claims, "l1_id", subject.l1Id());
+            addClaim(claims, "l1_name", subject.l1Name());
+            addClaim(claims, "l2_id", subject.l2Id());
+            addClaim(claims, "l2_name", subject.l2Name());
+            addClaim(claims, "l3_id", subject.l3Id());
+            addClaim(claims, "l3_name", subject.l3Name());
+            addClaim(claims, "l4_id", subject.l4Id());
+            addClaim(claims, "l4_name", subject.l4Name());
+            addClaim(claims, "l5_id", subject.l5Id());
+            addClaim(claims, "l5_name", subject.l5Name());
+            addClaim(claims, "phone_number", subject.mobileNumber());
+            claims.claim("account_status", subject.status());
             if (subject.sessionId() != null && !subject.sessionId().isBlank()) {
                 claims.claim("sid", subject.sessionId());
             }
@@ -149,6 +168,12 @@ public class AuthorizationServerConfig {
         };
     }
 
+    private static void addClaim(JwtClaimsSet.Builder claims, String name, String value) {
+        if (value != null && !value.isBlank()) {
+            claims.claim(name, value);
+        }
+    }
+
     private static TokenSubject resolveSubject(Authentication authentication,
                                                SsoUserRepository userRepository,
                                                UserRoleRepository userRoleRepository) {
@@ -156,26 +181,28 @@ public class AuthorizationServerConfig {
             return null;
         }
         Object principal = authentication.getPrincipal();
+        UUID userId = null;
+        String sessionId = null;
         if (principal instanceof SsoUserPrincipal user) {
-            return new TokenSubject(user.getUserId(), user.getUsername(), user.getDisplayName(),
-                    user.getEmail(), user.isEmailVerified(), user.getRoleCodes().stream().toList(),
-                    user.getSsoSessionId());
-        }
-        String composite = null;
-        if (principal instanceof org.springframework.security.core.userdetails.UserDetails userDetails) {
-            composite = userDetails.getUsername();
-        } else if (principal instanceof String value) {
-            composite = value;
-        }
-        if (composite == null || !composite.contains("|")) {
-            return null;
-        }
-        String[] parts = composite.split("\\|", 2);
-        UUID userId;
-        try {
-            userId = UUID.fromString(parts[0]);
-        } catch (IllegalArgumentException ex) {
-            return null;
+            userId = user.getUserId();
+            sessionId = user.getSsoSessionId();
+        } else {
+            String composite = null;
+            if (principal instanceof org.springframework.security.core.userdetails.UserDetails userDetails) {
+                composite = userDetails.getUsername();
+            } else if (principal instanceof String value) {
+                composite = value;
+            }
+            if (composite == null || !composite.contains("|")) {
+                return null;
+            }
+            String[] parts = composite.split("\\|", 2);
+            try {
+                userId = UUID.fromString(parts[0]);
+            } catch (IllegalArgumentException ex) {
+                return null;
+            }
+            sessionId = parts.length > 1 ? parts[1] : null;
         }
         SsoUser user = userRepository.findById(userId).orElse(null);
         if (user == null) {
@@ -183,10 +210,20 @@ public class AuthorizationServerConfig {
         }
         List<String> roleCodes = userRoleRepository.findRoleCodesByUserId(userId);
         return new TokenSubject(userId, user.getUsername(), user.getDisplayName(), user.getEmail(),
-                user.isEmailVerified(), roleCodes, parts.length > 1 ? parts[1] : null);
+                user.isEmailVerified(), roleCodes, sessionId, user.getEmployeeCode(),
+                user.getDepartment(), user.getDesignation(), user.getGroundopsRoleId(),
+                user.getTenantId(), user.getTenantName(), user.getL1Id(), user.getL1Name(),
+                user.getL2Id(), user.getL2Name(), user.getL3Id(), user.getL3Name(),
+                user.getL4Id(), user.getL4Name(), user.getL5Id(), user.getL5Name(),
+                user.getMobileNumber(), user.getStatus().name());
     }
 
     private record TokenSubject(UUID userId, String username, String displayName, String email,
-                                boolean emailVerified, List<String> roles, String sessionId) {
+                                boolean emailVerified, List<String> roles, String sessionId,
+                                String employeeCode, String department, String designation,
+                                String groundopsRoleId, String tenantId, String tenantName,
+                                String l1Id, String l1Name, String l2Id, String l2Name,
+                                String l3Id, String l3Name, String l4Id, String l4Name,
+                                String l5Id, String l5Name, String mobileNumber, String status) {
     }
 }

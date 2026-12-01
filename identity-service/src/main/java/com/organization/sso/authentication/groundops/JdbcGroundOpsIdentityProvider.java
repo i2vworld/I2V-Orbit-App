@@ -37,7 +37,9 @@ public class JdbcGroundOpsIdentityProvider implements GroundOpsIdentityProvider 
         }
         String sql = """
                 SELECT TOP 1 _id, UserName, FirstName, LastName, MailId, Mobile,
-                       RoleId, RoleName, GreytHR, L2Name, IsActive,
+                       RoleId, RoleName, GreytHR,
+                       L1Id, L1Name, L2Id, L2Name, L3Id, L3Name, L4Id, L4Name,
+                       L5Id, L5Name, TenantId, TenantName, IsActive,
                        CASE
                            WHEN Password IS NULL OR LTRIM(RTRIM(Password)) = '' THEN 'EMPTY'
                            WHEN Password LIKE '$2a$%' OR Password LIKE '$2b$%' OR Password LIKE '$2y$%' THEN 'BCRYPT'
@@ -63,7 +65,18 @@ public class JdbcGroundOpsIdentityProvider implements GroundOpsIdentityProvider 
                         rs.getString("RoleId"),
                         rs.getString("RoleName"),
                         rs.getString("GreytHR"),
+                        rs.getString("L1Id"),
+                        rs.getString("L1Name"),
+                        rs.getString("L2Id"),
                         rs.getString("L2Name"),
+                        rs.getString("L3Id"),
+                        rs.getString("L3Name"),
+                        rs.getString("L4Id"),
+                        rs.getString("L4Name"),
+                        rs.getString("L5Id"),
+                        rs.getString("L5Name"),
+                        rs.getString("TenantId"),
+                        rs.getString("TenantName"),
                         isActive(rs.getString("IsActive")),
                         rs.getString("PasswordFormat")));
             }, username.trim());

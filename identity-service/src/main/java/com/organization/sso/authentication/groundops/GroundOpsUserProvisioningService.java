@@ -111,8 +111,21 @@ public class GroundOpsUserProvisioningService {
         user.setEmail(safeEmail(trimToNull(identity.email()), null, null));
         user.setMobileNumber(trimToNull(identity.mobile()));
         user.setEmployeeCode(trimToNull(identity.employeeCode()));
-        user.setDepartment(trimToNull(identity.unitName()));
+        user.setDepartment(trimToNull(identity.l2Name()));
         user.setDesignation(trimToNull(identity.roleName()));
+        user.setL1Id(trimToNull(identity.l1Id()));
+        user.setL1Name(trimToNull(identity.l1Name()));
+        user.setL2Id(trimToNull(identity.l2Id()));
+        user.setL2Name(trimToNull(identity.l2Name()));
+        user.setL3Id(trimToNull(identity.l3Id()));
+        user.setL3Name(trimToNull(identity.l3Name()));
+        user.setL4Id(trimToNull(identity.l4Id()));
+        user.setL4Name(trimToNull(identity.l4Name()));
+        user.setL5Id(trimToNull(identity.l5Id()));
+        user.setL5Name(trimToNull(identity.l5Name()));
+        user.setGroundopsRoleId(trimToNull(identity.roleId()));
+        user.setTenantId(trimToNull(identity.tenantId()));
+        user.setTenantName(trimToNull(identity.tenantName()));
         user.setStatus(identity.active() ? AccountStatus.ACTIVE : AccountStatus.INACTIVE);
         user.setAccountLocked(false);
         user.setEmailVerified(false);
@@ -139,8 +152,21 @@ public class GroundOpsUserProvisioningService {
         user.setEmail(safeEmail(firstNonNull(identity.email(), currentEmail), user.getId(), currentEmail));
         user.setMobileNumber(firstNonNull(identity.mobile(), user.getMobileNumber()));
         user.setEmployeeCode(firstNonNull(identity.employeeCode(), user.getEmployeeCode()));
-        user.setDepartment(firstNonNull(identity.unitName(), user.getDepartment()));
+        user.setDepartment(firstNonNull(identity.l2Name(), user.getDepartment()));
         user.setDesignation(firstNonNull(identity.roleName(), user.getDesignation()));
+        user.setL1Id(firstNonNull(identity.l1Id(), user.getL1Id()));
+        user.setL1Name(firstNonNull(identity.l1Name(), user.getL1Name()));
+        user.setL2Id(firstNonNull(identity.l2Id(), user.getL2Id()));
+        user.setL2Name(firstNonNull(identity.l2Name(), user.getL2Name()));
+        user.setL3Id(firstNonNull(identity.l3Id(), user.getL3Id()));
+        user.setL3Name(firstNonNull(identity.l3Name(), user.getL3Name()));
+        user.setL4Id(firstNonNull(identity.l4Id(), user.getL4Id()));
+        user.setL4Name(firstNonNull(identity.l4Name(), user.getL4Name()));
+        user.setL5Id(firstNonNull(identity.l5Id(), user.getL5Id()));
+        user.setL5Name(firstNonNull(identity.l5Name(), user.getL5Name()));
+        user.setGroundopsRoleId(firstNonNull(identity.roleId(), user.getGroundopsRoleId()));
+        user.setTenantId(firstNonNull(identity.tenantId(), user.getTenantId()));
+        user.setTenantName(firstNonNull(identity.tenantName(), user.getTenantName()));
         if (user.getStatus() != AccountStatus.LOCKED && user.getStatus() != AccountStatus.SUSPENDED) {
             user.setStatus(identity.active() ? AccountStatus.ACTIVE : AccountStatus.INACTIVE);
         }

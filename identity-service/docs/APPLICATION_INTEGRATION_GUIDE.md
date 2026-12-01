@@ -176,9 +176,18 @@ Access tokens and ID tokens are signed RS256 JWTs. Validate them with the public
 | `roles` | SSO role codes, including `GROUNDOPS_*` application roles |
 | `sid` | Central SSO session UUID |
 | `scope` | Authorized scopes |
+| `employee_code` | GroundOps GreytHR/employee code when present |
+| `department` | GroundOps unit/L2 name |
+| `designation` / `role_name` | GroundOps role name |
+| `groundops_role_id` | GroundOps `RoleId` |
+| `tenant_id`, `tenant_name` | GroundOps tenant values when present |
+| `l1_id`, `l1_name` … `l5_id`, `l5_name` | GroundOps GEO hierarchy |
+| `phone_number` | Mobile number when present |
+| `account_status` | SSO account status |
 
-`GET /userinfo` returns standard OIDC profile claims. Read custom `roles` from the ID token
-or access token if your application needs role-based authorization.
+`GET /userinfo` returns the full profile, roles and GEO hierarchy. `GET /api/v1/auth/me`
+returns the same information in a structured JSON object. GEO values are present when they
+exist in the GroundOps employee record; they are omitted/empty when GroundOps has no value.
 
 Never use `preferred_username` as an immutable database key. Use `sub`, and keep a mapping to
 the GroundOps employee identifier if needed.
@@ -213,12 +222,31 @@ Example response:
 {
   "sub": "5b2c...",
   "preferred_username": "employee001",
-  "name": "Employee One"
+  "name": "Employee One",
+  "roles": ["GROUNDOPS_FIELD_OFFICER"],
+  "employee_code": "GH123",
+  "department": "West 1",
+  "designation": "Field Officer",
+  "groundops_role_id": "RL000002",
+  "l1_id": "L1001",
+  "l1_name": "India",
+  "l2_id": "L2002",
+  "l2_name": "West 1",
+  "l3_id": "L30009",
+  "l3_name": "Indore",
+  "l4_id": "L400071",
+  "l4_name": "Biaora",
+  "l5_id": "L50362",
+  "l5_name": "BIAORA",
+  "tenant_id": "...",
+  "tenant_name": "...",
+  "sid": "..."
 }
 ```
 
-Email and other profile values are present only when the employee has them and the application
-has the matching scope.
+Values such as email, mobile, tenant and GEO nodes are included only when GroundOps contains
+them. For example, `RIslam` has a role and designation but no L1–L5 values in the current
+GroundOps record.
 
 ## 8. Logout
 
@@ -266,7 +294,18 @@ Example response (abridged):
     "username": "employee001",
     "displayName": "Employee One",
     "status": "ACTIVE",
-    "roles": ["GROUNDOPS_FIELD_OFFICER"]
+    "roles": ["GROUNDOPS_FIELD_OFFICER"],
+    "employeeCode": "GH123",
+    "department": "West 1",
+    "designation": "Field Officer",
+    "groundopsRoleId": "RL000002",
+    "tenantId": "...",
+    "tenantName": "...",
+    "l1Id": "L1001", "l1Name": "India",
+    "l2Id": "L2002", "l2Name": "West 1",
+    "l3Id": "L30009", "l3Name": "Indore",
+    "l4Id": "L400071", "l4Name": "Biaora",
+    "l5Id": "L50362", "l5Name": "BIAORA"
   },
   "sessionId": "b8e1...",
   "mfa": {

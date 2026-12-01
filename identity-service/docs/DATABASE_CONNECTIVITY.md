@@ -150,7 +150,7 @@ password value was displayed, logged or copied to the SSO database.
 | GroundOps views | 1 | 1 |
 | GroundOps stored procedures | 7 | 7 |
 | GroundOps `flyway_schema_history` rows | 1 | 1 |
-| SSO `sso_flyway_schema_history` rows | 0 | 4 |
+| SSO `sso_flyway_schema_history` rows | 0 | 5 |
 | `dbo.UserDetails` rows | 1,224 | 1,224 |
 | Active employees | 893 | 893 |
 | Distinct `_id` values | 1,224 | 1,224 |

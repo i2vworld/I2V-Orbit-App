@@ -81,6 +81,10 @@ The service listens on `http://localhost:9000` by default.
 | `/api/v1/auth/*` | Current user, password, sessions, logout, MFA |
 | `/api/v1/users`, `/applications`, `/roles`, `/audit-logs`, `/admin/*` | Administrative APIs |
 
+Successful sign-in exposes the employee profile, roles, role ID and GroundOps L1–L5 GEO
+hierarchy through `/api/v1/auth/me`, `/userinfo` and the ID/access token claims. GEO values
+are returned when the GroundOps employee record contains them.
+
 The authorization server uses RS256 JWT signing keys with rotation and a persistent key
 metadata table. Refresh tokens rotate, families are tracked, and reuse revokes the family and
 SSO session.
