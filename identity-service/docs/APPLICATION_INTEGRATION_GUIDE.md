@@ -244,9 +244,10 @@ Example response:
 }
 ```
 
-Values such as email, mobile, tenant and GEO nodes are included only when GroundOps contains
-them. For example, `RIslam` has a role and designation but no L1–L5 values in the current
-GroundOps record.
+Values such as email, mobile, tenant and GEO nodes are included when GroundOps contains them.
+When the employee-master GEO fields are blank, the service falls back to the latest attendance
+record for that employee. For example, `RIslam` has a role and designation and only L1 `INDIA`
+in the latest attendance data; L2-L5 are empty.
 
 ## 8. Logout
 

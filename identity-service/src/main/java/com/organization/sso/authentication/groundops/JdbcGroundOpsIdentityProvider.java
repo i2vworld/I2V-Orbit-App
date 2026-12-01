@@ -51,7 +51,7 @@ public class JdbcGroundOpsIdentityProvider implements GroundOpsIdentityProvider 
                 ORDER BY CASE WHEN IsActive IN ('1','true','yes') THEN 0 ELSE 1 END, _id
                 """.replace("__TABLE__", employeeTable);
         try {
-            return jdbcTemplate.query(sql, rs -> {
+            Optional<GroundOpsIdentity> result = jdbcTemplate.query(sql, rs -> {
                 if (!rs.next()) {
                     return Optional.empty();
                 }
@@ -80,12 +80,86 @@ public class JdbcGroundOpsIdentityProvider implements GroundOpsIdentityProvider 
                         isActive(rs.getString("IsActive")),
                         rs.getString("PasswordFormat")));
             }, username.trim());
+            if (result.isEmpty()) {
+                return result;
+            }
+            GroundOpsIdentity identity = result.get();
+            if (hasGeo(identity)) {
+                return result;
+            }
+            LatestGeo geo = latestAttendanceGeo(identity.username());
+            if (geo == null) {
+                return result;
+            }
+            return Optional.of(mergeGeo(identity, geo));
         } catch (DataAccessException ex) {
             log.error("GroundOps employee lookup failed: {}", ex.getClass().getSimpleName());
             throw new GroundOpsUnavailableException("The GroundOps identity database is unavailable.", ex);
         }
     }
 
+
+    private static boolean hasGeo(GroundOpsIdentity identity) {
+        return identity.l1Name() != null && !identity.l1Name().isBlank()
+                && identity.l2Name() != null && !identity.l2Name().isBlank()
+                && identity.l3Name() != null && !identity.l3Name().isBlank()
+                && identity.l4Name() != null && !identity.l4Name().isBlank()
+                && identity.l5Name() != null && !identity.l5Name().isBlank();
+    }
+
+    private LatestGeo latestAttendanceGeo(String username) {
+        String sql = """
+                SELECT TOP 1 L1Id, L1Name, L2Id, L2Name, L3Id, L3Name, L4Id, L4Name, L5Id, L5Name
+                FROM dbo.Attendence
+                WHERE LOWER(LTRIM(RTRIM(UserName))) = LOWER(LTRIM(RTRIM(?)))
+                  AND (L1Name IS NOT NULL OR L2Name IS NOT NULL OR L3Name IS NOT NULL
+                       OR L4Name IS NOT NULL OR L5Name IS NOT NULL)
+                ORDER BY TRY_CONVERT(date, [Date]) DESC
+                """;
+        try {
+            return jdbcTemplate.query(sql, rs -> {
+                if (!rs.next()) {
+                    return null;
+                }
+                return new LatestGeo(
+                        rs.getString("L1Id"), rs.getString("L1Name"),
+                        rs.getString("L2Id"), rs.getString("L2Name"),
+                        rs.getString("L3Id"), rs.getString("L3Name"),
+                        rs.getString("L4Id"), rs.getString("L4Name"),
+                        rs.getString("L5Id"), rs.getString("L5Name"));
+            }, username.trim());
+        } catch (DataAccessException ex) {
+            log.debug("GroundOps attendance GEO fallback unavailable: {}", ex.getClass().getSimpleName());
+            return null;
+        }
+    }
+
+    private static GroundOpsIdentity mergeGeo(GroundOpsIdentity identity, LatestGeo geo) {
+        return new GroundOpsIdentity(
+                identity.externalId(), identity.username(), identity.firstName(), identity.lastName(),
+                identity.email(), identity.mobile(), identity.roleId(), identity.roleName(),
+                identity.employeeCode(),
+                firstNonBlank(identity.l1Id(), geo.l1Id()),
+                firstNonBlank(identity.l1Name(), geo.l1Name()),
+                firstNonBlank(identity.l2Id(), geo.l2Id()),
+                firstNonBlank(identity.l2Name(), geo.l2Name()),
+                firstNonBlank(identity.l3Id(), geo.l3Id()),
+                firstNonBlank(identity.l3Name(), geo.l3Name()),
+                firstNonBlank(identity.l4Id(), geo.l4Id()),
+                firstNonBlank(identity.l4Name(), geo.l4Name()),
+                firstNonBlank(identity.l5Id(), geo.l5Id()),
+                firstNonBlank(identity.l5Name(), geo.l5Name()),
+                identity.tenantId(), identity.tenantName(), identity.active(), identity.passwordFormat());
+    }
+
+    private static String firstNonBlank(String primary, String fallback) {
+        return primary != null && !primary.isBlank() ? primary : fallback;
+    }
+
+    private record LatestGeo(String l1Id, String l1Name, String l2Id, String l2Name,
+                             String l3Id, String l3Name, String l4Id, String l4Name,
+                             String l5Id, String l5Name) {
+    }
     @Override
     public boolean verifyPassword(String username, String rawPassword) {
         if (username == null || username.isBlank() || rawPassword == null || rawPassword.isEmpty()) {
