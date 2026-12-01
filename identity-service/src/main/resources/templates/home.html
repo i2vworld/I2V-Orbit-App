@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Organization Identity</title>
+    <link rel="stylesheet" th:href="@{/css/sso.css}">
+</head>
+<body>
+<main class="page">
+    <section class="card">
+        <h1 th:text="'Welcome, ' + ${user.displayName}">Welcome</h1>
+        <p class="muted" th:text="'@' + ${user.username}">@username</p>
+
+        <div class="grid">
+            <div class="tile">
+                <strong>Account status</strong>
+                <span th:text="${user.status}">ACTIVE</span>
+            </div>
+            <div class="tile">
+                <strong>Roles</strong>
+                <span class="tag" th:each="role : ${user.roles}" th:text="${role}"></span>
+            </div>
+            <div class="tile">
+                <strong>SSO session</strong>
+                <span class="muted" th:text="${sessionId}">session</span>
+            </div>
+            <div class="tile">
+                <strong>Password</strong>
+                <span th:if="${user.passwordResetRequired}">A password reset is required.</span>
+                <span th:unless="${user.passwordResetRequired}">Managed centrally.</span>
+            </div>
+        </div>
+
+        <h2>Administration and APIs</h2>
+        <p class="muted">
+            This identity service is the organization OAuth 2.0 and OpenID Connect provider.
+            Registered applications use the discovery document at
+            <span class="mono">/.well-known/openid-configuration</span>.
+        </p>
+
+        <div class="actions">
+            <a class="button secondary" th:href="@{/api/v1/auth/me}">View profile JSON</a>
+            <a class="button secondary" th:href="@{/api/v1/auth/sessions}">My sessions</a>
+            <a class="button secondary" th:href="@{/swagger-ui.html}">API documentation</a>
+            <form method="post" th:action="@{/logout}">
+                <button type="submit">Sign out</button>
+            </form>
+        </div>
+    </section>
+    <p class="footer">Organization Identity Service</p>
+</main>
+</body>
+</html>

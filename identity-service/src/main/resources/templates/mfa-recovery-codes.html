@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Recovery codes | Organization Identity</title>
+    <link rel="stylesheet" th:href="@{/css/sso.css}">
+</head>
+<body>
+<main class="page">
+    <section class="card">
+        <h1>Two-factor authentication is enabled</h1>
+        <p class="muted">
+            Store these recovery codes in a secure place. Each code can be used once, and the
+            codes will not be shown again.
+        </p>
+
+        <div class="codes">
+            <div class="code" th:each="code : ${recoveryCodes}" th:text="${code}"></div>
+        </div>
+
+        <div class="actions">
+            <a class="button" th:href="${continueUrl}">Continue</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>
