@@ -92,6 +92,7 @@ public record DemoSummaryDto(
             String mobile,
             String product,
             String crop,
+            String quantity,
             String date,
             String status,
             String efficacy,

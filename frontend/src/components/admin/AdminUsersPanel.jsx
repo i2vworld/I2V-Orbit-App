@@ -34,6 +34,10 @@ const COLUMNS = [
   { key: 'lastName', label: 'Last name' },
   { key: 'mobile', label: 'Mobile' },
   { key: 'role', label: 'Role name' },
+  { key: 'unitName', label: 'Unit' },
+  { key: 'squadName', label: 'Squad' },
+  { key: 'territoryName', label: 'Territory' },
+  { key: 'fotName', label: 'FOT' },
   { key: 'version', label: 'Version' },
   { key: 'doj', label: 'DOJ' },
   { key: 'resign', label: 'Resign date' },
@@ -179,7 +183,9 @@ export default function AdminUsersPanel({
           !matches(row.mobile, search) &&
           !matches(row.greythr, search) &&
           !matches(row.unitName, search) &&
-          !matches(row.squadName, search)
+          !matches(row.squadName, search) &&
+          !matches(row.territoryName, search) &&
+          !matches(row.fotName, search)
         ) {
           return false
         }
@@ -214,13 +220,14 @@ export default function AdminUsersPanel({
       await downloadReport(`admin-users-${latestDate || 'all'}.xlsx`, {
         title: 'User management report',
         subtitle: `${latestDate ? `Latest attendance day: ${latestDate} · ` : ''}${formatNumber(filteredRows.length)} users · ${formatNumber(totals.active)} active · ${formatNumber(totals.inactive)} inactive`,
-        columns: [6, 14, 22, 10, 14, 20, 10, 12, 12, 10, 12],
+        columns: [6, 14, 22, 10, 14, 20, 14, 16, 14, 12, 10, 12, 12, 10, 12],
         sections: [
           {
             type: 'table',
             header: [
               '#', 'User name', 'First name', 'Last name', 'Mobile',
-              'Role name', 'Version', 'DOJ', 'Resign date', 'Greythr', 'Status',
+              'Role name', 'Unit', 'Squad', 'Territory', 'FOT',
+              'Version', 'DOJ', 'Resign date', 'Greythr', 'Status',
             ],
             rows: filteredRows.map((row, index) => [
               intCell(index + 1),
@@ -229,6 +236,10 @@ export default function AdminUsersPanel({
               textCell(row.lastName),
               textCell(row.mobile),
               textCell(row.role),
+              textCell(row.unitName),
+              textCell(row.squadName),
+              textCell(row.territoryName),
+              textCell(row.fotName),
               textCell(row.version),
               textCell(row.doj),
               textCell(row.resign),
@@ -472,6 +483,10 @@ export default function AdminUsersPanel({
                         <span className="admin-role-badge">{row.role}</span>
                       )}
                     </td>
+                    <td>{row.unitName || '—'}</td>
+                    <td>{row.squadName || '—'}</td>
+                    <td>{row.territoryName || '—'}</td>
+                    <td>{row.fotName || '—'}</td>
                     <td>{row.version}</td>
                     <td className="mono-text">{row.doj}</td>
                     <td className="mono-text">{row.resign}</td>

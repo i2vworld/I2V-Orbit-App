@@ -327,6 +327,76 @@ export const attendanceApi = {
 }
 
 /**
+ * Expense workspace over dbo.Expense and dbo.ExpenseTracker (read-only).
+ */
+export const expensesApi = {
+  dashboard({ startDate, endDate } = {}, signal) {
+    return request(
+      `/expenses/dashboard${buildQuery({ startDate, endDate })}`,
+      { signal },
+    )
+  },
+
+  wallets({ startDate, endDate } = {}, signal) {
+    return request(
+      `/expenses/wallets${buildQuery({ startDate, endDate })}`,
+      { signal },
+    )
+  },
+
+  walletAnalytics({ startDate, endDate } = {}, signal) {
+    return request(
+      `/expenses/wallet-analytics${buildQuery({ startDate, endDate })}`,
+      { signal },
+    )
+  },
+
+  transactions(
+    { startDate, endDate, splitStatus, search, page = 0, size = 25 } = {},
+    signal,
+  ) {
+    return request(
+      `/expenses/transactions${buildQuery({
+        startDate, endDate, splitStatus, search, page, size,
+      })}`,
+      { signal },
+    )
+  },
+
+  claims(
+    { startDate, endDate, status, search, page = 0, size = 25 } = {},
+    signal,
+  ) {
+    return request(
+      `/expenses/claims${buildQuery({ startDate, endDate, status, search, page, size })}`,
+      { signal },
+    )
+  },
+
+  analytics(
+    {
+      startDate, endDate, view, unit, squad, territory, fot, search,
+      page = 0, size = 100,
+    } = {},
+    signal,
+  ) {
+    return request(
+      `/expenses/analytics${buildQuery({
+        startDate, endDate, view, unit, squad, territory, fot, search, page, size,
+      })}`,
+      { signal },
+    )
+  },
+
+  report({ year, month, ytd = false } = {}, signal) {
+    return request(
+      `/expenses/report${buildQuery({ year, month, ytd })}`,
+      { signal },
+    )
+  },
+}
+
+/**
  * Activities workspace over dbo.GeneralActivities (read-only GET endpoints).
  */
 export const activitiesApi = {

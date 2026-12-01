@@ -14,7 +14,7 @@ import TerritoryPanel from '../components/TerritoryPanel'
 import { attendanceApi } from '../api/client'
 import { useMeta } from '../context/MetaContext'
 import { useApiQuery } from '../hooks/useApiQuery'
-import { formatDate, formatDateRange } from '../utils/format'
+import { formatDate, formatDateRange, formatLocalIsoDate } from '../utils/format'
 
 const DEFAULT_PAGE_SIZE = 20
 
@@ -42,8 +42,8 @@ export default function AttendancePage() {
 
   useEffect(() => {
     if (!meta || rangeInitialized) return
-    const latest = meta.latestDate || ''
-    setRange({ startDate: latest, endDate: latest })
+    const today = formatLocalIsoDate()
+    setRange({ startDate: today, endDate: today })
     setRangeInitialized(true)
   }, [meta, rangeInitialized])
 
@@ -305,9 +305,8 @@ export default function AttendancePage() {
   }
 
   const clearAll = () => {
-    if (meta?.latestDate) {
-      setRange({ startDate: meta.latestDate, endDate: meta.latestDate })
-    }
+    const today = formatLocalIsoDate()
+    setRange({ startDate: today, endDate: today })
     setStatus('')
     setSearchInput('')
     setSearch('')
@@ -321,9 +320,10 @@ export default function AttendancePage() {
   }
 
   const latestDate = meta?.latestDate || ''
+  const todayDate = formatLocalIsoDate()
   const dateChanged =
-    Boolean(range?.startDate && latestDate) &&
-    (range.startDate !== latestDate || range.endDate !== latestDate)
+    Boolean(range?.startDate) &&
+    (range.startDate !== todayDate || range.endDate !== todayDate)
   const statusLabel =
     meta?.statuses?.find((option) => option.value === status)?.label || status
   const hasActiveFilters = Boolean(
@@ -435,7 +435,7 @@ export default function AttendancePage() {
         <AllEmployeesView
           date={range.startDate}
           minDate={meta.minDate}
-          maxDate={meta.latestDate}
+          maxDate={todayDate}
           onDateChange={setSingleDate}
           onBack={() => setView('day')}
         />
@@ -461,7 +461,7 @@ export default function AttendancePage() {
         <DayViewHeader
           date={range.startDate}
           minDate={meta.minDate}
-          maxDate={meta.latestDate}
+          maxDate={todayDate}
           summary={summaryQuery.data}
           loading={summaryQuery.loading || metaLoading}
           otherPresentCount={otherPresentCount}
@@ -476,7 +476,7 @@ export default function AttendancePage() {
             startDate={range.startDate}
             endDate={range.endDate}
             minDate={meta.minDate}
-            maxDate={meta.latestDate}
+            maxDate={todayDate}
             latestDate={meta.latestDate}
             status={status}
             statuses={meta.statuses}

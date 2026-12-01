@@ -12,6 +12,10 @@ public record AdminUserInput(
         String resignDate,
         String greytHR,
         String password,
-        boolean active
+        boolean active,
+        String unitName,
+        String squadName,
+        String territoryName,
+        String fotName
 ) {
 }
