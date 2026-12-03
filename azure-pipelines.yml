@@ -39,7 +39,11 @@ steps:
       npm ci
 
       echo "Build React frontend for Azure:"
-      VITE_API_URL=/api npm run build
+      VITE_API_URL=/api \
+      VITE_SSO_ISSUER=https://groundops-i2v-dmeycteahfa6hqfs.southindia-01.azurewebsites.net \
+      VITE_SSO_CLIENT_ID=groundops \
+      VITE_SSO_REDIRECT_URI=https://groundops-i2v-dmeycteahfa6hqfs.southindia-01.azurewebsites.net/callback \
+      npm run build
 
       echo "Verify frontend build:"
       test -f dist/index.html

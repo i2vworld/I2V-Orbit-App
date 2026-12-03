@@ -1,5 +1,14 @@
-const SSO_ISSUER = (import.meta.env.VITE_SSO_ISSUER || 'http://localhost:8080')
-  .replace(/\/+$/, '')
+const localDevelopment =
+  typeof window !== 'undefined' &&
+  (import.meta.env.DEV ||
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1')
+const browserOrigin =
+  typeof window === 'undefined' ? 'http://localhost:8080' : window.location.origin
+const SSO_ISSUER = (
+  import.meta.env.VITE_SSO_ISSUER ||
+  (localDevelopment ? 'http://localhost:8080' : browserOrigin)
+).replace(/\/+$/, '')
 const SSO_CLIENT_ID = import.meta.env.VITE_SSO_CLIENT_ID || 'groundops'
 const SSO_REDIRECT_URI =
   import.meta.env.VITE_SSO_REDIRECT_URI ||

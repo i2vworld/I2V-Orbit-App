@@ -312,6 +312,7 @@ public class ApplicationService {
                 .orElseThrow(() -> new IllegalStateException(
                         "Application " + applicationCode + " was not found for bootstrap."));
         if (clientRepository.existsByApplicationId(application.getId())) {
+            syncBootstrapRedirectUris(application.getId(), redirectUris, postLogoutUris);
             return;
         }
         if (clientSecret == null || clientSecret.length() < 16) {
@@ -339,6 +340,37 @@ public class ApplicationService {
         jdbcRegisteredClientRepository.save(registeredClient);
         auditService.success("APPLICATION_BOOTSTRAPPED", null, "system", "APPLICATION",
                 application.getId().toString(), null, Map.of("clientId", resolvedClientId));
+    }
+
+    private void syncBootstrapRedirectUris(UUID applicationId,
+                                           List<String> configuredRedirectUris,
+                                           List<String> configuredPostLogoutUris) {
+        if (configuredRedirectUris == null || configuredRedirectUris.isEmpty()) {
+            return;
+        }
+        OAuthClient client = findPrimaryClient(applicationId);
+        List<String> existingRedirects = redirectUriRepository
+                .findByOauthClientIdAndUriTypeOrderByCreatedAtAsc(
+                        client.getId(), RedirectUriType.REDIRECT)
+                .stream().map(ClientRedirectUri::getUri).toList();
+        List<String> existingLogoutRedirects = redirectUriRepository
+                .findByOauthClientIdAndUriTypeOrderByCreatedAtAsc(
+                        client.getId(), RedirectUriType.POST_LOGOUT)
+                .stream().map(ClientRedirectUri::getUri).toList();
+
+        LinkedHashSet<String> redirects = new LinkedHashSet<>(existingRedirects);
+        redirects.addAll(redirectUriValidator.validateRedirectUris(configuredRedirectUris));
+        LinkedHashSet<String> logoutRedirects = new LinkedHashSet<>(existingLogoutRedirects);
+        logoutRedirects.addAll(redirectUriValidator.validatePostLogoutUris(configuredPostLogoutUris));
+
+        if (redirects.size() == existingRedirects.size()
+                && logoutRedirects.size() == existingLogoutRedirects.size()) {
+            return;
+        }
+        updateRedirectUris(applicationId,
+                new UpdateRedirectUrisRequest(new ArrayList<>(redirects),
+                        new ArrayList<>(logoutRedirects)),
+                new AuditService.Actor(null, "system"));
     }
 
     @Transactional(readOnly = true)

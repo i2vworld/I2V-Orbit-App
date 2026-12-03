@@ -146,11 +146,20 @@ Add these in Azure Portal → **App Services** → `groundops-i2v` → **Setting
 | `SMTP_USER`, `SMTP_PASS` | SMTP mailbox and secret/app password |
 | `MAIL_SMTP_AUTH`, `MAIL_SMTP_STARTTLS` | SMTP authentication and STARTTLS; normally both `true` |
 | `CORS_ALLOWED_ORIGINS` | Allowed browser origins when frontend and backend use different origins |
+| `SSO_ISSUER` | Public HTTPS issuer, exactly `https://groundops-i2v-dmeycteahfa6hqfs.southindia-01.azurewebsites.net` |
+| `SSO_COOKIE_SECURE` | `true` on HTTPS |
+| `SSO_COOKIE_SAME_SITE` | `lax` |
+| `SSO_SECRETS_MASTER_KEY` | Existing backed-up SSO master key (required to read encrypted signing keys/MFA secrets) |
+| `SSO_GROUNDOPS_CLIENT_ID` | `groundops` |
+| `SSO_GROUNDOPS_CLIENT_SECRET` | Existing GroundOps OIDC client secret |
+| `SSO_GROUNDOPS_REDIRECT_URIS` | `https://groundops-i2v-dmeycteahfa6hqfs.southindia-01.azurewebsites.net/callback` plus any local callback URIs you want to keep |
+| `SSO_GROUNDOPS_POST_LOGOUT_URIS` | `https://groundops-i2v-dmeycteahfa6hqfs.southindia-01.azurewebsites.net/` |
+| `GROUNDOPS_ENABLED` | `true` |
 | `SNAPSHOT_DIR`, `SNAPSHOT_TTL_MS`, `SNAPSHOT_REFRESH_MS` | Snapshot cache folder, lifetime and refresh interval |
 
 Do not put passwords, SMTP secrets or `AUTH_JWT_SECRET` in this README, `.env.example`, application properties, or pipeline YAML. Keep secrets in ignored `backend/.env` for local use and Azure App Settings/Key Vault for deployment.
 
-The Azure pipeline is in `azure-pipelines.yml`. It triggers on **`main`**, builds the frontend, packages it into the Spring Boot JAR and deploys to the `groundops-i2v` App Service. Configure the Azure JWT and SMTP App Settings before deploying this version.
+The Azure pipeline is in `azure-pipelines.yml`. It triggers on **`main`**, builds the frontend, packages it into the Spring Boot JAR and deploys to the `groundops-i2v` App Service. Configure the Azure JWT, SMTP and SSO App Settings before deploying this version. The pipeline builds the frontend with the public issuer `https://groundops-i2v-dmeycteahfa6hqfs.southindia-01.azurewebsites.net`; keep that value in sync with `SSO_ISSUER`.
 
 ## API overview
 

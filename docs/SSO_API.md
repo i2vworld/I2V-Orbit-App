@@ -430,6 +430,9 @@ attendance, activity, demo, admin or expense endpoints.
 
 ## 10. Production checklist
 
+See [`SSO_DEPLOYMENT.md`](SSO_DEPLOYMENT.md) for the concrete Azure deployment
+checklist and the public issuer for this project.
+
 1. Set `SSO_ISSUER` to the public HTTPS URL.
 2. Set `SSO_COOKIE_SECURE=true` and keep `SSO_COOKIE_SAME_SITE=lax` (or `strict` if it
    does not break the login flow).
