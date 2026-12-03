@@ -6,7 +6,7 @@ public interface GroundOpsIdentityProvider {
 
     Optional<GroundOpsIdentity> findByUsername(String username);
 
-    boolean verifyPassword(String username, String rawPassword);
+    boolean verifyPassword(GroundOpsIdentity identity, String rawPassword);
 
     GroundOpsConnectivity verifyConnectivity();
 

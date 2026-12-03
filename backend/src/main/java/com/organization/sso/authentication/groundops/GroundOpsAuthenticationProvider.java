@@ -99,7 +99,7 @@ public class GroundOpsAuthenticationProvider implements AuthenticationProvider {
         }
         boolean passwordValid;
         try {
-            passwordValid = provider.verifyPassword(username, password);
+            passwordValid = provider.verifyPassword(identity, password);
         } catch (JdbcGroundOpsIdentityProvider.GroundOpsUnavailableException ex) {
             log.error("GroundOps password verification failed; failing authentication closed.");
             throw new AuthenticationServiceException("The GroundOps identity provider is unavailable.", ex);

@@ -9,10 +9,14 @@ import com.organization.sso.applications.SsoApplication;
 import com.organization.sso.applications.SsoApplicationRepository;
 import com.organization.sso.roles.GrantStatus;
 import com.organization.sso.roles.UserApplicationAccessRepository;
+import com.organization.sso.users.SsoUser;
+import com.organization.sso.users.SsoUserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -25,6 +29,9 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import java.io.IOException;
 import java.net.URI;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Enforces application-level authorization at the OIDC authorization endpoint.
@@ -38,21 +45,25 @@ public class ApplicationAccessFilter extends OncePerRequestFilter {
 
     private static final String AUTHORIZE_PATH = "/oauth2/authorize";
     private static final String SUPER_ADMIN = "SUPER_ADMIN";
+    private static final Logger log = LoggerFactory.getLogger(ApplicationAccessFilter.class);
 
     private final OAuthClientRepository clientRepository;
     private final SsoApplicationRepository applicationRepository;
     private final UserApplicationAccessRepository accessRepository;
+    private final SsoUserRepository userRepository;
     private final RegisteredClientRepository registeredClientRepository;
     private final ObjectMapper objectMapper;
 
     public ApplicationAccessFilter(OAuthClientRepository clientRepository,
                                    SsoApplicationRepository applicationRepository,
                                    UserApplicationAccessRepository accessRepository,
+                                   SsoUserRepository userRepository,
                                    RegisteredClientRepository registeredClientRepository,
                                    ObjectMapper objectMapper) {
         this.clientRepository = clientRepository;
         this.applicationRepository = applicationRepository;
         this.accessRepository = accessRepository;
+        this.userRepository = userRepository;
         this.registeredClientRepository = registeredClientRepository;
         this.objectMapper = objectMapper;
     }
@@ -69,11 +80,16 @@ public class ApplicationAccessFilter extends OncePerRequestFilter {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null
                 || !authentication.isAuthenticated()
-                || authentication instanceof AnonymousAuthenticationToken
-                || !(authentication.getPrincipal() instanceof SsoUserPrincipal principal)) {
+                || authentication instanceof AnonymousAuthenticationToken) {
             filterChain.doFilter(request, response);
             return;
         }
+
+        Set<String> roles = authentication.getAuthorities().stream()
+                .map(authority -> authority.getAuthority())
+                .map(authority -> authority.startsWith("ROLE_")
+                        ? authority.substring(5) : authority)
+                .collect(Collectors.toSet());
 
         String clientId = request.getParameter("client_id");
         if (clientId == null || clientId.isBlank()) {
@@ -88,7 +104,7 @@ public class ApplicationAccessFilter extends OncePerRequestFilter {
             return;
         }
 
-        if (isSuperAdmin(principal)) {
+        if (isSuperAdmin(roles)) {
             filterChain.doFilter(request, response);
             return;
         }
@@ -102,34 +118,57 @@ public class ApplicationAccessFilter extends OncePerRequestFilter {
             return;
         }
 
-        boolean allowed = switch (application.getAccessMode() == null
-                ? AccessMode.SELECTED_EMPLOYEES : application.getAccessMode()) {
+        AccessMode accessMode = application.getAccessMode() == null
+                ? AccessMode.SELECTED_EMPLOYEES : application.getAccessMode();
+        boolean allowed = switch (accessMode) {
             case ALL_EMPLOYEES -> true;
-            case ADMIN_ONLY -> isGroundOpsAdmin(principal);
-            case SELECTED_EMPLOYEES -> hasApplicationGrant(principal, client);
+            case ADMIN_ONLY -> isGroundOpsAdmin(roles);
+            case SELECTED_EMPLOYEES -> hasApplicationGrant(authentication, client);
         };
-        if (allowed) {
-            filterChain.doFilter(request, response);
+        if (!allowed) {
+            log.info("SSO authorize denied: application={} mode={} user={} roles={}",
+                    application.getApplicationCode(), accessMode, authentication.getName(), roles);
+            deny(request, response, clientId);
             return;
         }
 
-        deny(request, response, clientId);
+        filterChain.doFilter(request, response);
     }
 
-    private boolean isSuperAdmin(SsoUserPrincipal principal) {
-        return principal.getRoleCodes().stream()
-                .anyMatch(role -> SUPER_ADMIN.equalsIgnoreCase(role));
+    private boolean isSuperAdmin(Set<String> roles) {
+        return roles.stream().anyMatch(role -> SUPER_ADMIN.equalsIgnoreCase(role));
     }
 
-    private boolean isGroundOpsAdmin(SsoUserPrincipal principal) {
-        return principal.getRoleCodes().stream().anyMatch(role ->
+    private boolean isGroundOpsAdmin(Set<String> roles) {
+        return roles.stream().anyMatch(role ->
                 "GROUNDOPS_ADMIN".equalsIgnoreCase(role)
                         || "GROUNDOPS_ADMINISTRATOR".equalsIgnoreCase(role));
     }
 
-    private boolean hasApplicationGrant(SsoUserPrincipal principal, OAuthClient client) {
-        return accessRepository.existsByUserIdAndApplicationIdAndStatus(
-                principal.getUserId(), client.getApplicationId(), GrantStatus.ACTIVE);
+    private boolean hasApplicationGrant(Authentication authentication, OAuthClient client) {
+        UUID userId = resolveUserId(authentication);
+        return userId != null && accessRepository.existsByUserIdAndApplicationIdAndStatus(
+                userId, client.getApplicationId(), GrantStatus.ACTIVE);
+    }
+
+    private UUID resolveUserId(Authentication authentication) {
+        if (authentication.getPrincipal() instanceof SsoUserPrincipal principal) {
+            return principal.getUserId();
+        }
+
+        String username = authentication.getName();
+        if (username == null || username.isBlank()) {
+            return null;
+        }
+        int separator = username.indexOf('|');
+        String value = separator > 0 ? username.substring(0, separator) : username;
+        try {
+            return UUID.fromString(value);
+        } catch (IllegalArgumentException ignored) {
+            return userRepository.findByUsernameIgnoreCase(value)
+                    .map(SsoUser::getId)
+                    .orElse(null);
+        }
     }
 
     private void deny(HttpServletRequest request,

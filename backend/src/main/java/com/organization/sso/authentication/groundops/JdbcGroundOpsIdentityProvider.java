@@ -21,6 +21,7 @@ public class JdbcGroundOpsIdentityProvider implements GroundOpsIdentityProvider 
 
     private final JdbcTemplate jdbcTemplate;
     private final String employeeTable;
+    private final boolean geoFallbackEnabled;
 
     public JdbcGroundOpsIdentityProvider(
             @org.springframework.beans.factory.annotation.Qualifier("groundOpsJdbcTemplate")
@@ -28,6 +29,7 @@ public class JdbcGroundOpsIdentityProvider implements GroundOpsIdentityProvider 
             SsoProperties properties) {
         this.jdbcTemplate = groundOpsJdbcTemplate;
         this.employeeTable = validateTable(properties.getGroundops().getEmployeeTable());
+        this.geoFallbackEnabled = properties.getGroundops().isGeoFallbackEnabled();
     }
 
     @Override
@@ -84,7 +86,11 @@ public class JdbcGroundOpsIdentityProvider implements GroundOpsIdentityProvider 
                 return result;
             }
             GroundOpsIdentity identity = result.get();
-            if (hasGeo(identity)) {
+            // The attendance table has no username index, so this fallback scans
+            // the full table and can block every SSO login for many seconds.
+            // Keep it opt-in until the source database has an index on
+            // dbo.Attendence(UserName, Date).
+            if (!geoFallbackEnabled || hasGeo(identity)) {
                 return result;
             }
             LatestGeo geo = latestAttendanceGeo(identity.username());
@@ -161,13 +167,11 @@ public class JdbcGroundOpsIdentityProvider implements GroundOpsIdentityProvider 
                              String l5Id, String l5Name) {
     }
     @Override
-    public boolean verifyPassword(String username, String rawPassword) {
-        if (username == null || username.isBlank() || rawPassword == null || rawPassword.isEmpty()) {
+    public boolean verifyPassword(GroundOpsIdentity identity, String rawPassword) {
+        if (identity == null || rawPassword == null || rawPassword.isEmpty()) {
             return false;
         }
-        return findByUsername(username)
-                .map(identity -> verify(identity, rawPassword))
-                .orElse(false);
+        return verify(identity, rawPassword);
     }
 
     private boolean verify(GroundOpsIdentity identity, String rawPassword) {

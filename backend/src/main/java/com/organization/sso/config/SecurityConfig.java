@@ -103,10 +103,11 @@ public class SecurityConfig {
             OAuthClientRepository clientRepository,
             SsoApplicationRepository applicationRepository,
             UserApplicationAccessRepository accessRepository,
+            com.organization.sso.users.SsoUserRepository userRepository,
             RegisteredClientRepository registeredClientRepository,
             ObjectMapper objectMapper) {
         return new ApplicationAccessFilter(clientRepository, applicationRepository, accessRepository,
-                registeredClientRepository, objectMapper);
+                userRepository, registeredClientRepository, objectMapper);
     }
 
     @Bean
@@ -140,7 +141,12 @@ public class SecurityConfig {
 
         http.addFilterAfter(sessionActivityFilter, SecurityContextHolderFilter.class);
         http.addFilterAfter(mfaEnforcementFilter, SecurityContextHolderFilter.class);
-        http.addFilterBefore(applicationAccessFilter, MfaEnforcementFilter.class);
+        // This must run after the security context has been restored from the
+        // session, but before the authorization endpoint can issue a code.
+        // The endpoint filter has no registered order, so anchor to LogoutFilter,
+        // which runs before the authorization endpoint in this chain.
+        http.addFilterAfter(applicationAccessFilter,
+                org.springframework.security.web.authentication.logout.LogoutFilter.class);
         return http.build();
     }
 

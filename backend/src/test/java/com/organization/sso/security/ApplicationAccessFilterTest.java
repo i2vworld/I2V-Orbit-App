@@ -10,16 +10,20 @@ import com.organization.sso.applications.SsoApplicationRepository;
 import com.organization.sso.roles.GrantStatus;
 import com.organization.sso.roles.UserApplicationAccessRepository;
 import com.organization.sso.users.AccountStatus;
+import com.organization.sso.users.SsoUserRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.User;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -35,11 +39,12 @@ class ApplicationAccessFilterTest {
     private final SsoApplicationRepository applicationRepository = mock(SsoApplicationRepository.class);
     private final UserApplicationAccessRepository accessRepository =
             mock(UserApplicationAccessRepository.class);
+    private final SsoUserRepository userRepository = mock(SsoUserRepository.class);
     private final RegisteredClientRepository registeredClientRepository =
             mock(RegisteredClientRepository.class);
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final ApplicationAccessFilter filter = new ApplicationAccessFilter(
-            clientRepository, applicationRepository, accessRepository,
+            clientRepository, applicationRepository, accessRepository, userRepository,
             registeredClientRepository, objectMapper);
 
     private final UUID userId = UUID.randomUUID();
@@ -115,6 +120,64 @@ class ApplicationAccessFilterTest {
     void groundOpsAdminRoleCanUseGroundOpsApplication() throws Exception {
         prepareClient("GROUNDOPS", false);
         authenticate(Set.of("GROUNDOPS_ADMIN"));
+
+        MockHttpServletRequest request = authorizeRequest();
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        AtomicBoolean continued = new AtomicBoolean(false);
+
+        filter.doFilter(request, response, (req, res) -> continued.set(true));
+
+        assertThat(continued).isTrue();
+    }
+
+    @Test
+    void serializableSessionPrincipalStillEnforcesAdminOnly() throws Exception {
+        prepareClient("GROUNDOPS", false);
+        User sessionPrincipal = new User(
+                userId + "|session-id", "",
+                List.of(new SimpleGrantedAuthority("ROLE_GROUNDOPS_HEAD_OFFICE")));
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(
+                        sessionPrincipal, null, sessionPrincipal.getAuthorities()));
+
+        MockHttpServletRequest request = authorizeRequest();
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        AtomicBoolean continued = new AtomicBoolean(false);
+
+        filter.doFilter(request, response, (req, res) -> continued.set(true));
+
+        assertThat(continued).isFalse();
+        assertThat(response.getRedirectedUrl()).contains("error=access_denied");
+    }
+
+    @Test
+    void serializableSessionPrincipalWithAdminAuthorityCanUseGroundOps() throws Exception {
+        prepareClient("GROUNDOPS", false);
+        User sessionPrincipal = new User(
+                userId + "|session-id", "",
+                List.of(new SimpleGrantedAuthority("ROLE_GROUNDOPS_ADMIN")));
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(
+                        sessionPrincipal, null, sessionPrincipal.getAuthorities()));
+
+        MockHttpServletRequest request = authorizeRequest();
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        AtomicBoolean continued = new AtomicBoolean(false);
+
+        filter.doFilter(request, response, (req, res) -> continued.set(true));
+
+        assertThat(continued).isTrue();
+    }
+
+    @Test
+    void serializableSessionPrincipalUsesUserIdForSelectedAccess() throws Exception {
+        prepareClient("PARTNER", true);
+        User sessionPrincipal = new User(
+                userId + "|session-id", "",
+                List.of(new SimpleGrantedAuthority("ROLE_GROUNDOPS_HEAD_OFFICE")));
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(
+                        sessionPrincipal, null, sessionPrincipal.getAuthorities()));
 
         MockHttpServletRequest request = authorizeRequest();
         MockHttpServletResponse response = new MockHttpServletResponse();

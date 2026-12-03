@@ -497,6 +497,7 @@ public class SsoProperties {
         private String username = "";
         private String password = "";
         private String employeeTable = "dbo.UserDetails";
+        private boolean geoFallbackEnabled = false;
         private String rolePrefix = "GROUNDOPS_";
         private String defaultRole = "GROUNDOPS_EMPLOYEE";
         private int batchSize = 100;
@@ -539,6 +540,14 @@ public class SsoProperties {
 
         public void setEmployeeTable(String employeeTable) {
             this.employeeTable = employeeTable;
+        }
+
+        public boolean isGeoFallbackEnabled() {
+            return geoFallbackEnabled;
+        }
+
+        public void setGeoFallbackEnabled(boolean geoFallbackEnabled) {
+            this.geoFallbackEnabled = geoFallbackEnabled;
         }
 
         public String getRolePrefix() {
