@@ -108,13 +108,13 @@ export default function LoginPage() {
           <span>or use an Admin username</span>
         </div>
 
-        <form className="login-form" onSubmit={handleSubmit} noValidate>
+        <form className="login-form" onSubmit={handleSubmit} noValidate autoComplete="off">
           <div className={`login-field ${error ? 'has-error' : ''}`}>
             <label htmlFor="username">Username <span>*</span></label>
             <input
               id="username"
               type="text"
-              autoComplete="username"
+              autoComplete="off"
               autoCapitalize="none"
               spellCheck="false"
               value={username}
@@ -130,7 +130,7 @@ export default function LoginPage() {
             <input
               id="password"
               type={showPassword ? 'text' : 'password'}
-              autoComplete="current-password"
+              autoComplete="new-password"
               value={password}
               onChange={(event) => {
                 setPassword(event.target.value)

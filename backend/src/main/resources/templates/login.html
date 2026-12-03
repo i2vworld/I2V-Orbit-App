@@ -38,13 +38,13 @@
             You have signed out.
         </div>
 
-        <form class="login-form" method="post" th:action="@{/login}">
+        <form class="login-form" method="post" th:action="@{/login}" autocomplete="off">
             <div class="login-field" th:classappend="${param.error != null} ? ' has-error' : ''">
                 <label for="username">Username <span>*</span></label>
                 <input id="username"
                        name="username"
                        type="text"
-                       autocomplete="username"
+                       autocomplete="off"
                        autocapitalize="none"
                        spellcheck="false"
                        required
@@ -57,7 +57,7 @@
                 <input id="password"
                        name="password"
                        type="password"
-                       autocomplete="current-password"
+                       autocomplete="new-password"
                        required>
                 <button type="button"
                         class="login-password-toggle"
