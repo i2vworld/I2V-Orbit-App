@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import {
   Package,
-  Receipt,
 } from 'lucide-react'
 import AppShell from './components/AppShell'
 import { isAdminRole } from './auth/roles'
@@ -12,6 +11,7 @@ import AttendanceLayout from './pages/AttendanceLayout'
 import AttendancePage from './pages/AttendancePage'
 import CorrectionsPage from './pages/CorrectionsPage'
 import DemoPage from './pages/DemoPage'
+import ExpensePage from './pages/ExpensePage'
 import HomePage from './pages/HomePage'
 import LeavesPage from './pages/LeavesPage'
 import LoginPage from './pages/LoginPage'
@@ -83,17 +83,7 @@ export default function App() {
             <Route path="night-halt" element={<NightHaltPage />} />
           </Route>
 
-          <Route
-            path="expense"
-            element={
-              <ModulePlaceholderPage
-                title="Expense"
-                eyebrow="Finance"
-                description="Field expense claims, approvals and reimbursements will live here."
-                icon={Receipt}
-              />
-            }
-          />
+          <Route path="expense" element={<ExpensePage />} />
           <Route
             path="hr-supplies"
             element={

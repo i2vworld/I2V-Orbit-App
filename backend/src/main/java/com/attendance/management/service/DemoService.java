@@ -43,6 +43,8 @@ public class DemoService {
             Pattern.compile("\"FarmerMobile\"\\s*:\\s*\"([^\"]*)\"");
     private static final Pattern VILLAGE_PATTERN =
             Pattern.compile("\"Village\"\\s*:\\s*\"([^\"]*)\"");
+    private static final Pattern DEMO_QUANTITY_PATTERN =
+            Pattern.compile("\"DemoQuantity\"\\s*:\\s*\"([^\"]+)\"");
 
     private final DemoQueryRepository repository;
     private final SnapshotCache snapshotCache;
@@ -223,7 +225,8 @@ public class DemoService {
             String territory = text(row[12]);
             String fot = text(row[13]);
             String village = text(row[14]);
-            String json = text(row[15]);
+            String quantity = text(row[15]);
+            String json = text(row[16]);
 
             String product = jsonValue(json, BRAND_NAME_PATTERN);
             if (!notBlank(product) || "Select".equalsIgnoreCase(product)) {
@@ -238,6 +241,9 @@ public class DemoService {
             if (!notBlank(village)) {
                 village = fot;
             }
+            if (!notBlank(quantity)) {
+                quantity = jsonValue(json, DEMO_QUANTITY_PATTERN);
+            }
 
             String growerKey = firstNotBlank(localId, mobile, farmer);
             records.add(new DemoRecord(
@@ -248,6 +254,7 @@ public class DemoService {
                     growerKey,
                     product,
                     crop,
+                    quantity,
                     acres,
                     efficacy,
                     status,
@@ -362,6 +369,7 @@ public class DemoService {
                 row.mobile(),
                 row.product(),
                 row.crop(),
+                row.quantity(),
                 row.date(),
                 row.status(),
                 row.efficacy(),
@@ -416,7 +424,7 @@ public class DemoService {
             List<String> brands,
             List<String> crops) {
         return String.join(KEY_SEPARATOR,
-                "demos-summary",
+                "demos-summary-v2",
                 range.start().toString(),
                 range.end().toString(),
                 value(source),
@@ -593,6 +601,7 @@ public class DemoService {
             String growerKey,
             String product,
             String crop,
+            String quantity,
             double acres,
             String efficacy,
             String status,

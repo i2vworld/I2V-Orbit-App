@@ -336,9 +336,21 @@ public class AdminWriteService {
         String resign = storeDate(input.resignDate());
         String active = input.active() ? "1" : "0";
         String password = optionalText(input.password(), 200);
+        String unitName = optionalText(input.unitName(), 200);
+        String squadName = optionalText(input.squadName(), 200);
+        String territoryName = optionalText(input.territoryName(), 200);
+        String fotName = optionalText(input.fotName(), 200);
+        boolean geoProvided = input.unitName() != null || input.squadName() != null
+                || input.territoryName() != null || input.fotName() != null;
         String roleId = lookup("SELECT TOP 1 RoleId FROM dbo.Role WHERE RoleName = ?", role);
 
         UserSnapshot previous = isBlank(id) ? null : loadUserSnapshot(id);
+        if (!geoProvided && previous != null) {
+            unitName = previous.unitName();
+            squadName = previous.squadName();
+            territoryName = previous.territoryName();
+            fotName = previous.fotName();
+        }
 
         String duplicateSql = """
                 SELECT COUNT(*) FROM dbo.UserDetails
@@ -354,12 +366,14 @@ public class AdminWriteService {
             jdbc.update("""
                     INSERT INTO dbo.UserDetails
                     (_id, UserName, FirstName, LastName, Mobile, Password, RoleId, RoleName,
-                     VersionNo, DateOfJoining, DateOfResignOrBreak, GreytHR, IsActive,
+                     VersionNo, DateOfJoining, DateOfResignOrBreak, GreytHR,
+                     L2Name, L3Name, L4Name, L5Name, IsActive,
                      TenantId, TenantName, CreatedBy, CreatedDate)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', '', 'Admin', ?)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', '', 'Admin', ?)
                     """,
                     key, userName, firstName, lastName, mobile, password == null ? "" : password,
-                    roleId, role, version, doj, resign, greytHR, active, nowIso());
+                    roleId, role, version, doj, resign, greytHR,
+                    unitName, squadName, territoryName, fotName, active, nowIso());
             String displayName = displayName(firstName, lastName);
             events.publishEvent(new UserChangeEvent(
                     "User added",
@@ -379,23 +393,29 @@ public class AdminWriteService {
                     UPDATE dbo.UserDetails
                     SET UserName = ?, FirstName = ?, LastName = ?, Mobile = ?, Password = ?,
                         RoleId = ?, RoleName = ?, VersionNo = ?, DateOfJoining = ?,
-                        DateOfResignOrBreak = ?, GreytHR = ?, IsActive = ?,
-                        UpdatedBy = 'Admin', UpdatedDate = ?
+                        DateOfResignOrBreak = ?, GreytHR = ?,
+                        L2Name = ?, L3Name = ?, L4Name = ?, L5Name = ?,
+                        IsActive = ?, UpdatedBy = 'Admin', UpdatedDate = ?
                     WHERE _id = ?
                     """,
                     userName, firstName, lastName, mobile, password, roleId, role, version,
-                    doj, resign, greytHR, active, nowIso(), id);
+                    doj, resign, greytHR,
+                    unitName, squadName, territoryName, fotName,
+                    active, nowIso(), id);
         } else {
             updated = jdbc.update("""
                     UPDATE dbo.UserDetails
                     SET UserName = ?, FirstName = ?, LastName = ?, Mobile = ?,
                         RoleId = ?, RoleName = ?, VersionNo = ?, DateOfJoining = ?,
-                        DateOfResignOrBreak = ?, GreytHR = ?, IsActive = ?,
-                        UpdatedBy = 'Admin', UpdatedDate = ?
+                        DateOfResignOrBreak = ?, GreytHR = ?,
+                        L2Name = ?, L3Name = ?, L4Name = ?, L5Name = ?,
+                        IsActive = ?, UpdatedBy = 'Admin', UpdatedDate = ?
                     WHERE _id = ?
                     """,
                     userName, firstName, lastName, mobile, roleId, role, version,
-                    doj, resign, greytHR, active, nowIso(), id);
+                    doj, resign, greytHR,
+                    unitName, squadName, territoryName, fotName,
+                    active, nowIso(), id);
         }
         requireUpdated(updated, "User");
 
@@ -410,7 +430,11 @@ public class AdminWriteService {
                 doj,
                 resign,
                 greytHR,
-                input.active());
+                input.active(),
+                unitName,
+                squadName,
+                territoryName,
+                fotName);
         String action = "User edited";
         if (previous != null && previous.active() != input.active()) {
             action = input.active() ? "User activated" : "User deactivated";
@@ -424,7 +448,8 @@ public class AdminWriteService {
     private UserSnapshot loadUserSnapshot(String id) {
         return jdbc.query("""
                 SELECT FirstName, LastName, UserName, Mobile, RoleName, VersionNo,
-                       DateOfJoining, DateOfResignOrBreak, GreytHR, IsActive
+                       DateOfJoining, DateOfResignOrBreak, GreytHR, IsActive,
+                       L2Name, L3Name, L4Name, L5Name
                 FROM dbo.UserDetails
                 WHERE _id = ?
                 """, rs -> rs.next()
@@ -438,7 +463,11 @@ public class AdminWriteService {
                         rs.getString("DateOfJoining"),
                         rs.getString("DateOfResignOrBreak"),
                         rs.getString("GreytHR"),
-                        isActiveValue(rs.getString("IsActive")))
+                        isActiveValue(rs.getString("IsActive")),
+                        rs.getString("L2Name"),
+                        rs.getString("L3Name"),
+                        rs.getString("L4Name"),
+                        rs.getString("L5Name"))
                 : null, id);
     }
 
@@ -452,13 +481,30 @@ public class AdminWriteService {
             String doj,
             String resign,
             String greytHR,
-            boolean active) {
+            boolean active,
+            String unitName,
+            String squadName,
+            String territoryName,
+            String fotName) {
         if (previous == null) {
-            return List.of(
+            List<String> created = new java.util.ArrayList<>(List.of(
                     "Name: " + displayName,
                     "Username: " + userName,
                     "Role: " + role,
-                    "Status: " + activeLabel(active));
+                    "Status: " + activeLabel(active)));
+            if (!isBlank(unitName)) {
+                created.add("Unit: " + unitName);
+            }
+            if (!isBlank(squadName)) {
+                created.add("Squad: " + squadName);
+            }
+            if (!isBlank(territoryName)) {
+                created.add("Territory: " + territoryName);
+            }
+            if (!isBlank(fotName)) {
+                created.add("FOT: " + fotName);
+            }
+            return List.copyOf(created);
         }
 
         List<String> changes = new java.util.ArrayList<>();
@@ -470,6 +516,10 @@ public class AdminWriteService {
         addChange(changes, "Date of joining", previous.doj(), doj);
         addChange(changes, "Resign date", previous.resignDate(), resign);
         addChange(changes, "GreytHR", previous.greytHR(), greytHR);
+        addChange(changes, "Unit", previous.unitName(), unitName);
+        addChange(changes, "Squad", previous.squadName(), squadName);
+        addChange(changes, "Territory", previous.territoryName(), territoryName);
+        addChange(changes, "FOT", previous.fotName(), fotName);
         if (previous.active() != active) {
             changes.add("Status: " + activeLabel(previous.active())
                     + " → " + activeLabel(active));
@@ -520,7 +570,11 @@ public class AdminWriteService {
             String doj,
             String resignDate,
             String greytHR,
-            boolean active) {
+            boolean active,
+            String unitName,
+            String squadName,
+            String territoryName,
+            String fotName) {
     }
 
     /* ------------------------------------------------------------------ */

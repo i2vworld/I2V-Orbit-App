@@ -52,6 +52,13 @@ const LIVE_MODULES = [
     tone: 'amber',
   },
   {
+    title: 'Expense',
+    description: 'Tracked field spend, approval pipeline and top claimant analysis.',
+    to: '/expense',
+    icon: Receipt,
+    tone: 'rose',
+  },
+  {
     title: 'Admin',
     description: 'User directory, roles, products, geo, lookups and saved changes.',
     to: '/admin',
@@ -61,7 +68,6 @@ const LIVE_MODULES = [
 ]
 
 const PLANNED_MODULES = [
-  { title: 'Expense', to: '/expense', icon: Receipt },
   { title: 'HO Supplies', to: '/hr-supplies', icon: Package },
 ]
 

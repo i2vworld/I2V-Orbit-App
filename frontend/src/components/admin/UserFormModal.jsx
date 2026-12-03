@@ -28,7 +28,7 @@ function toInputDate(display) {
 
 const clean = (value) => (value && value !== '—' ? value : '')
 
-export default function UserFormModal({ mode, row, roles, onClose, onSaved }) {
+export default function UserFormModal({ mode, row, roles, geoOptions = {}, onClose, onSaved }) {
   const [form, setForm] = useState(() => ({
     firstName: clean(row?.name),
     lastName: clean(row?.lastName),
@@ -41,6 +41,10 @@ export default function UserFormModal({ mode, row, roles, onClose, onSaved }) {
     version: clean(row?.version),
     password: '',
     active: row ? Boolean(row.active) : true,
+    unitName: clean(row?.unitName),
+    squadName: clean(row?.squadName),
+    territoryName: clean(row?.territoryName),
+    fotName: clean(row?.fotName),
   }))
   const [error, setError] = useState(null)
   const [saving, setSaving] = useState(false)
@@ -63,6 +67,34 @@ export default function UserFormModal({ mode, row, roles, onClose, onSaved }) {
       ...current,
       [key]: event.target.type === 'checkbox' ? event.target.checked : event.target.value,
     }))
+
+  const updateGeo = (key) => (event) => {
+    const value = event.target.value
+    setForm((current) => {
+      const next = { ...current, [key]: value }
+      if (key === 'unitName') {
+        next.squadName = ''
+        next.territoryName = ''
+        next.fotName = ''
+      } else if (key === 'squadName') {
+        next.territoryName = ''
+        next.fotName = ''
+      } else if (key === 'territoryName') {
+        next.fotName = ''
+      }
+      return next
+    })
+  }
+
+  const geoChoices = (level, parent, current) => {
+    const names = (geoOptions[level] || [])
+      .filter((option) => !parent || option.parent === parent)
+      .map((option) => option.name)
+      .filter(Boolean)
+    const unique = [...new Set(names)]
+    if (current && !unique.includes(current)) unique.unshift(current)
+    return unique
+  }
 
   const handleSave = async () => {
     if (saving) return
@@ -94,6 +126,10 @@ export default function UserFormModal({ mode, row, roles, onClose, onSaved }) {
       greytHR: form.greythr.trim(),
       password: form.password,
       active: Boolean(form.active),
+      unitName: form.unitName,
+      squadName: form.squadName,
+      territoryName: form.territoryName,
+      fotName: form.fotName,
     }
     try {
       if (mode === 'edit' && row) {
@@ -146,6 +182,46 @@ export default function UserFormModal({ mode, row, roles, onClose, onSaved }) {
                 <option key={role} value={role}>
                   {role}
                 </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="admin-field">
+            <span>Unit</span>
+            <select value={form.unitName} onChange={updateGeo('unitName')}>
+              <option value="">Select unit</option>
+              {geoChoices('units', '', form.unitName).map((name) => (
+                <option key={name} value={name}>{name}</option>
+              ))}
+            </select>
+          </label>
+
+          <label className="admin-field">
+            <span>Squad</span>
+            <select value={form.squadName} onChange={updateGeo('squadName')}>
+              <option value="">Select squad</option>
+              {geoChoices('squads', form.unitName, form.squadName).map((name) => (
+                <option key={name} value={name}>{name}</option>
+              ))}
+            </select>
+          </label>
+
+          <label className="admin-field">
+            <span>Territory</span>
+            <select value={form.territoryName} onChange={updateGeo('territoryName')}>
+              <option value="">Select territory</option>
+              {geoChoices('territories', form.squadName, form.territoryName).map((name) => (
+                <option key={name} value={name}>{name}</option>
+              ))}
+            </select>
+          </label>
+
+          <label className="admin-field">
+            <span>FOT</span>
+            <select value={form.fotName} onChange={updateGeo('fotName')}>
+              <option value="">Select FOT</option>
+              {geoChoices('fots', form.territoryName, form.fotName).map((name) => (
+                <option key={name} value={name}>{name}</option>
               ))}
             </select>
           </label>

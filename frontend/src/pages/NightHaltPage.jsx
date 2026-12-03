@@ -21,6 +21,7 @@ import {
   addIsoDays,
   formatDate,
   formatDdMmYyyy,
+  formatLocalIsoDate,
   formatMonth,
   formatNumber,
 } from '../utils/format'
@@ -72,17 +73,22 @@ function NightHaltDetailSkeleton() {
   )
 }
 
-function monthlyRange(monthKey) {
+function monthlyRange(monthKey, todayDate = formatLocalIsoDate()) {
   const [year, month] = monthKey.split('-').map(Number)
   if (!year || !month) return null
   const start = new Date(Date.UTC(year, month - 2, 26)).toISOString().slice(0, 10)
-  const end = new Date(Date.UTC(year, month - 1, 27)).toISOString().slice(0, 10)
+  const monthEnd = new Date(Date.UTC(year, month - 1, 27)).toISOString().slice(0, 10)
+  const end = monthEnd > todayDate ? todayDate : monthEnd
   return { startDate: start, endDate: end }
 }
 
 function buildMonthOptions(latestDate, activeMonth) {
   if (!latestDate) return []
-  const latest = new Date(`${latestDate}T00:00:00Z`)
+  const todayDate = formatLocalIsoDate()
+  const currentMonth = todayDate.slice(0, 7)
+  const latestMonth = latestDate.slice(0, 7)
+  const anchor = [currentMonth, latestMonth, activeMonth || ''].sort().at(-1)
+  const latest = new Date(`${anchor}-01T00:00:00Z`)
   const options = []
   for (let index = 0; index < 15; index += 1) {
     const date = new Date(
@@ -397,7 +403,7 @@ export default function NightHaltPage() {
       setRangeInitialized(true)
       return
     }
-    setRange(monthlyRange(meta.latestDate.slice(0, 7)))
+    setRange(monthlyRange(formatLocalIsoDate().slice(0, 7)))
     setRangeInitialized(true)
   }, [meta, rangeInitialized])
 

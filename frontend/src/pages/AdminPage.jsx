@@ -58,6 +58,26 @@ export default function AdminPage() {
   const rolesQuery = useApiQuery((signal) => adminApi.roles(signal), [], {
     enabled: topTab === 'management',
   })
+  const unitsQuery = useApiQuery((signal) => adminApi.geo('units', signal), [], {
+    enabled: Boolean(userModal),
+  })
+  const squadsQuery = useApiQuery((signal) => adminApi.geo('squads', signal), [], {
+    enabled: Boolean(userModal),
+  })
+  const territoriesQuery = useApiQuery(
+    (signal) => adminApi.geo('territories', signal),
+    [],
+    { enabled: Boolean(userModal) },
+  )
+  const fotsQuery = useApiQuery((signal) => adminApi.geo('fots', signal), [], {
+    enabled: Boolean(userModal),
+  })
+  const geoOptions = {
+    units: unitsQuery.data || [],
+    squads: squadsQuery.data || [],
+    territories: territoriesQuery.data || [],
+    fots: fotsQuery.data || [],
+  }
 
   const latestDate = ''
 
@@ -207,6 +227,7 @@ export default function AdminPage() {
           mode={userModal.mode}
           row={userModal.row}
           roles={roleNames}
+          geoOptions={geoOptions}
           onClose={() => setUserModal(null)}
           onSaved={() => {
             adminUsersQuery.reload()

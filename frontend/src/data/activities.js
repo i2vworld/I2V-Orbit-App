@@ -1,8 +1,4 @@
-/**
- * Activities workspace helpers: date presets resolved against the latest
- * activity day in the database, plus the formatters used by the feed and the
- * analysis tab. Row data itself comes from the read-only activities API.
- */
+/** Activities workspace date presets and formatting helpers. */
 
 export const DATE_PRESETS = [
   { key: 'today', label: 'Today' },
@@ -13,13 +9,6 @@ export const DATE_PRESETS = [
   { key: 'custom', label: 'Custom' },
 ]
 
-function parseLocalDay(isoDay) {
-  if (!isoDay) return null
-  const [year, month, day] = isoDay.split('-').map(Number)
-  if (!year || !month || !day) return null
-  return new Date(year, month - 1, day)
-}
-
 export function formatIsoDay(date) {
   const year = date.getFullYear()
   const month = String(date.getMonth() + 1).padStart(2, '0')
@@ -28,13 +17,12 @@ export function formatIsoDay(date) {
 }
 
 /**
- * Resolves a preset to an inclusive { startDate, endDate } ISO pair.
- *
- * The database's latest activity day acts as "today" (the same convention as
- * the attendance workspace), because the source data ends on that day.
+ * Resolves a preset to an inclusive { startDate, endDate } ISO pair using the
+ * browser's local calendar date. `latestDate` is retained for call-site
+ * compatibility but is only a data-coverage value, not today's date.
  */
-export function resolveRange(preset, latestDate, customFrom, customTo) {
-  const base = parseLocalDay(latestDate) || new Date()
+export function resolveRange(preset, _latestDate, customFrom, customTo) {
+  const base = new Date()
 
   switch (preset) {
     case 'today': {

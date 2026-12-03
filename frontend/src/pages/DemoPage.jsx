@@ -3,6 +3,7 @@ import {
   ArrowUpRight,
   CalendarDays,
   FileSpreadsheet,
+  Filter,
   LayoutGrid,
   Leaf,
   LineChart,
@@ -10,15 +11,17 @@ import {
   Maximize2,
   Minimize2,
   Package,
+  Search,
   Sprout,
   Tag,
+  User,
   Users,
 } from 'lucide-react'
 import ActivityFilters from '../components/activities/ActivityFilters'
 import ErrorState from '../components/ErrorState'
 import { activitiesApi, demosApi } from '../api/client'
 import { useApiQuery } from '../hooks/useApiQuery'
-import { formatDate, formatNumber } from '../utils/format'
+import { formatDate, formatDdMmYyyy, formatNumber } from '../utils/format'
 import { resolveRange } from '../data/activities'
 import {
   decimalCell,
@@ -66,6 +69,22 @@ const GEO_LEVELS = [
 
 function statusTone(status) {
   return STATUS_TONES[status] || 'gray'
+}
+
+function demoStatusKey(label) {
+  return String(label || '').trim().toLowerCase().replace(/\s+/g, '-')
+}
+
+function formatAcres(value) {
+  const acres = Number(value)
+  if (!Number.isFinite(acres)) return '—'
+  return new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(acres)
+}
+
+function formatQuantity(value) {
+  const text = String(value ?? '').trim()
+  if (!text) return ''
+  return /[a-z]/i.test(text) ? text.toUpperCase() : `${text}PC`
 }
 
 function rangeLabelOf(range) {
@@ -227,53 +246,6 @@ function ProductsTable({ products, onFocus }) {
   )
 }
 
-function DemosTable({ rows }) {
-  return (
-    <div className="demo-table-wrap demo-table-scroll">
-      <table className="demo-table">
-        <thead>
-          <tr>
-            <th>Farmer</th>
-            <th>Product</th>
-            <th>Crop</th>
-            <th>Date</th>
-            <th>Status</th>
-            <th>Efficacy</th>
-            <th>Acres</th>
-            <th>FOT</th>
-            <th>Source</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={`${row.source}-${row.id}`}>
-              <td className="demo-product-name">{row.farmer || '—'}</td>
-              <td>{row.product}</td>
-              <td>{row.crop || '—'}</td>
-              <td>{row.date ? formatDate(row.date) : '—'}</td>
-              <td><span className="demo-status-text">{row.status}</span></td>
-              <td>
-                {row.efficacy ? (
-                  <span className={`demo-eff-pill is-${row.efficacy.toLowerCase()}`}>
-                    {row.efficacy}
-                  </span>
-                ) : '—'}
-              </td>
-              <td>{formatNumber(Math.round(row.acres))}</td>
-              <td>{row.fot || '—'}</td>
-              <td>
-                <span className={`demo-source-pill is-${row.source.toLowerCase()}`}>
-                  {row.source}
-                </span>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
-}
-
 function GrowersTable({ rows }) {
   return (
     <div className="demo-table-wrap demo-table-scroll">
@@ -344,6 +316,54 @@ function CropsTable({ rows }) {
   )
 }
 
+function DemoCard({ demo }) {
+  // Completed demos are shown in green in the reference card view.
+  const tone = String(demo.status || '').toLowerCase() === 'terminated'
+    ? 'green'
+    : statusTone(demo.status)
+  const quantity = formatQuantity(demo.quantity)
+  const location = demo.village || demo.fot || demo.territory || demo.squad || '—'
+  return (
+    <article className={`demo-card is-${tone}`}>
+      <div className="demo-card-head">
+        <h3>{demo.product || 'Unbranded'}</h3>
+        <span className={`demo-card-status is-${tone}`}>
+          {String(demo.status || '—').toUpperCase()}
+        </span>
+      </div>
+      {quantity ? <span className="demo-card-quantity">{quantity}</span> : null}
+      <div className="demo-card-meta">
+        <span className="demo-card-crop">{String(demo.crop || '—').toUpperCase()}</span>
+        <span className="demo-card-acres">· {formatAcres(demo.acres)} ac</span>
+        {demo.efficacy ? (
+          <span className={`demo-card-efficacy is-${String(demo.efficacy).toLowerCase()}`}>
+            {demo.efficacy}
+          </span>
+        ) : null}
+      </div>
+      <div className="demo-card-divider" />
+      <div className="demo-card-foot">
+        <span title={demo.farmer || ''}><User size={14} /> {demo.farmer || '—'}</span>
+        <span title={location}><MapPin size={14} /> {location}</span>
+        <span><CalendarDays size={14} /> {demo.date ? formatDdMmYyyy(demo.date) : '—'}</span>
+      </div>
+    </article>
+  )
+}
+
+function DemoCardGrid({ rows }) {
+  if (rows.length === 0) {
+    return <p className="demo-empty">No demos match these filters.</p>
+  }
+  return (
+    <div className="demo-card-grid">
+      {rows.map((demo) => (
+        <DemoCard key={`${demo.source}-${demo.id}`} demo={demo} />
+      ))}
+    </div>
+  )
+}
+
 /* ------------------------------------------------------------------ */
 /* Page                                                                */
 /* ------------------------------------------------------------------ */
@@ -354,6 +374,8 @@ export default function DemoPage() {
   const [source, setSource] = useState('')
   const [preset, setPreset] = useState('mtd')
   const [filters, setFilters] = useState(EMPTY_FILTERS)
+  const [demoSearch, setDemoSearch] = useState('')
+  const [demoStatus, setDemoStatus] = useState('')
   const [geoLevel, setGeoLevel] = useState('squad')
   const [exporting, setExporting] = useState(false)
   const [fullscreen, setFullscreen] = useState(false)
@@ -419,6 +441,37 @@ export default function DemoPage() {
   const rangeLabel = rangeLabelOf(range)
   const loading = demosQuery.loading
 
+  const visibleDemos = useMemo(() => {
+    const term = demoSearch.trim().toLowerCase()
+    return demos.filter((row) => {
+      if (demoStatus && demoStatusKey(row.status) !== demoStatus) return false
+      if (!term) return true
+      return [
+        row.product, row.crop, row.farmer, row.fot, row.village,
+        row.territory, row.squad, row.unit, row.status, row.efficacy, row.source,
+      ].some((value) => String(value || '').toLowerCase().includes(term))
+    })
+  }, [demos, demoSearch, demoStatus])
+
+  const summaryFiltersActive = filters.brands.length > 0
+    || filters.crops.length > 0
+    || Boolean(filters.geo.unit || filters.geo.squad || filters.geo.territory || filters.geo.fot)
+
+  const summaryFilterText = [
+    ...filters.brands,
+    ...filters.crops,
+    [filters.geo.unit, filters.geo.squad, filters.geo.territory, filters.geo.fot]
+      .filter(Boolean)
+      .join(' › '),
+  ].filter(Boolean).join(' · ')
+
+  const clearSummaryFilters = () => {
+    patchFilters({ brands: [], crops: [], geo: { unit: '', squad: '', territory: '', fot: '' } })
+    setSource('')
+    setDemoSearch('')
+    setDemoStatus('')
+  }
+
   const patchFilters = (values) =>
     setFilters((current) => ({ ...current, ...values }))
 
@@ -440,6 +493,7 @@ export default function DemoPage() {
 
   const focusProduct = (product) => {
     patchFilters({ brands: [product] })
+    setView('demos')
   }
 
   const exportSummary = async () => {
@@ -487,26 +541,27 @@ export default function DemoPage() {
   }
 
   const exportDemos = async () => {
-    if (exporting || demos.length === 0) return
+    if (exporting || visibleDemos.length === 0) return
     setExporting(true)
     try {
       const today = new Date().toISOString().slice(0, 10)
       await downloadReport(`demos-${today}.xlsx`, {
         title: 'Demos',
-        subtitle: `${rangeLabel} · ${formatNumber(demos.length)} rows`,
-        columns: [22, 22, 14, 14, 18, 14, 10, 18, 10],
+        subtitle: `${rangeLabel} · ${formatNumber(visibleDemos.length)} rows`,
+        columns: [20, 20, 12, 10, 12, 12, 12, 10, 16, 8],
         sections: [
           {
             type: 'table',
             header: [
-              'Farmer', 'Product', 'Crop', 'Date', 'Status', 'Efficacy',
-              'Acres', 'FOT', 'Source',
+              'Farmer', 'Product', 'Crop', 'Quantity', 'Date', 'Status',
+              'Efficacy', 'Acres', 'FOT', 'Source',
             ],
-            rows: demos.map((row) => [
+            rows: visibleDemos.map((row) => [
               textCell(row.farmer),
               textCell(row.product),
               textCell(row.crop),
-              textCell(row.date),
+              textCell(formatQuantity(row.quantity)),
+              textCell(row.date ? formatDdMmYyyy(row.date) : ''),
               textCell(row.status),
               textCell(row.efficacy || 'Pending'),
               decimalCell(row.acres),
@@ -561,6 +616,26 @@ export default function DemoPage() {
         />
 
         <div className="demo-toolbar-right">
+          {subTab === 'demos' && view === 'demos' && (
+            <div className="demo-source-chips">
+              <button
+                type="button"
+                className={`demo-source-chip is-cp ${source === 'CP' ? 'is-active' : ''}`}
+                aria-pressed={source === 'CP'}
+                onClick={() => setSource(source === 'CP' ? '' : 'CP')}
+              >
+                CP Demo <span>{formatNumber(kpis.cpDemos)}</span>
+              </button>
+              <button
+                type="button"
+                className={`demo-source-chip is-seed ${source === 'Seed' ? 'is-active' : ''}`}
+                aria-pressed={source === 'Seed'}
+                onClick={() => setSource(source === 'Seed' ? '' : 'Seed')}
+              >
+                Seed Demo <span>{formatNumber(kpis.seedDemos)}</span>
+              </button>
+            </div>
+          )}
           {subTab === 'demos' && (
             <div className="demo-view-toggle">
               <button
@@ -595,7 +670,7 @@ export default function DemoPage() {
             type="button"
             className="demo-export"
             onClick={exportDemos}
-            disabled={exporting || demos.length === 0}
+            disabled={exporting || visibleDemos.length === 0}
             aria-label="Export demo rows"
             title="Export demo rows"
           >
@@ -640,17 +715,44 @@ export default function DemoPage() {
           )}
         </section>
       ) : view === 'demos' ? (
-        <section className="demo-table-card">
-          <header className="demo-table-head">
-            <span><LayoutGrid size={18} /> Demos</span>
-            <small>{formatNumber(demos.length)} rows · {rangeLabel}</small>
-          </header>
-          {demos.length > 0 ? (
-            <DemosTable rows={demos} />
-          ) : (
-            <p className="demo-empty">No demos for these filters.</p>
+        <>
+          {summaryFiltersActive && (
+            <div className="demo-filter-banner">
+              <span><Filter size={15} /> Filtered from summary:</span>
+              {summaryFilterText ? <em>{summaryFilterText}</em> : null}
+              <button type="button" onClick={clearSummaryFilters}>Show all demos</button>
+            </div>
           )}
-        </section>
+          <section className="demo-all-tools" aria-label="Demo filters">
+            <label className="demo-all-search">
+              <Search size={16} />
+              <input
+                type="search"
+                value={demoSearch}
+                onChange={(event) => setDemoSearch(event.target.value)}
+                placeholder="Search by crop, brand, farmer, FOT, status..."
+                aria-label="Search demos"
+              />
+            </label>
+            <div className="demo-status-row">
+              {statuses.map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  className={`demo-status-chip is-${statusTone(item.label)} ${demoStatus === item.key ? 'is-active' : ''}`}
+                  aria-pressed={demoStatus === item.key}
+                  onClick={() => setDemoStatus(demoStatus === item.key ? '' : item.key)}
+                >
+                  <i className={`demo-dot is-${statusTone(item.label)}`} />
+                  {item.label}
+                  <strong>{formatNumber(item.count)}</strong>
+                </button>
+              ))}
+            </div>
+            <span className="demo-all-count">{formatNumber(visibleDemos.length)} demos</span>
+          </section>
+          <DemoCardGrid rows={visibleDemos} />
+        </>
       ) : (
         <>
           <section className="demo-hero">
@@ -675,6 +777,13 @@ export default function DemoPage() {
                   </button>
                 ))}
               </div>
+              <button
+                type="button"
+                className="demo-view-demos"
+                onClick={() => setView('demos')}
+              >
+                <LayoutGrid size={15} /> All demos
+              </button>
               <button
                 type="button"
                 className="demo-fullscreen"

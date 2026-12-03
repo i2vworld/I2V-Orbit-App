@@ -16,7 +16,7 @@ import { attendanceApi } from '../api/client'
 import { useApiQuery } from '../hooks/useApiQuery'
 import useLeaveStats from '../hooks/useLeaveStats'
 import { downloadReport, intCell, textCell } from '../utils/exportExcel'
-import { formatNumber, formatShortDate } from '../utils/format'
+import { formatLocalIsoDate, formatNumber, formatShortDate } from '../utils/format'
 
 const EMPTY_FILTERS = { country: '', unit: '', squad: '', territory: '', fot: '' }
 const MAX_PERIOD_DAYS = 92
@@ -70,10 +70,10 @@ function matchesLevel(value, applied) {
   return !applied || (value || '') === applied
 }
 
-function buildMonthOptions(minDate, latestDate) {
-  if (!minDate || !latestDate) return []
+function buildMonthOptions(minDate, todayDate) {
+  if (!minDate || !todayDate) return []
   const min = new Date(`${minDate}T00:00:00Z`)
-  const max = new Date(`${latestDate}T00:00:00Z`)
+  const max = new Date(`${todayDate}T00:00:00Z`)
   const options = []
   const cursor = new Date(Date.UTC(max.getUTCFullYear(), max.getUTCMonth(), 1))
   const floor = new Date(Date.UTC(min.getUTCFullYear(), min.getUTCMonth(), 1))
@@ -115,10 +115,11 @@ function FilterSelect({ label, value, options, onChange }) {
 
 export default function PeriodSummaryView({ mode, meta, onSwitchView }) {
   const isHr = mode === 'hr'
+  const todayDate = formatLocalIsoDate()
   const [periodMode, setPeriodMode] = useState('month')
-  const [monthKey, setMonthKey] = useState(() => (meta?.latestDate || '').slice(0, 7))
-  const [customStart, setCustomStart] = useState(() => meta?.latestDate || '')
-  const [customEnd, setCustomEnd] = useState(() => meta?.latestDate || '')
+  const [monthKey, setMonthKey] = useState(() => todayDate.slice(0, 7))
+  const [customStart, setCustomStart] = useState(() => todayDate)
+  const [customEnd, setCustomEnd] = useState(() => todayDate)
   const [draft, setDraft] = useState(EMPTY_FILTERS)
   const [applied, setApplied] = useState(EMPTY_FILTERS)
   const [columnSearch, setColumnSearch] = useState({})
@@ -129,8 +130,8 @@ export default function PeriodSummaryView({ mode, meta, onSwitchView }) {
   const [exportError, setExportError] = useState(null)
 
   const monthOptions = useMemo(
-    () => buildMonthOptions(meta?.minDate, meta?.latestDate),
-    [meta?.minDate, meta?.latestDate],
+    () => buildMonthOptions(meta?.minDate, todayDate),
+    [meta?.minDate, todayDate],
   )
 
   const period = useMemo(() => {
@@ -143,18 +144,18 @@ export default function PeriodSummaryView({ mode, meta, onSwitchView }) {
       return { start: customStart, end: customEnd }
     }
 
-    if (!monthKey || !meta?.minDate || !meta?.latestDate) return null
+    if (!monthKey || !meta?.minDate) return null
     const [year, month] = monthKey.split('-').map(Number)
     const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate()
     const monthStart = `${monthKey}-01`
     const monthEnd = `${monthKey}-${String(lastDay).padStart(2, '0')}`
     const start = monthStart < meta.minDate ? meta.minDate : monthStart
-    const end = monthEnd > meta.latestDate ? meta.latestDate : monthEnd
+    const end = monthEnd > todayDate ? todayDate : monthEnd
     if (start > end) {
       return { invalid: 'That month has no attendance records.' }
     }
     return { start, end }
-  }, [periodMode, monthKey, customStart, customEnd, meta])
+  }, [periodMode, monthKey, customStart, customEnd, meta?.minDate, todayDate])
 
   const periodValid = Boolean(period && !period.invalid)
 
@@ -468,7 +469,7 @@ export default function PeriodSummaryView({ mode, meta, onSwitchView }) {
                 type="date"
                 value={customStart}
                 min={meta?.minDate || undefined}
-                max={meta?.latestDate || undefined}
+                max={todayDate}
                 onChange={(event) => setCustomStart(event.target.value)}
                 aria-label="Period start date"
               />
@@ -477,7 +478,7 @@ export default function PeriodSummaryView({ mode, meta, onSwitchView }) {
                 type="date"
                 value={customEnd}
                 min={meta?.minDate || undefined}
-                max={meta?.latestDate || undefined}
+                max={todayDate}
                 onChange={(event) => setCustomEnd(event.target.value)}
                 aria-label="Period end date"
               />
