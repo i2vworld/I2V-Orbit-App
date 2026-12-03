@@ -66,8 +66,8 @@ function displayDate(isoDate) {
 export default function ExpensePage() {
   const [section, setSection] = useState('operations')
   const [operationsTab, setOperationsTab] = useState('dashboard')
-  const [period, setPeriod] = useState('mtd')
-  const [range, setRange] = useState(() => presetRange('mtd'))
+  const [period, setPeriod] = useState('ytd')
+  const [range, setRange] = useState(() => presetRange('ytd'))
   const [customFrom, setCustomFrom] = useState('')
   const [customTo, setCustomTo] = useState('')
   const [rangeError, setRangeError] = useState('')
