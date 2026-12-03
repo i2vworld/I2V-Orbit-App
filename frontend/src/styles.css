@@ -5511,6 +5511,78 @@ code {
     0 1px 2px rgba(23, 77, 39, 0.08);
 }
 
+.login-button.login-sso-button {
+  width: 100%;
+  margin-top: 26px;
+}
+
+.login-button.login-sso-button:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+.login-button.login-button-secondary {
+  border-color: #cbd9cf;
+  color: #176b47;
+  background: #ffffff;
+  box-shadow: none;
+}
+
+.login-button.login-button-secondary:hover {
+  color: #0f5436;
+  background: #f3f8f4;
+  box-shadow: 0 3px 8px rgba(23, 77, 39, 0.08);
+}
+
+.login-divider {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 11px;
+  margin-top: 17px;
+  color: #8a978f;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-align: center;
+}
+
+.login-divider::before,
+.login-divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: #e1e8e2;
+}
+
+.login-divider span {
+  white-space: nowrap;
+}
+
+.login-divider + .login-form {
+  margin-top: 18px;
+}
+
+.login-callback-error {
+  width: 100%;
+  margin: 22px 0 0;
+  color: #b0363a;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.login-admin-note {
+  margin-top: 14px;
+  font-size: 10.5px;
+  text-align: center;
+}
+
+.login-callback-error + .login-button {
+  margin-top: 18px;
+}
+
 @media (max-width: 700px) {
   .login-page {
     align-items: center;

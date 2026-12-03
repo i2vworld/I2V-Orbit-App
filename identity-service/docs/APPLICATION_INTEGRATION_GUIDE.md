@@ -1,5 +1,9 @@
 # SSO Developer API and Application Integration Guide
 
+> **Embedded deployment:** The SSO provider now runs inside the GroundOps backend on the
+> GroundOps port. Use `http://localhost:8080` locally. The concise endpoint/API contract is
+> [`../../docs/SSO_API.md`](../../docs/SSO_API.md).
+
 This guide is for teams connecting a web, mobile or backend application to the organization's
 central SSO service. Applications must use OpenID Connect. They must not ask for or store
 employee GroundOps passwords.
@@ -8,8 +12,8 @@ employee GroundOps passwords.
 
 | Environment | Issuer / base URL |
 |---|---|
-| Local development | `http://localhost:9000` |
-| Production | `https://sso.example.com` (replace with the approved organization host) |
+| Local development | `http://localhost:8080` |
+| Production | `https://groundops.example.com` (replace with the approved organization host) |
 
 Always obtain endpoint URLs from the discovery document at runtime:
 
@@ -20,7 +24,7 @@ GET {issuer}/.well-known/openid-configuration
 Example local discovery:
 
 ```http
-GET http://localhost:9000/.well-known/openid-configuration
+GET http://localhost:8080/.well-known/openid-configuration
 ```
 
 Do not hardcode authorization, token or JWKS URLs in application code if discovery is
@@ -327,7 +331,7 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: https://sso.example.com
+          issuer-uri: https://groundops.example.com
 ```
 
 If discovery must not be resolved at startup:
@@ -338,8 +342,8 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          jwk-set-uri: https://sso.example.com/oauth2/jwks
-          issuer-uri: https://sso.example.com
+          jwk-set-uri: https://groundops.example.com/oauth2/jwks
+          issuer-uri: https://groundops.example.com
 ```
 
 Map the `roles` claim to authorities according to your application's authorization model.
@@ -361,7 +365,7 @@ spring:
             scope: openid,profile,email,offline_access
         provider:
           sso:
-            issuer-uri: https://sso.example.com
+            issuer-uri: https://groundops.example.com
 ```
 
 Spring Security generates the PKCE verifier/challenge and state values for the authorization

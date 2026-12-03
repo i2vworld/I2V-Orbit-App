@@ -71,7 +71,10 @@ async function request(path, { method = 'GET', body, signal } = {}) {
 
   let response
   try {
-    const accessToken = path === '/auth/login' ? null : getAccessToken()
+    const accessToken =
+      path === '/auth/login' || path === '/auth/sso/exchange'
+        ? null
+        : getAccessToken()
     response = await fetch(cacheKey, {
       method,
       headers: {
@@ -126,6 +129,13 @@ export const authApi = {
     return request('/auth/login', {
       method: 'POST',
       body: { username, password },
+      signal,
+    })
+  },
+  ssoExchange({ code, codeVerifier, redirectUri }, signal) {
+    return request('/auth/sso/exchange', {
+      method: 'POST',
+      body: { code, codeVerifier, redirectUri },
       signal,
     })
   },

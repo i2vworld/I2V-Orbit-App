@@ -5,6 +5,7 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
+import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -12,6 +13,16 @@ import org.springframework.context.annotation.Configuration;
 public class OpenApiConfig {
 
     public static final String BEARER_SCHEME = "BearerAuth";
+
+    @Bean
+    public GroupedOpenApi groundOpsOpenApi() {
+        return GroupedOpenApi.builder()
+                .group("groundops")
+                .displayName("GroundOps Attendance API")
+                .pathsToMatch("/api/**")
+                .pathsToExclude("/api/v1/**")
+                .build();
+    }
 
     @Bean
     public OpenAPI attendanceOpenApi() {

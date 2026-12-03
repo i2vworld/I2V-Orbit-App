@@ -1,6 +1,6 @@
 # GroundOps Field Operations Management System
 
-A multi-module GroundOps operations system—not an attendance-only application. It brings together Attendance, Activities, Demos, Maps, Admin and related field workflows in one workspace. The React 19/Vite frontend is backed by a Spring Boot 3.5/Java 25 API and the existing Azure SQL database configured at runtime. The application does not create or migrate database tables.
+A multi-module GroundOps operations system—not an attendance-only application. It brings together Attendance, Activities, Demos, Maps, Admin and related field workflows in one workspace. The React 19/Vite frontend is backed by a Spring Boot 3.5/Java 25 API and the existing Azure SQL database configured at runtime. GroundOps business tables are not migrated; the embedded SSO module owns only its additive `sso_*` / `oauth2_*` tables and a separate Flyway history table.
 
 ## Workspace features
 
@@ -17,7 +17,7 @@ A multi-module GroundOps operations system—not an attendance-only application.
 
 | Route | Page |
 |---|---|
-| `/login` | Database-backed Admin sign-in |
+| `/login` | GroundOps Admin sign-in |
 | `/` | Home overview |
 | `/attendance` | Daily attendance and hierarchy |
 | `/attendance/corrections` | Attendance correction queue |
@@ -33,7 +33,7 @@ Attendance, activity, demo and map reporting data are read-only. Admin user and 
 
 ## Authentication and API security
 
-The login form has no built-in username or password. It sends credentials to `POST /api/auth/login`; the backend checks them against `dbo.UserDetails`, requires an active account with an Admin/Administrator role, and returns a short-lived signed JWT plus a safe profile. The password is not returned. The current legacy `Password` column is compared using its stored format; this feature does not migrate or rewrite passwords.
+The GroundOps attendance workspace is Admin-only. The login page offers GroundOps Admin SSO and a normal Admin username/password form; both result in a GroundOps JWT restricted to the `Admin` or `Administrator` role. The `POST /api/auth/login` endpoint also enforces that role for API/Swagger sign-in. The password is not returned. The current legacy `Password` column is compared using its stored format; this feature does not migrate or rewrite passwords.
 
 When `AUTH_JWT_ENFORCE=true` (the default), all `/api/**` endpoints except login and CORS preflight require `Authorization: Bearer <token>`. The JWT lifetime defaults to four hours. The frontend stores the token with the profile and attaches it to API requests.
 
@@ -41,14 +41,47 @@ When `AUTH_JWT_ENFORCE=true` (the default), all `/api/**` endpoints except login
 
 ### Swagger / OpenAPI
 
-With the backend running, open **http://localhost:8080/swagger-ui/index.html**. To try protected APIs:
+With the backend running, open **http://localhost:8080/swagger-ui/index.html**. Use the group selector at the top:
+
+- **GroundOps Attendance API** — `http://localhost:8080/swagger-ui/index.html?urls.primaryName=groundops`
+  This contains `POST /api/auth/login` and the existing GroundOps endpoints.
+- **SSO / Identity API** — `http://localhost:8080/swagger-ui/index.html?urls.primaryName=sso`
+  This contains the `/api/v1/**` SSO management and self-service endpoints.
+
+To try protected GroundOps APIs:
 
 1. Call `POST /api/auth/login` with a database username and password.
 2. Copy `accessToken` from the response.
 3. Click **Authorize** and paste the token without the `Bearer ` prefix; Swagger adds it.
 4. Try the protected endpoints.
 
-OpenAPI JSON is at `/v3/api-docs`. The login operation is public; all other API operations document Bearer authentication.
+OpenAPI JSON for the GroundOps group is at `/v3/api-docs/groundops`; the combined document is still at `/v3/api-docs`. The GroundOps login operation is public; all other GroundOps API operations document Bearer authentication.
+
+For the embedded SSO control plane, open `http://localhost:8080/swagger-ui/index.html?urls.primaryName=sso` or fetch `/v3/api-docs/sso`. The standard OIDC endpoints are documented in [`docs/SSO_API.md`](docs/SSO_API.md) and in the discovery document.
+
+## Embedded SSO / OpenID Connect
+
+The SSO / OIDC provider runs inside this backend on the same port and datasource as
+GroundOps. There is no separate identity-service process to deploy.
+
+- SSO sign-in page: `http://localhost:8080/login`
+- Discovery: `http://localhost:8080/.well-known/openid-configuration`
+- SSO Swagger group: `http://localhost:8080/swagger-ui/index.html?urls.primaryName=sso`
+- SSO OpenAPI JSON: `http://localhost:8080/v3/api-docs/sso`
+- Full integration contract: [`docs/SSO_API.md`](docs/SSO_API.md)
+
+The React website SSO settings are `VITE_SSO_ISSUER`, `VITE_SSO_CLIENT_ID` and
+`VITE_SSO_REDIRECT_URI`. The existing GroundOps login (`POST /api/auth/login`) and `/api/**` JWT enforcement are
+unchanged. The website also shows **Sign in with GroundOps SSO**; the browser uses the
+authorization-code flow and the backend exchanges the one-time code at
+`/api/auth/sso/exchange`, returning the existing GroundOps JWT. The OIDC client secret
+stays on the backend. SSO management APIs live under `/api/v1/**`, and protocol endpoints
+live under `/oauth2/**`, `/.well-known/**`, `/userinfo` and `/connect/**`.
+
+The central GroundOps attendance application uses `ADMIN_ONLY` access. Other registered
+OIDC applications can use `ALL_EMPLOYEES` when every employee should be allowed, or
+`SELECTED_EMPLOYEES` when access must be granted user by user. Unauthorized application
+requests return `error=access_denied`.
 
 ## HR user-change email
 
@@ -67,6 +100,10 @@ Email is sent through SMTP with STARTTLS. `USER_CHANGE_EMAIL_ENABLED` defaults t
 1. Copy `backend/.env.example` to `backend/.env`.
 2. Configure `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` for your SQL Server/Azure SQL connection. `backend/start-azure.ps1` loads this file.
 3. Generate a random JWT signing key (at least 32 characters) and set `AUTH_JWT_SECRET` in `backend/.env`. Leave `AUTH_JWT_ENFORCE=true`.
+   For embedded SSO, also set `SSO_ISSUER=http://localhost:8080`, a backed-up
+   `SSO_SECRETS_MASTER_KEY` (at least 32 characters), the bootstrap admin
+   username/password, and `GROUNDOPS_ENABLED=true`. The SSO module reuses `DB_URL`
+   and the primary connection pool; do not start `identity-service` separately.
 4. For local user-change email, configure SMTP settings in `backend/.env`; set `USER_CHANGE_EMAIL_ENABLED=true` after the mail service is ready. Use an app password or SMTP secret, not a normal account password when the provider requires app passwords.
 5. Start the backend:
 

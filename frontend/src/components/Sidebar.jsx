@@ -10,6 +10,8 @@ import {
   X,
 } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+import { isAdminRole } from '../auth/roles'
 
 export const navigationItems = [
   { label: 'Home', to: '/', icon: Home, end: true },
@@ -23,6 +25,11 @@ export const navigationItems = [
 ]
 
 export default function Sidebar({ open, onClose }) {
+  const { user } = useAuth()
+  const visibleItems = navigationItems.filter(
+    (item) => item.to !== '/admin' || isAdminRole(user?.role),
+  )
+
   return (
     <aside
       id="primary-sidebar"
@@ -43,7 +50,7 @@ export default function Sidebar({ open, onClose }) {
 
       <div className="sidebar-section-label">Workspace</div>
       <nav className="sidebar-nav">
-        {navigationItems.map((item) => {
+        {visibleItems.map((item) => {
           const Icon = item.icon
           return (
             <NavLink

@@ -47,11 +47,14 @@ function readTheme() {
 
 export default function Topbar({ onToggleMenu, sidebarOpen }) {
   const location = useLocation()
-  const { logout } = useAuth()
+  const { logout, user } = useAuth()
   const [profileOpen, setProfileOpen] = useState(false)
   const [theme, setTheme] = useState(readTheme)
   const profileAnchorRef = useRef(null)
   const title = currentTitle(location.pathname)
+  const displayName = user?.displayName || user?.username || 'User'
+  const roleLabel = user?.role || 'User'
+  const avatarText = displayName.trim().charAt(0).toUpperCase() || 'U'
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -121,10 +124,10 @@ export default function Topbar({ onToggleMenu, sidebarOpen }) {
             aria-expanded={profileOpen}
             aria-controls="profile-menu"
           >
-            <span className="avatar" aria-hidden="true">A</span>
+            <span className="avatar" aria-hidden="true">{avatarText}</span>
             <span className="profile-copy">
-              <strong>Admin</strong>
-              <span>Admin</span>
+              <strong>{displayName}</strong>
+              <span>{roleLabel}</span>
             </span>
             <ChevronDown
               className={`profile-chevron ${profileOpen ? 'is-open' : ''}`}
@@ -136,10 +139,10 @@ export default function Topbar({ onToggleMenu, sidebarOpen }) {
           {profileOpen ? (
             <div className="profile-menu" id="profile-menu" role="menu">
               <div className="profile-menu-header">
-                <span className="profile-menu-avatar" aria-hidden="true">A</span>
+                <span className="profile-menu-avatar" aria-hidden="true">{avatarText}</span>
                 <span className="profile-menu-copy">
-                  <strong>Admin</strong>
-                  <span>Admin</span>
+                  <strong>{displayName}</strong>
+                  <span>{roleLabel}</span>
                 </span>
               </div>
 

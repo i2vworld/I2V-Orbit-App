@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Set up two-factor authentication | Organization Identity</title>
+    <link rel="stylesheet" th:href="@{/css/sso.css}">
+</head>
+<body>
+<main class="page">
+    <section class="card auth-card">
+        <h1>Set up two-factor authentication</h1>
+        <p class="muted">
+            Add this account to your authenticator app, then enter the generated code to finish.
+        </p>
+
+        <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+
+        <h2>1. Add the account</h2>
+        <p class="muted">Account: <strong th:text="${username}"></strong></p>
+        <p class="muted">Enter this setup key in your authenticator app:</p>
+        <code class="mono" th:text="${secret}"></code>
+        <p class="meta">
+            Setup URI:<br>
+            <span class="mono" th:text="${otpauthUri}"></span>
+        </p>
+
+        <h2>2. Verify the code</h2>
+        <form method="post" th:action="@{/mfa/setup}">
+            <div class="field">
+                <label for="code">6-digit code</label>
+                <input id="code" name="code" type="text" inputmode="numeric"
+                       autocomplete="one-time-code" maxlength="6" required autofocus>
+            </div>
+            <button type="submit">Enable two-factor authentication</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

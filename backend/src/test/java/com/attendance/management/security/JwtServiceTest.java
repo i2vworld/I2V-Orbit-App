@@ -26,6 +26,15 @@ class JwtServiceTest {
     }
 
     @Test
+    void roleIsReadFromIssuedToken() {
+        JwtService service = new JwtService(new ObjectMapper(), TEST_SECRET, 3_600_000L, true);
+        String token = service.issueToken("user-1", "I00387", "Head Office",
+                service.expiresAtEpochMillis());
+
+        assertThat(service.roleOf(token)).isEqualTo("Head Office");
+    }
+
+    @Test
     void expiredTokenIsRejected() {
         JwtService service = new JwtService(new ObjectMapper(), TEST_SECRET, 3_600_000L, true);
         String token = service.issueToken(

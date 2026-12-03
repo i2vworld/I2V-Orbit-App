@@ -110,6 +110,26 @@ public class JwtService {
         }
     }
 
+    /**
+     * Reads the role claim from an already-validated token. Callers must run
+     * {@link #isValid(String)} first.
+     */
+    public String roleOf(String token) {
+        if (!isConfigured() || token == null || token.isBlank()) {
+            return null;
+        }
+        try {
+            String[] parts = token.split("\\.");
+            if (parts.length != 3) {
+                return null;
+            }
+            Object role = readJson(DECODER.decode(parts[1])).get("role");
+            return role instanceof String value && !value.isBlank() ? value : null;
+        } catch (RuntimeException ex) {
+            return null;
+        }
+    }
+
     public void ensureConfigured() {
         if (!isConfigured()) {
             throw new AuthenticationConfigurationException();

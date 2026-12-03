@@ -30,8 +30,10 @@ public class WebConfig implements WebMvcConfigurer {
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/api/**")
                 .allowedOrigins(allowedOrigins)
-                .allowedMethods("GET", "POST", "PUT", "OPTIONS")
-                .allowedHeaders("Content-Type", "Accept", "Authorization")
+                .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
+                .allowedHeaders("Content-Type", "Accept", "Authorization",
+                        "X-Requested-With", "X-CSRF-TOKEN")
+                .exposedHeaders("WWW-Authenticate", "Location")
                 .maxAge(3600);
     }
 
@@ -40,7 +42,10 @@ public class WebConfig implements WebMvcConfigurer {
         JwtService jwtService = jwtServiceProvider.getIfAvailable();
         if (jwtService != null) {
             registry.addInterceptor(new BearerTokenInterceptor(jwtService, objectMapper))
-                    .addPathPatterns("/api/**");
+                    .addPathPatterns("/api/**")
+                    // /api/v1 is the embedded SSO control plane and has its own
+                    // OAuth2 resource-server filter chain.
+                    .excludePathPatterns("/api/v1/**");
         }
     }
 }

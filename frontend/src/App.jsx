@@ -1,9 +1,11 @@
+import { useEffect } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import {
   Package,
   Receipt,
 } from 'lucide-react'
 import AppShell from './components/AppShell'
+import { isAdminRole } from './auth/roles'
 import { useAuth } from './context/AuthContext'
 import { MetaProvider } from './context/MetaContext'
 import AttendanceLayout from './pages/AttendanceLayout'
@@ -14,6 +16,7 @@ import HomePage from './pages/HomePage'
 import LeavesPage from './pages/LeavesPage'
 import LoginPage from './pages/LoginPage'
 import ModulePlaceholderPage from './pages/ModulePlaceholderPage'
+import SsoCallbackPage from './pages/SsoCallbackPage'
 import ActivitiesPage from './pages/ActivitiesPage'
 import AdminPage from './pages/AdminPage'
 import MapPage from './pages/MapPage'
@@ -21,10 +24,17 @@ import NightHaltPage from './pages/NightHaltPage'
 import NotFoundPage from './pages/NotFoundPage'
 
 function RequireAuth() {
-  const { isAuthenticated } = useAuth()
+  const { isAuthenticated, user, logout } = useAuth()
   const location = useLocation()
+  const allowed = isAuthenticated && isAdminRole(user?.role)
 
-  if (!isAuthenticated) {
+  useEffect(() => {
+    if (isAuthenticated && !allowed) {
+      logout()
+    }
+  }, [allowed, isAuthenticated, logout])
+
+  if (!allowed) {
     return (
       <Navigate
         to="/login"
@@ -32,6 +42,16 @@ function RequireAuth() {
         state={{ from: `${location.pathname}${location.search}` }}
       />
     )
+  }
+
+  return <Outlet />
+}
+
+function RequireAdmin() {
+  const { user } = useAuth()
+
+  if (!isAdminRole(user?.role)) {
+    return <Navigate to="/" replace />
   }
 
   return <Outlet />
@@ -49,6 +69,8 @@ export default function App() {
   return (
     <Routes>
       <Route path="login" element={<LoginPage />} />
+      <Route path="callback" element={<SsoCallbackPage />} />
+      <Route path="auth/callback" element={<SsoCallbackPage />} />
 
       <Route element={<RequireAuth />}>
         <Route element={<AuthenticatedShell />}>
@@ -86,7 +108,9 @@ export default function App() {
           <Route path="activities" element={<ActivitiesPage />} />
           <Route path="demo" element={<DemoPage />} />
           <Route path="map" element={<MapPage />} />
-          <Route path="admin" element={<AdminPage />} />
+          <Route element={<RequireAdmin />}>
+            <Route path="admin" element={<AdminPage />} />
+          </Route>
 
           <Route path="*" element={<NotFoundPage />} />
         </Route>

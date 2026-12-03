@@ -1,6 +1,11 @@
 # Organization SSO Identity Service
 
-Spring Boot 3.5 / Java 21 standalone OAuth 2.0 and OpenID Connect identity provider for the
+> **Embedded deployment:** This module is now compiled into the GroundOps backend and
+> runs on the GroundOps port (local: `8080`). Do not start this folder as a separate
+> application. The integration contract is documented in
+> [`../docs/SSO_API.md`](../docs/SSO_API.md).
+
+Spring Boot 3.5 / Java 21 OAuth 2.0 and OpenID Connect identity provider for the
 organization. GroundOps employees authenticate with their existing GroundOps username and
 password; OAuth clients, SSO sessions, roles, permissions and audit data live in the SSO
 control-plane database.
@@ -11,10 +16,10 @@ control-plane database.
 Browser / React / Mobile
         |
         v
-SSO Identity Service (port 9000)
+SSO Identity Module (inside the GroundOps backend, port 8080)
   |-- Primary datasource: farmer-db-for-ground-ops
         New sso_* / oauth2_* tables and sso_flyway_schema_history
-  |-- Read-only GroundOps datasource: the same Azure SQL database
+  |-- GroundOps employee lookups (read-only SQL, primary datasource)
         dbo.UserDetails (existing employee identity and legacy password)
 ```
 
@@ -23,8 +28,9 @@ prefixed tables in `dbo`. No existing GroundOps table, row, index or migration h
 modified. The dedicated `sso_flyway_schema_history` table prevents collisions with the
 existing GroundOps `flyway_schema_history`.
 
-The GroundOps employee directory is accessed through a separate read-only Hikari pool. The
-SSO service never writes to `dbo.UserDetails` or other GroundOps business tables.
+The GroundOps employee directory is read through the primary Hikari datasource. The embedded
+SSO module never writes to `dbo.UserDetails` or other GroundOps business tables, and it does
+not open a second connection pool.
 
 ## Existing GroundOps compatibility
 
@@ -44,27 +50,26 @@ Copy `.env.example` to `.env` for local use (never commit `.env`). Required vari
 |---|---|
 | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | `farmer-db-for-ground-ops` control-plane connection (writes only SSO tables) |
 | `FLYWAY_TABLE` | Must be `sso_flyway_schema_history` to avoid the GroundOps history table |
-| `GROUNDOPS_DB_URL` | Same GroundOps Azure SQL JDBC URL (read-only pool) |
-| `GROUNDOPS_DB_USERNAME`, `GROUNDOPS_DB_PASSWORD` | GroundOps SQL login |
-| `SSO_ISSUER` | Public issuer URL, e.g. `https://sso.example.com` |
+| `SSO_ISSUER` | Public issuer URL, e.g. `https://groundops.example.com` |
 | `SSO_SECRETS_MASTER_KEY` | At least 32 characters; encrypts MFA/signing secrets at rest |
 | `SSO_BOOTSTRAP_ADMIN_USERNAME`, `SSO_BOOTSTRAP_ADMIN_PASSWORD` | Initial local SSO administrator |
 | `SSO_GROUNDOPS_CLIENT_SECRET` | Optional bootstrap secret for the GroundOps OIDC client |
 | `CORS_ALLOWED_ORIGINS` | Browser origins allowed to call the OAuth/API endpoints |
 
-The GroundOps connection is created only when `GROUNDOPS_ENABLED=true`, a non-blank URL and a
-non-blank username are configured. It is a separate Hikari pool with `readOnly=true`, a
-validation query and no schema migration.
+GroundOps employee lookups are enabled with `GROUNDOPS_ENABLED=true`. They run read-only SQL
+through the primary datasource; no second Hikari pool is created.
 
 ## Run
 
+This module is embedded into the GroundOps backend. Start the backend instead:
+
 ```powershell
-Copy-Item .env.example .env
-# Fill DB_PASSWORD, GROUNDOPS_DB_PASSWORD, SSO_SECRETS_MASTER_KEY and the admin values.
+Set-Location ..\backend
 powershell -ExecutionPolicy Bypass -File .\start-azure.ps1
 ```
 
-The service listens on `http://localhost:9000` by default.
+The combined service listens on `http://localhost:8080` by default. Do not run this folder's
+`start-azure.ps1` as a separate identity service.
 
 ## Endpoints
 
@@ -91,18 +96,14 @@ SSO session.
 
 ## Tests
 
-```powershell
-# Unit tests
-.\mvnw.cmd test
+The SSO module is tested as part of the GroundOps backend:
 
-# Live Azure read-only connectivity test (optional, requires credentials)
-$env:GROUNDOPS_IT='true'
-$env:GROUNDOPS_DB_USERNAME='groundops_friend'
-$env:GROUNDOPS_DB_PASSWORD='<secret>'
-.\mvnw.cmd verify
+```powershell
+Set-Location ..\backend
+.\mvnw.cmd test
 ```
 
-Live verification performed during implementation:
+Live verification performed during implementation of the module:
 
 - Azure DNS, TCP 1433 and SQL authentication succeeded with TLS certificate validation.
 - 1,224 GroundOps employees discovered in `dbo.UserDetails`; 893 active.

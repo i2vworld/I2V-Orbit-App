@@ -1,31 +1,38 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowRight, Eye, EyeOff } from 'lucide-react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { isAdminRole } from '../auth/roles'
+import { beginSsoLogin } from '../auth/sso'
 import { useAuth } from '../context/AuthContext'
 
-function LoginLandscape() {
-  return <div className="login-background" aria-hidden="true" />
-}
-
 export default function LoginPage() {
-  const { isAuthenticated, login } = useAuth()
+  const { isAuthenticated, user, logout, login } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [ssoSubmitting, setSsoSubmitting] = useState(false)
 
   const requestedPath = location.state?.from
   const destination =
     typeof requestedPath === 'string' &&
     requestedPath.startsWith('/') &&
-    requestedPath !== '/login'
+    requestedPath !== '/login' &&
+    requestedPath !== '/callback'
       ? requestedPath
       : '/'
+  const allowed = isAuthenticated && isAdminRole(user?.role)
 
-  if (isAuthenticated) {
+  useEffect(() => {
+    if (isAuthenticated && !allowed) {
+      logout()
+    }
+  }, [allowed, isAuthenticated, logout])
+
+  if (allowed) {
     return <Navigate to={destination} replace />
   }
 
@@ -34,7 +41,7 @@ export default function LoginPage() {
     setError('')
 
     if (!username.trim() || !password) {
-      setError('Enter your username and password.')
+      setError('Enter your Admin username and password.')
       return
     }
 
@@ -43,16 +50,27 @@ export default function LoginPage() {
       await login(username, password)
       navigate(destination, { replace: true })
     } catch {
-      setError('Invalid username or password.')
+      setError('Invalid Admin username or password.')
       setPassword('')
     } finally {
       setSubmitting(false)
     }
   }
 
+  const handleSsoLogin = async () => {
+    setError('')
+    setSsoSubmitting(true)
+    try {
+      await beginSsoLogin(destination)
+    } catch (ssoError) {
+      setError(ssoError?.message || 'GroundOps SSO could not be started.')
+      setSsoSubmitting(false)
+    }
+  }
+
   return (
     <div className="login-page">
-      <LoginLandscape />
+      <div className="login-background" aria-hidden="true" />
 
       <main className="login-card" aria-labelledby="login-title">
         <div className="login-lockup" aria-label="i2v GroundOps">
@@ -64,15 +82,37 @@ export default function LoginPage() {
         <div className="login-heading">
           <span className="login-kicker">FIELD OPERATIONS PLATFORM</span>
           <h1 id="login-title">Welcome back</h1>
-          <p className="login-subtitle">Sign in to continue to your workspace.</p>
+          <p className="login-subtitle">
+            Sign in with GroundOps SSO, or use an Admin username and password.
+          </p>
+        </div>
+
+        {error ? (
+          <p className="login-callback-error" role="alert" aria-live="polite">
+            {error}
+          </p>
+        ) : null}
+
+        <button
+          type="button"
+          className="login-button login-sso-button"
+          onClick={handleSsoLogin}
+          disabled={ssoSubmitting}
+        >
+          {ssoSubmitting ? 'Connecting to SSO…' : (
+            <>Sign in with GroundOps SSO <ArrowRight size={17} aria-hidden="true" /></>
+          )}
+        </button>
+
+        <div className="login-divider" aria-hidden="true">
+          <span>or use an Admin username</span>
         </div>
 
         <form className="login-form" onSubmit={handleSubmit} noValidate>
           <div className={`login-field ${error ? 'has-error' : ''}`}>
-            <label htmlFor="login-username">Username <span>*</span></label>
+            <label htmlFor="username">Username <span>*</span></label>
             <input
-              id="login-username"
-              name="username"
+              id="username"
               type="text"
               autoComplete="username"
               autoCapitalize="none"
@@ -86,10 +126,9 @@ export default function LoginPage() {
           </div>
 
           <div className={`login-field login-password-field ${error ? 'has-error' : ''}`}>
-            <label htmlFor="login-password">Password <span>*</span></label>
+            <label htmlFor="password">Password <span>*</span></label>
             <input
-              id="login-password"
-              name="password"
+              id="password"
               type={showPassword ? 'text' : 'password'}
               autoComplete="current-password"
               value={password}
@@ -109,17 +148,18 @@ export default function LoginPage() {
             </button>
           </div>
 
-          {error ? (
-            <p className="login-error" role="alert" aria-live="polite">
-              {error}
-            </p>
-          ) : null}
-
-          <button type="submit" className="login-button">
+          <button
+            type="submit"
+            className="login-button login-button-secondary"
+            disabled={submitting}
+          >
             {submitting ? 'Signing in…' : <>Sign in <ArrowRight size={17} aria-hidden="true" /></>}
           </button>
         </form>
 
+        <p className="login-subtitle login-admin-note">
+          GroundOps attendance access is limited to Admin and Administrator roles.
+        </p>
       </main>
     </div>
   )

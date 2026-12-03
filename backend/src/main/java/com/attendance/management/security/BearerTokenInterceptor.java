@@ -10,11 +10,13 @@ import org.springframework.web.servlet.HandlerInterceptor;
 
 import java.io.IOException;
 import java.net.URI;
+import java.util.Locale;
 
 /** Protects API calls with the JWT returned by /api/auth/login. */
 public class BearerTokenInterceptor implements HandlerInterceptor {
 
     private static final String LOGIN_PATH = "/api/auth/login";
+    private static final String SSO_EXCHANGE_PATH = "/api/auth/sso/exchange";
 
     private final JwtService jwtService;
     private final ObjectMapper objectMapper;
@@ -30,7 +32,8 @@ public class BearerTokenInterceptor implements HandlerInterceptor {
             HttpServletResponse response,
             Object handler) throws IOException {
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())
-                || LOGIN_PATH.equals(request.getRequestURI())) {
+                || LOGIN_PATH.equals(request.getRequestURI())
+                || SSO_EXCHANGE_PATH.equals(request.getRequestURI())) {
             return true;
         }
 
@@ -45,13 +48,28 @@ public class BearerTokenInterceptor implements HandlerInterceptor {
         }
 
         String authorization = request.getHeader(HttpHeaders.AUTHORIZATION);
-        if (authorization != null && authorization.regionMatches(true, 0, "Bearer ", 0, 7)
-                && jwtService.isValid(authorization.substring(7).trim())) {
-            return true;
+        if (authorization != null && authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
+            String token = authorization.substring(7).trim();
+            if (jwtService.isValid(token)) {
+                if (!isAdministrator(jwtService.roleOf(token))) {
+                    writeProblem(response, HttpStatus.FORBIDDEN,
+                            "Administrator role is required for the GroundOps workspace.");
+                    return false;
+                }
+                return true;
+            }
         }
 
         writeProblem(response, HttpStatus.UNAUTHORIZED, "A valid Bearer token is required.");
         return false;
+    }
+
+    private static boolean isAdministrator(String role) {
+        if (role == null) {
+            return false;
+        }
+        String normalized = role.trim().toLowerCase(Locale.ROOT);
+        return normalized.equals("admin") || normalized.equals("administrator");
     }
 
     private void writeProblem(
@@ -61,9 +79,11 @@ public class BearerTokenInterceptor implements HandlerInterceptor {
         response.setStatus(status.value());
         response.setContentType("application/problem+json");
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
-        problem.setTitle(status == HttpStatus.UNAUTHORIZED
-                ? "Unauthorized"
-                : "Authentication not configured");
+        problem.setTitle(switch (status) {
+            case UNAUTHORIZED -> "Unauthorized";
+            case FORBIDDEN -> "Forbidden";
+            default -> "Authentication not configured";
+        });
         problem.setType(URI.create("https://attendance.local/problems/" + status.value()));
         objectMapper.writeValue(response.getOutputStream(), problem);
     }
