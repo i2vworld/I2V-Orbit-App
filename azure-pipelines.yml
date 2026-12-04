@@ -51,9 +51,15 @@ steps:
     workingDirectory: '$(Build.SourcesDirectory)/frontend'
     displayName: 'Build React Frontend'
 
-  # Copy React files into Spring Boot static resources
+  # Copy React files into Spring Boot static resources.
+  # Preserve the backend SSO login assets before replacing the static folder.
   - script: |
       set -e
+
+      SSO_STATIC_BACKUP="$(Agent.TempDirectory)/groundops-sso-static"
+      rm -rf "$SSO_STATIC_BACKUP"
+      mkdir -p "$SSO_STATIC_BACKUP"
+      cp -a src/main/resources/static/. "$SSO_STATIC_BACKUP/"
 
       echo "Prepare Spring Boot static folder:"
       rm -rf src/main/resources/static
@@ -62,8 +68,16 @@ steps:
       echo "Copy React build:"
       cp -a "$(Build.SourcesDirectory)/frontend/dist/." src/main/resources/static/
 
-      echo "Verify copied frontend:"
+      echo "Restore backend SSO static assets:"
+      mkdir -p src/main/resources/static/css src/main/resources/static/js
+      cp -a "$SSO_STATIC_BACKUP/css/." src/main/resources/static/css/
+      cp -a "$SSO_STATIC_BACKUP/js/." src/main/resources/static/js/
+
+      echo "Verify copied frontend and SSO assets:"
       test -f src/main/resources/static/index.html
+      test -f src/main/resources/static/css/login.css
+      test -f src/main/resources/static/css/sso.css
+      test -f src/main/resources/static/js/login.js
       find src/main/resources/static -maxdepth 2 -type f | head -40
     workingDirectory: '$(Build.SourcesDirectory)/backend'
     displayName: 'Copy Frontend into Spring Boot'
