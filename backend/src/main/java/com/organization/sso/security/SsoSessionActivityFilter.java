@@ -39,7 +39,7 @@ public class SsoSessionActivityFilter extends OncePerRequestFilter {
                     if (sessionId == null) {
                         httpSession.invalidate();
                         SecurityContextHolder.clearContext();
-                        response.sendRedirect("/login?expired");
+                        response.sendRedirect("/sso/login?expired");
                         return;
                     }
                     Optional<SsoSession> active = sessionService.touch(sessionId);
@@ -47,7 +47,7 @@ public class SsoSessionActivityFilter extends OncePerRequestFilter {
                         httpSession.invalidate();
                         SecurityContextHolder.clearContext();
                         if (wantsHtml(request)) {
-                            response.sendRedirect("/login?expired");
+                            response.sendRedirect("/sso/login?expired");
                         } else {
                             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                         }

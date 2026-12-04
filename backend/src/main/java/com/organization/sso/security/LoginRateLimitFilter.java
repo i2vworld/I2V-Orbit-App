@@ -23,7 +23,7 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
             return true;
         }
         String path = request.getRequestURI();
-        return !("/login".equals(path) || "/mfa".equals(path) || "/mfa/setup".equals(path));
+        return !("/sso/login".equals(path) || "/mfa".equals(path) || "/mfa/setup".equals(path));
     }
 
     @Override
@@ -31,8 +31,8 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
                                     FilterChain filterChain) throws ServletException, IOException {
         String key = request.getRequestURI() + ":" + IpUtils.clientIp(request);
         if (!rateLimitService.allow(key)) {
-            if ("/login".equals(request.getRequestURI())) {
-                response.sendRedirect("/login?ratelimited");
+            if ("/sso/login".equals(request.getRequestURI())) {
+                response.sendRedirect("/sso/login?ratelimited");
             } else {
                 response.setStatus(429);
                 response.setContentType("text/plain;charset=UTF-8");

@@ -17,7 +17,9 @@ A multi-module GroundOps operations system—not an attendance-only application.
 
 | Route | Page |
 |---|---|
-| `/login` | GroundOps Admin sign-in |
+| `/login` | GroundOps admin sign-in (React) |
+| `/sso/login` | Central SSO sign-in form |
+| `/sso` | SSO account page |
 | `/` | Home overview |
 | `/attendance` | Daily attendance and hierarchy |
 | `/attendance/corrections` | Attendance correction queue |
@@ -64,7 +66,7 @@ For the embedded SSO control plane, open `http://localhost:8080/swagger-ui/index
 The SSO / OIDC provider runs inside this backend on the same port and datasource as
 GroundOps. There is no separate identity-service process to deploy.
 
-- SSO sign-in page: `http://localhost:8080/login`
+- SSO sign-in page: `http://localhost:8080/sso/login`
 - Discovery: `http://localhost:8080/.well-known/openid-configuration`
 - SSO Swagger group: `http://localhost:8080/swagger-ui/index.html?urls.primaryName=sso`
 - SSO OpenAPI JSON: `http://localhost:8080/v3/api-docs/sso`

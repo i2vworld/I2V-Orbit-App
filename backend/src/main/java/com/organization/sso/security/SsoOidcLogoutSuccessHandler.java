@@ -33,7 +33,7 @@ public class SsoOidcLogoutSuccessHandler implements AuthenticationSuccessHandler
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
                                         Authentication authentication) throws IOException {
-        String redirect = "/login?logout";
+        String redirect = "/sso/login?logout";
         String state = null;
         UUID userId = null;
         if (authentication instanceof OidcLogoutAuthenticationToken token) {

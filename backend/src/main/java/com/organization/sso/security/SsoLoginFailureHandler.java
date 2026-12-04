@@ -16,7 +16,7 @@ public class SsoLoginFailureHandler extends SimpleUrlAuthenticationFailureHandle
 
     public SsoLoginFailureHandler(LoginAttemptService loginAttemptService) {
         this.loginAttemptService = loginAttemptService;
-        setDefaultFailureUrl("/login?error");
+        setDefaultFailureUrl("/sso/login?error");
     }
 
     @Override

@@ -40,7 +40,7 @@ public class MfaPageController {
     public String challenge(HttpServletRequest request, Model model) {
         SsoUserPrincipal principal = principal();
         if (principal == null) {
-            return "redirect:/login";
+            return "redirect:/sso/login";
         }
         HttpSession session = request.getSession(false);
         if (session != null && Boolean.TRUE.equals(
@@ -58,7 +58,7 @@ public class MfaPageController {
                          HttpServletResponse response, Model model) {
         SsoUserPrincipal principal = principal();
         if (principal == null) {
-            return "redirect:/login";
+            return "redirect:/sso/login";
         }
         MfaService.VerificationResult result = mfaService.verify(principal.getUserId(), code, request);
         if (result == MfaService.VerificationResult.SUCCESS) {
@@ -76,7 +76,7 @@ public class MfaPageController {
     public String setup(HttpServletRequest request, Model model) {
         SsoUserPrincipal principal = principal();
         if (principal == null) {
-            return "redirect:/login";
+            return "redirect:/sso/login";
         }
         MfaService.MfaStatus status = mfaService.status(principal.getUserId());
         if (status.enabled() && !isPending(request)) {
@@ -94,7 +94,7 @@ public class MfaPageController {
                                HttpServletResponse response, Model model) {
         SsoUserPrincipal principal = principal();
         if (principal == null) {
-            return "redirect:/login";
+            return "redirect:/sso/login";
         }
         try {
             List<String> codes = mfaService.confirmEnrollment(principal.getUserId(), code, request);

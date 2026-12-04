@@ -77,8 +77,8 @@ The response must contain:
 
 Then verify:
 
-1. Normal Admin login at `/login`.
-2. SSO Admin login with the `Admin` account.
+1. Normal Admin login at the React `/login` page.
+2. SSO Admin login at `/sso/login` with the `Admin` account.
 3. Redirect back to `/callback` and access to the attendance workspace.
 4. One external test application using its own registered callback.
 5. Expense workspace and `/expense`.

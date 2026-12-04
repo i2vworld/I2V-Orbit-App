@@ -131,7 +131,7 @@ public class SecurityConfig {
                                 .userInfoEndpoint(userInfo -> userInfo.userInfoMapper(oidcUserInfoMapper))))
                 .authorizeHttpRequests(authorize -> authorize.anyRequest().authenticated())
                 .exceptionHandling(exceptions -> exceptions.defaultAuthenticationEntryPointFor(
-                        new LoginUrlAuthenticationEntryPoint("/login"),
+                        new LoginUrlAuthenticationEntryPoint("/sso/login"),
                         new MediaTypeRequestMatcher(MediaType.TEXT_HTML)))
                 .oauth2ResourceServer(resourceServer -> resourceServer
                         .jwt(jwt -> jwt.decoder(jwtDecoder)
@@ -189,7 +189,7 @@ public class SecurityConfig {
             LoginRateLimitFilter loginRateLimitFilter,
             SessionAuthenticationStrategy sessionAuthenticationStrategy,
             GroundOpsAuthenticationProvider groundOpsAuthenticationProvider) throws Exception {
-        http.securityMatcher("/", "/login", "/logout", "/reset-password",
+        http.securityMatcher("/sso", "/sso/**", "/logout", "/reset-password",
                         "/mfa", "/mfa/**", "/css/**", "/js/**", "/images/**",
                         "/favicon.ico", "/error", "/webjars/**",
                         "/actuator/health", "/actuator/health/**",
@@ -198,14 +198,15 @@ public class SecurityConfig {
                 .csrf(Customizer.withDefaults())
                 .cors(Customizer.withDefaults())
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/login", "/error", "/css/**", "/js/**", "/images/**",
-                                "/favicon.ico", "/reset-password",
+                        .requestMatchers("/sso/login", "/sso/reset-password",
+                                "/reset-password", "/error", "/css/**", "/js/**", "/images/**",
+                                "/favicon.ico",
                                 "/actuator/health", "/actuator/health/**",
                                 "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                         .anyRequest().authenticated())
                 .formLogin(form -> form
-                        .loginPage("/login")
-                        .loginProcessingUrl("/login")
+                        .loginPage("/sso/login")
+                        .loginProcessingUrl("/sso/login")
                         .usernameParameter("username")
                         .passwordParameter("password")
                         .successHandler(loginSuccessHandler)
@@ -215,7 +216,7 @@ public class SecurityConfig {
                         .logoutUrl("/logout")
                         .addLogoutHandler(logoutHandler)
                         .addLogoutHandler(new SecurityContextLogoutHandler())
-                        .logoutSuccessUrl("/login?logout")
+                        .logoutSuccessUrl("/sso/login?logout")
                         .invalidateHttpSession(true)
                         .clearAuthentication(true)
                         .deleteCookies("SSO_SESSION"))
@@ -229,7 +230,7 @@ public class SecurityConfig {
                                         + "script-src 'self'; frame-ancestors 'none'; base-uri 'self'; "
                                         + "form-action 'self'")))
                 .exceptionHandling(exceptions -> exceptions
-                        .authenticationEntryPoint(new LoginUrlAuthenticationEntryPoint("/login")));
+                        .authenticationEntryPoint(new LoginUrlAuthenticationEntryPoint("/sso/login")));
 
         http.addFilterAfter(sessionActivityFilter, SecurityContextHolderFilter.class);
         http.addFilterBefore(loginRateLimitFilter, UsernamePasswordAuthenticationFilter.class);

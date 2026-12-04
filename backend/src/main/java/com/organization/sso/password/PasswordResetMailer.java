@@ -30,7 +30,7 @@ public class PasswordResetMailer {
             log.warn("Password reset email was not sent because SMTP is not configured or the user has no email.");
             return false;
         }
-        String resetUrl = properties.getIssuer() + "/reset-password?token=" + resetToken;
+        String resetUrl = properties.getIssuer() + "/sso/reset-password?token=" + resetToken;
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(properties.getMail().getFrom());
         message.setTo(recipient);

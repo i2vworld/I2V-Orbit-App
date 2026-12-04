@@ -38,7 +38,7 @@
             You have signed out.
         </div>
 
-        <form class="login-form" method="post" th:action="@{/login}" autocomplete="off">
+        <form class="login-form" method="post" th:action="@{/sso/login}" autocomplete="off">
             <div class="login-field" th:classappend="${param.error != null} ? ' has-error' : ''">
                 <label for="username">Username <span>*</span></label>
                 <input id="username"

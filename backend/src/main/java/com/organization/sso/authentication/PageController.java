@@ -28,17 +28,17 @@ public class PageController {
         this.currentUser = currentUser;
     }
 
-    @GetMapping("/login")
+    @GetMapping("/sso/login")
     public String login() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null && authentication.isAuthenticated()
                 && !(authentication instanceof AnonymousAuthenticationToken)) {
-            return "redirect:/";
+            return "redirect:/sso";
         }
         return "login";
     }
 
-    @GetMapping("/")
+    @GetMapping("/sso")
     public String home(Model model) {
         var user = userService.get(currentUser.userId());
         model.addAttribute("user", user);
@@ -46,13 +46,13 @@ public class PageController {
         return "home";
     }
 
-    @GetMapping("/reset-password")
+    @GetMapping({"/sso/reset-password", "/reset-password"})
     public String resetPasswordPage(@RequestParam(required = false) String token, Model model) {
         model.addAttribute("token", token == null ? "" : token);
         return "reset-password";
     }
 
-    @PostMapping("/reset-password")
+    @PostMapping({"/sso/reset-password", "/reset-password"})
     public String resetPassword(@RequestParam String token,
                                 @RequestParam String newPassword,
                                 @RequestParam String confirmPassword,

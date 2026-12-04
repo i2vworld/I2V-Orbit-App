@@ -63,7 +63,7 @@ registered `http://localhost:5173/callback` redirect URI. See
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| GET | `/oauth2/authorize` | Authorization Code flow; redirects to `/login` when no SSO session exists |
+| GET | `/oauth2/authorize` | Authorization Code flow; redirects to `/sso/login` when no SSO session exists |
 | POST | `/oauth2/token` | Exchange authorization code or refresh token |
 | GET | `/oauth2/jwks` | Public signing keys |
 | POST | `/oauth2/revoke` | Revoke an access or refresh token |
@@ -76,11 +76,11 @@ Browser login pages (used by the authorization flow):
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| GET/POST | `/login` | SSO sign-in form |
+| GET/POST | `/sso/login` | SSO sign-in form |
 | POST | `/logout` | Local SSO session logout |
 | GET/POST | `/mfa` | TOTP verification |
 | GET/POST | `/mfa/setup` | TOTP enrollment |
-| GET/POST | `/reset-password` | Password reset form |
+| GET/POST | `/sso/reset-password` | Password reset form |
 
 ### Supported client types
 
@@ -218,7 +218,7 @@ production.
   &code_challenge_method=S256
 ```
 
-If the browser has no SSO session, the user is sent to `/login`. After sign-in (and
+If the browser has no SSO session, the user is sent to `/sso/login`. After sign-in (and
 MFA if required), the browser is redirected back to the exact registered redirect URI
 with `code` and `state`.
 
@@ -406,7 +406,7 @@ workspace are restricted to the `Admin` / `Administrator` roles. The website log
 therefore offers two paths: GroundOps Admin SSO and a normal Admin username/password
 form. Both paths produce the same restricted GroundOps session. The login endpoint is
 intentionally in the **GroundOps Attendance API** Swagger group, not the SSO group. The
-SSO browser login is the `/login` page, and the OIDC protocol endpoints are not Swagger
+SSO browser login is the `/sso/login` page, and the OIDC protocol endpoints are not Swagger
 operations.
 
 The GroundOps React website uses an internal backend-for-frontend exchange at
@@ -421,7 +421,7 @@ The embedded SSO control plane is isolated under:
 - `/.well-known/**`
 - `/userinfo`
 - `/connect/**`
-- `/login`, `/logout`, `/mfa/**`, `/reset-password`
+- `/sso/login`, `/login` (React), `/logout`, `/mfa/**`, `/sso/reset-password`
 
 This means adding SSO does not change the authentication contract of the existing
 attendance, activity, demo, admin or expense endpoints.
