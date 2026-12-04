@@ -70,6 +70,8 @@ GroundOps. There is no separate identity-service process to deploy.
 - Discovery: `http://localhost:8080/.well-known/openid-configuration`
 - SSO Swagger group: `http://localhost:8080/swagger-ui/index.html?urls.primaryName=sso`
 - SSO OpenAPI JSON: `http://localhost:8080/v3/api-docs/sso`
+- Application integration guide: [`docs/SSO_INTEGRATION_GUIDE.md`](docs/SSO_INTEGRATION_GUIDE.md)
+- SSO administrator guide: [`docs/SSO_ADMIN_GUIDE.md`](docs/SSO_ADMIN_GUIDE.md)
 - Full integration contract: [`docs/SSO_API.md`](docs/SSO_API.md)
 
 The React website SSO settings are `VITE_SSO_ISSUER`, `VITE_SSO_CLIENT_ID` and
