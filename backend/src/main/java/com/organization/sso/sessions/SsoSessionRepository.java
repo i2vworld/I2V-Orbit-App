@@ -17,6 +17,19 @@ public interface SsoSessionRepository extends JpaRepository<SsoSession, UUID>, J
 
     Optional<SsoSession> findBySpringSessionId(String springSessionId);
 
+    /**
+     * Serializes session creation for the same HTTP session ID inside the
+     * current SQL transaction. The range lock also protects the "no row yet"
+     * case, so two concurrent login completions cannot insert the same
+     * spring_session_id.
+     */
+    @Query(value = """
+            SELECT * FROM dbo.sso_sessions WITH (UPDLOCK, HOLDLOCK)
+            WHERE spring_session_id = :springSessionId
+            """, nativeQuery = true)
+    Optional<SsoSession> findBySpringSessionIdForUpdate(
+            @Param("springSessionId") String springSessionId);
+
     Optional<SsoSession> findBySpringSessionIdAndRevokedAtIsNull(String springSessionId);
 
     List<SsoSession> findByUserIdAndRevokedAtIsNullOrderByCreatedAtDesc(UUID userId);

@@ -56,16 +56,49 @@ public class SsoSessionService {
     @Transactional
     public SsoSession create(HttpServletRequest request, SsoUserPrincipal principal) {
         HttpSession httpSession = request.getSession(true);
-        Object existingId = httpSession.getAttribute(SESSION_ATTRIBUTE);
-        if (existingId != null) {
-            Optional<SsoSession> existing = repository.findById(UUID.fromString(existingId.toString()));
-            if (existing.isPresent() && existing.get().isActive(now())
-                    && existing.get().getUserId().equals(principal.getUserId())) {
-                return existing.get();
+        String sessionId = httpSession.getId();
+
+        // Lock the current HTTP session ID before looking for its SSO row.
+        // UPDLOCK/HOLDLOCK also blocks a second transaction trying to insert
+        // the same new session ID, so the unique constraint is never raced.
+        SsoSession existing = repository.findBySpringSessionIdForUpdate(sessionId).orElse(null);
+        OffsetDateTime now = now();
+        if (existing != null) {
+            if (existing.isActive(now)
+                    && existing.getUserId().equals(principal.getUserId())) {
+                restoreSessionAttributes(httpSession, existing, principal);
+                return existing;
+            }
+
+            // Keep the expired/revoked/other-user row intact. It owns the old
+            // unique session ID, so move this authenticated HTTP session to a
+            // fresh servlet session ID before inserting the replacement row.
+            httpSession.removeAttribute(SESSION_ATTRIBUTE);
+            sessionId = request.changeSessionId();
+            HttpSession changedSession = request.getSession(false);
+            if (changedSession == null || !sessionId.equals(changedSession.getId())) {
+                throw new IllegalStateException("Could not rotate the SSO HTTP session ID.");
+            }
+            httpSession = changedSession;
+
+            // Normally this is empty, but check the fresh ID in the same
+            // transaction in case the servlet container reused it.
+            existing = repository.findBySpringSessionIdForUpdate(sessionId).orElse(null);
+            if (existing != null
+                    && existing.isActive(now)
+                    && existing.getUserId().equals(principal.getUserId())) {
+                restoreSessionAttributes(httpSession, existing, principal);
+                return existing;
             }
         }
 
-        OffsetDateTime now = now();
+        return createNewSession(request, httpSession, principal, now);
+    }
+
+    private SsoSession createNewSession(HttpServletRequest request,
+                                        HttpSession httpSession,
+                                        SsoUserPrincipal principal,
+                                        OffsetDateTime now) {
         Duration idle = Duration.ofMinutes(Math.max(1, policyService.intValue(
                 SecurityPolicyService.SESSION_IDLE_MINUTES,
                 (int) properties.getSecurity().getSession().getIdleTimeout().toMinutes())));
@@ -88,10 +121,16 @@ public class SsoSessionService {
         session.setExpiresAt(now.plus(absolute));
         session = repository.save(session);
 
-        httpSession.setAttribute(SESSION_ATTRIBUTE, session.getId().toString());
-        httpSession.setAttribute(AUTHENTICATED_USER_ATTRIBUTE, principal.getUserId().toString());
+        restoreSessionAttributes(httpSession, session, principal);
         httpSession.setMaxInactiveInterval((int) Math.min(Integer.MAX_VALUE, absolute.toSeconds()));
         return session;
+    }
+
+    private void restoreSessionAttributes(HttpSession httpSession,
+                                          SsoSession session,
+                                          SsoUserPrincipal principal) {
+        httpSession.setAttribute(SESSION_ATTRIBUTE, session.getId().toString());
+        httpSession.setAttribute(AUTHENTICATED_USER_ATTRIBUTE, principal.getUserId().toString());
     }
 
     @Transactional(readOnly = true)
