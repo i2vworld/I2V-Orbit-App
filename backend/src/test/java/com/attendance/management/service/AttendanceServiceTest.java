@@ -6,8 +6,10 @@ import com.attendance.management.dto.AttendanceSummaryDto;
 import com.attendance.management.dto.HierarchyNodeDto;
 import com.attendance.management.dto.PageResponse;
 import com.attendance.management.entity.AttendanceRecord;
+import com.attendance.management.entity.UserDetails;
 import com.attendance.management.exception.InvalidFilterException;
 import com.attendance.management.repository.AttendanceRepository;
+import com.attendance.management.repository.UserDetailsRepository;
 import com.attendance.management.repository.projection.HierarchyNameProjection;
 import com.attendance.management.repository.projection.HierarchyStatsProjection;
 import com.attendance.management.repository.projection.MetaProjection;
@@ -39,12 +41,16 @@ class AttendanceServiceTest {
     @Mock
     private AttendanceRepository repository;
 
+    @Mock
+    private UserDetailsRepository userDetailsRepository;
+
     private AttendanceService service;
 
     @BeforeEach
     void setUp() {
         service = new AttendanceService(
                 repository,
+                userDetailsRepository,
                 new AttendanceStatusClassifier(),
                 new SnapshotCache(new ObjectMapper(), "", 300_000L, 40));
     }
@@ -163,6 +169,37 @@ class AttendanceServiceTest {
         assertThat(summary.presentPercent()).isEqualTo(57);
         assertThat(summary.statusBreakdown()).extracting(item -> item.category())
                 .contains("present", "in_progress", "half_day", "absent", "not_marked", "unknown");
+    }
+
+    @Test
+    void recordsUseDirectoryNameWhenAttendanceFirstNameIsMissing() {
+        AttendanceRecord record = org.mockito.Mockito.mock(AttendanceRecord.class);
+        when(record.getId()).thenReturn("directory-name-1");
+        when(record.getUserName()).thenReturn("1WZ013");
+        when(record.getUserFirstName()).thenReturn(null);
+        when(record.getAttendanceDate()).thenReturn(LATEST);
+        when(record.getAttendanceStatus()).thenReturn("StartedWork");
+
+        UserDetails directoryUser = org.mockito.Mockito.mock(UserDetails.class);
+        when(directoryUser.getUserName()).thenReturn("1WZ013");
+        when(directoryUser.getFirstName()).thenReturn("Vijayalaxmi");
+        when(directoryUser.getLastName()).thenReturn("Bagale");
+        when(userDetailsRepository.findByUserNameIn(any()))
+                .thenReturn(List.of(directoryUser));
+
+        when(repository.findAll(any(Specification.class), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(record), PageRequest.of(0, 20), 1));
+
+        PageResponse<AttendanceRecordDto> response = service.getRecords(
+                null, null, null, false, null, null,
+                LocalDate.of(2026, 9, 29),
+                LocalDate.of(2026, 9, 29),
+                0,
+                20);
+
+        assertThat(response.content().getFirst().employeeName())
+                .isEqualTo("Vijayalaxmi Bagale");
+        assertThat(response.content().getFirst().employeeId()).isEqualTo("1WZ013");
     }
 
     @Test

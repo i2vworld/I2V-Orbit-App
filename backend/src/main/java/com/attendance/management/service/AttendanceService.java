@@ -8,8 +8,10 @@ import com.attendance.management.dto.PageResponse;
 import com.attendance.management.dto.StatusCountDto;
 import com.attendance.management.dto.StatusOptionDto;
 import com.attendance.management.entity.AttendanceRecord;
+import com.attendance.management.entity.UserDetails;
 import com.attendance.management.exception.InvalidFilterException;
 import com.attendance.management.repository.AttendanceRepository;
+import com.attendance.management.repository.UserDetailsRepository;
 import com.attendance.management.repository.projection.HierarchyNameProjection;
 import com.attendance.management.repository.projection.HierarchyStatsProjection;
 import com.attendance.management.repository.projection.MetaProjection;
@@ -36,9 +38,11 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 @Service
 @Transactional(readOnly = true)
@@ -52,6 +56,7 @@ public class AttendanceService {
     private static final String META_KEY = "attendance-meta";
 
     private final AttendanceRepository repository;
+    private final UserDetailsRepository userDetailsRepository;
     private final AttendanceStatusClassifier classifier;
     private final SnapshotCache snapshotCache;
     private final JavaType metaType;
@@ -60,9 +65,11 @@ public class AttendanceService {
     private final JavaType recordsPageType;
 
     public AttendanceService(AttendanceRepository repository,
+                             UserDetailsRepository userDetailsRepository,
                              AttendanceStatusClassifier classifier,
                              SnapshotCache snapshotCache) {
         this.repository = repository;
+        this.userDetailsRepository = userDetailsRepository;
         this.classifier = classifier;
         this.snapshotCache = snapshotCache;
         this.metaType = snapshotCache.type(AttendanceMetaDto.class);
@@ -244,8 +251,10 @@ public class AttendanceService {
                         Sort.Order.asc("userName"),
                         Sort.Order.asc("id")));
 
-        Page<AttendanceRecordDto> result = repository.findAll(specification, pageable)
-                .map(this::toRecordDto);
+        Page<AttendanceRecord> records = repository.findAll(specification, pageable);
+        Map<String, String> directoryNames = loadDirectoryNames(records.getContent());
+        Page<AttendanceRecordDto> result = records
+                .map(record -> toRecordDto(record, directoryNames));
         return PageResponse.from(result);
     }
 
@@ -451,7 +460,7 @@ public class AttendanceService {
             int page,
             int size) {
         return String.join(KEY_SEPARATOR,
-                "attendance-records-v2",
+                "attendance-records-v3",
                 range.start().toString(),
                 range.end().toString(),
                 keyValue(unitId),
@@ -572,16 +581,61 @@ public class AttendanceService {
                 .thenComparing(StatusAccumulator::label, String.CASE_INSENSITIVE_ORDER);
     }
 
-    private AttendanceRecordDto toRecordDto(AttendanceRecord record) {
+    private Map<String, String> loadDirectoryNames(List<AttendanceRecord> records) {
+        Set<String> missingNames = new LinkedHashSet<>();
+        for (AttendanceRecord record : records) {
+            if (blankToNull(record.getUserFirstName()) == null) {
+                String username = blankToNull(record.getUserName());
+                if (username != null) {
+                    missingNames.add(username);
+                }
+            }
+        }
+        if (missingNames.isEmpty()) {
+            return Map.of();
+        }
+
+        Map<String, String> names = new LinkedHashMap<>();
+        for (UserDetails user : userDetailsRepository.findByUserNameIn(missingNames)) {
+            String username = blankToNull(user.getUserName());
+            String fullName = fullName(user.getFirstName(), user.getLastName());
+            if (username != null && fullName != null) {
+                names.put(username.toLowerCase(Locale.ROOT), fullName);
+            }
+        }
+        return names;
+    }
+
+    private String fullName(String firstName, String lastName) {
+        String first = blankToNull(firstName);
+        String last = blankToNull(lastName);
+        if (first == null && last == null) {
+            return null;
+        }
+        if (first == null) {
+            return last;
+        }
+        if (last == null) {
+            return first;
+        }
+        return first + " " + last;
+    }
+
+    private AttendanceRecordDto toRecordDto(AttendanceRecord record,
+                                            Map<String, String> directoryNames) {
         Category category = classifier.categorize(record.getAttendanceStatus());
+        String username = blankToNull(record.getUserName());
         String employeeName = blankToNull(record.getUserFirstName());
+        if (employeeName == null && username != null) {
+            employeeName = directoryNames.get(username.toLowerCase(Locale.ROOT));
+        }
         if (employeeName == null) {
-            employeeName = blankToNull(record.getUserName());
+            employeeName = username;
         }
 
         return new AttendanceRecordDto(
                 record.getId(),
-                blankToNull(record.getUserName()),
+                username,
                 employeeName,
                 parseDate(record.getAttendanceDate()),
                 blankToNull(record.getAttendanceStatus()),
