@@ -22,7 +22,7 @@ public class GroundOpsIntegrationConfig {
     }
 
     @Bean
-    @ConditionalOnExpression("'${app.groundops.enabled:true}' == 'true'")
+    @ConditionalOnExpression("'${app.groundops.enabled:true}' == 'true' and '${app.groundops.health-enabled:false}' == 'true'")
     public HealthIndicator groundOpsHealthIndicator(GroundOpsIdentityProvider identityProvider) {
         return new GroundOpsHealthIndicator(identityProvider);
     }
