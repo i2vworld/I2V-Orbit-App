@@ -1,20 +1,24 @@
 import { createContext, useContext } from 'react'
 import { useLocation } from 'react-router-dom'
+import { isAdminRole } from '../auth/roles'
 import { attendanceApi } from '../api/client'
+import { useAuth } from './AuthContext'
 import { useApiQuery } from '../hooks/useApiQuery'
 
 const MetaContext = createContext(null)
 
 export function MetaProvider({ children }) {
   const { pathname } = useLocation()
+  const { user } = useAuth()
   const route = pathname.replace(/\/+$/, '') || '/'
   // Attendance metadata scans a large, unindexed table. Only fetch it on
   // screens that actually need its date range; don't make every module,
   // placeholder and Admin catalog wait for it during app boot.
   const needsMeta =
-    route === '/' ||
-    route === '/attendance' ||
-    route === '/attendance/night-halt'
+    isAdminRole(user?.role) &&
+    (route === '/' ||
+      route === '/attendance' ||
+      route === '/attendance/night-halt')
   const query = useApiQuery((signal) => attendanceApi.meta(signal), [], {
     enabled: needsMeta,
   })

@@ -17,7 +17,9 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import ErrorState from '../components/ErrorState'
+import { isAdminRole } from '../auth/roles'
 import { activitiesApi, attendanceApi } from '../api/client'
+import { useAuth } from '../context/AuthContext'
 import { useMeta } from '../context/MetaContext'
 import { useApiQuery } from '../hooks/useApiQuery'
 import { formatDate, formatNumber, formatPercent } from '../utils/format'
@@ -87,6 +89,8 @@ function StatCard({ icon: Icon, label, value, note, tone, loading }) {
 }
 
 export default function HomePage() {
+  const { user } = useAuth()
+  const canViewAttendance = isAdminRole(user?.role)
   const { meta, loading: metaLoading, error: metaError, reload: reloadMeta } = useMeta()
   const activityMetaQuery = useApiQuery((signal) => activitiesApi.meta(signal), [])
   const activityMeta = activityMetaQuery.data
@@ -94,9 +98,109 @@ export default function HomePage() {
   const summaryQuery = useApiQuery(
     (signal) => attendanceApi.summary({}, signal),
     [],
+    { enabled: canViewAttendance },
   )
   const summary = summaryQuery.data
   const presentPercent = summary?.presentPercent || 0
+  const visibleModules = LIVE_MODULES.filter(
+    (module) => canViewAttendance || (module.to !== '/attendance' && module.to !== '/admin'),
+  )
+
+  if (!canViewAttendance) {
+    return (
+      <div className="home-overview">
+        <section className="home-hero-v2">
+          <div className="home-hero-copy">
+            <span className="home-kicker"><span /> GroundOps field operations</span>
+            <h1>
+              Welcome to
+              <br />
+              <em>GroundOps.</em>
+            </h1>
+            <p>
+              You are signed in with your employee account. Choose a workspace module
+              available to you from the sidebar.
+            </p>
+            <div className="home-hero-actions">
+              <Link to="/activities" className="home-primary-link">
+                Explore activities <ArrowRight size={17} />
+              </Link>
+              <Link to="/expense" className="home-secondary-link">
+                Open expense
+              </Link>
+            </div>
+          </div>
+
+          <div className="home-snapshot-card" aria-label="Workspace access">
+            <div className="home-snapshot-heading">
+              <div>
+                <span className="home-section-kicker">Workspace access</span>
+                <h2>Signed in successfully</h2>
+              </div>
+              <span className="home-live-badge"><i /> Active</span>
+            </div>
+            <div className="home-snapshot-main">
+              <div className="home-snapshot-copy">
+                <strong>Your account is active</strong>
+                <p>
+                  Attendance is restricted to GroundOps administrators. Modules available
+                  to your account are shown in the sidebar.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="home-section-block">
+          <div className="home-section-heading">
+            <div>
+              <span className="home-section-kicker">Available now</span>
+              <h2>Explore your workspace</h2>
+            </div>
+            <span className="home-section-note">Connected to GroundOps Azure SQL</span>
+          </div>
+          <div className="home-module-grid">
+            {visibleModules.map((module) => {
+              const Icon = module.icon
+              return (
+                <Link className={`home-module-card tone-${module.tone}`} to={module.to} key={module.to}>
+                  <div className="home-module-top">
+                    <span className="home-module-icon"><Icon size={19} /></span>
+                    <span className="home-module-status"><i /> Live</span>
+                  </div>
+                  <h3>{module.title}</h3>
+                  <p>{module.description}</p>
+                  <span className="home-module-link">Open module <ArrowRight size={15} /></span>
+                </Link>
+              )
+            })}
+          </div>
+        </section>
+
+        <section className="home-pending-panel">
+          <div className="home-section-heading">
+            <div>
+              <span className="home-section-kicker">On the roadmap</span>
+              <h2>More modules coming next</h2>
+            </div>
+            <span className="home-pending-count">{PLANNED_MODULES.length} planned</span>
+          </div>
+          <div className="home-pending-grid">
+            {PLANNED_MODULES.map((module) => {
+              const Icon = module.icon
+              return (
+                <Link className="home-pending-card" to={module.to} key={module.to}>
+                  <span className="home-pending-icon"><Icon size={17} /></span>
+                  <span><strong>{module.title}</strong><small>Coming soon</small></span>
+                  <ArrowRight size={15} />
+                </Link>
+              )
+            })}
+          </div>
+        </section>
+      </div>
+    )
+  }
 
   return (
     <div className="home-overview">
@@ -225,7 +329,7 @@ export default function HomePage() {
           <span className="home-section-note">Connected to GroundOps Azure SQL</span>
         </div>
         <div className="home-module-grid">
-          {LIVE_MODULES.map((module) => {
+          {visibleModules.map((module) => {
             const Icon = module.icon
             return (
               <Link className={`home-module-card tone-${module.tone}`} to={module.to} key={module.to}>

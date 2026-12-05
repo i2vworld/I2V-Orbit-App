@@ -211,7 +211,7 @@ The GroundOps SSO administrator configures one of these modes:
 |---|---|
 | `ALL_EMPLOYEES` | Any active employee can sign in |
 | `SELECTED_EMPLOYEES` | Only users with an active application grant can sign in |
-| `ADMIN_ONLY` | Only GroundOps Admin/Administrator roles; used by the attendance workspace |
+| `ADMIN_ONLY` | Only GroundOps Admin/Administrator roles; use for Admin-only applications |
 
 An employee who is not allowed by the configured mode receives
 `error=access_denied` on the callback.

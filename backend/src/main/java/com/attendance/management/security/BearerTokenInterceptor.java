@@ -51,9 +51,10 @@ public class BearerTokenInterceptor implements HandlerInterceptor {
         if (authorization != null && authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
             String token = authorization.substring(7).trim();
             if (jwtService.isValid(token)) {
-                if (!isAdministrator(jwtService.roleOf(token))) {
+                if (requiresAdministrator(request.getRequestURI())
+                        && !isAdministrator(jwtService.roleOf(token))) {
                     writeProblem(response, HttpStatus.FORBIDDEN,
-                            "Administrator role is required for the GroundOps workspace.");
+                            "Administrator role is required for this module.");
                     return false;
                 }
                 return true;
@@ -62,6 +63,11 @@ public class BearerTokenInterceptor implements HandlerInterceptor {
 
         writeProblem(response, HttpStatus.UNAUTHORIZED, "A valid Bearer token is required.");
         return false;
+    }
+
+    private static boolean requiresAdministrator(String path) {
+        return path.equals("/api/attendance") || path.startsWith("/api/attendance/")
+                || path.equals("/api/admin") || path.startsWith("/api/admin/");
     }
 
     private static boolean isAdministrator(String role) {

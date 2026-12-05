@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import {
   Package,
@@ -7,6 +6,7 @@ import AppShell from './components/AppShell'
 import { isAdminRole } from './auth/roles'
 import { useAuth } from './context/AuthContext'
 import { MetaProvider } from './context/MetaContext'
+import AccessDeniedPage from './pages/AccessDeniedPage'
 import AttendanceLayout from './pages/AttendanceLayout'
 import AttendancePage from './pages/AttendancePage'
 import CorrectionsPage from './pages/CorrectionsPage'
@@ -24,17 +24,10 @@ import NightHaltPage from './pages/NightHaltPage'
 import NotFoundPage from './pages/NotFoundPage'
 
 function RequireAuth() {
-  const { isAuthenticated, user, logout } = useAuth()
+  const { isAuthenticated } = useAuth()
   const location = useLocation()
-  const allowed = isAuthenticated && isAdminRole(user?.role)
 
-  useEffect(() => {
-    if (isAuthenticated && !allowed) {
-      logout()
-    }
-  }, [allowed, isAuthenticated, logout])
-
-  if (!allowed) {
+  if (!isAuthenticated) {
     return (
       <Navigate
         to="/login"
@@ -42,6 +35,16 @@ function RequireAuth() {
         state={{ from: `${location.pathname}${location.search}` }}
       />
     )
+  }
+
+  return <Outlet />
+}
+
+function RequireAttendanceAccess() {
+  const { user } = useAuth()
+
+  if (!isAdminRole(user?.role)) {
+    return <AccessDeniedPage />
   }
 
   return <Outlet />
@@ -76,11 +79,13 @@ export default function App() {
         <Route element={<AuthenticatedShell />}>
           <Route index element={<HomePage />} />
 
-          <Route path="attendance" element={<AttendanceLayout />}>
-            <Route index element={<AttendancePage />} />
-            <Route path="corrections" element={<CorrectionsPage />} />
-            <Route path="leaves" element={<LeavesPage />} />
-            <Route path="night-halt" element={<NightHaltPage />} />
+          <Route element={<RequireAttendanceAccess />}>
+            <Route path="attendance" element={<AttendanceLayout />}>
+              <Route index element={<AttendancePage />} />
+              <Route path="corrections" element={<CorrectionsPage />} />
+              <Route path="leaves" element={<LeavesPage />} />
+              <Route path="night-halt" element={<NightHaltPage />} />
+            </Route>
           </Route>
 
           <Route path="expense" element={<ExpensePage />} />

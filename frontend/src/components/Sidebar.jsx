@@ -26,9 +26,13 @@ export const navigationItems = [
 
 export default function Sidebar({ open, onClose }) {
   const { user } = useAuth()
-  const visibleItems = navigationItems.filter(
-    (item) => item.to !== '/admin' || isAdminRole(user?.role),
-  )
+  const canViewAdminModules = isAdminRole(user?.role)
+  const visibleItems = navigationItems.filter((item) => {
+    if (item.to === '/attendance' || item.to === '/admin') {
+      return canViewAdminModules
+    }
+    return true
+  })
 
   return (
     <aside

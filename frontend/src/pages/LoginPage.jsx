@@ -1,12 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { ArrowRight, Eye, EyeOff } from 'lucide-react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { isAdminRole } from '../auth/roles'
 import { beginSsoLogin } from '../auth/sso'
 import { useAuth } from '../context/AuthContext'
 
 export default function LoginPage() {
-  const { isAuthenticated, user, logout, login } = useAuth()
+  const { isAuthenticated, login } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
   const [username, setUsername] = useState('')
@@ -24,15 +23,7 @@ export default function LoginPage() {
     requestedPath !== '/callback'
       ? requestedPath
       : '/'
-  const allowed = isAuthenticated && isAdminRole(user?.role)
-
-  useEffect(() => {
-    if (isAuthenticated && !allowed) {
-      logout()
-    }
-  }, [allowed, isAuthenticated, logout])
-
-  if (allowed) {
+  if (isAuthenticated) {
     return <Navigate to={destination} replace />
   }
 

@@ -95,7 +95,8 @@ https://groundops-i2v-dmeycteahfa6hqfs.southindia-01.azurewebsites.net/.well-kno
 
 Register a separate OIDC client for each external website. Use `ALL_EMPLOYEES`
 for an employee-wide website or `SELECTED_EMPLOYEES` for per-user grants.
-GroundOps attendance remains `ADMIN_ONLY`.
+The GroundOps SSO entry uses `ALL_EMPLOYEES`; the Attendance module remains
+Admin-only.
 
 Send client secrets separately through a secure channel. Never share the
 `groundops` client secret, the SSO administrator token, database credentials, or

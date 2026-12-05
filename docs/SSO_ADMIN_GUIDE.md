@@ -92,7 +92,7 @@ Use `PUBLIC_CLIENT` for a browser SPA. It uses PKCE and has no client secret.
 |---|---|
 | `ALL_EMPLOYEES` | Every active employee may sign in |
 | `SELECTED_EMPLOYEES` | Only explicitly granted users may sign in |
-| `ADMIN_ONLY` | GroundOps attendance; only Admin/Administrator roles |
+| `ADMIN_ONLY` | Applications that should allow only Admin/Administrator roles |
 
 For selected access:
 
@@ -109,9 +109,10 @@ Content-Type: application/json
 }
 ```
 
-GroundOps attendance remains `ADMIN_ONLY`. An employee who is denied at that
-application receives `error=access_denied`; this is expected, not a password
-failure.
+The GroundOps SSO entry uses `ALL_EMPLOYEES`, so every active employee can sign
+in. The Attendance module itself remains Admin-only; a non-Admin employee who
+opens an Attendance route receives the application access-denied page or an HTTP
+403. This is expected, not a password failure.
 
 ## 4. Send to the application team
 
@@ -237,10 +238,10 @@ Test:
 4. Expense workspace.
 5. One external test application.
 
-Accounts such as `I00387`, `RIslam`, and `1WZ012` are non-Admin and will get
-`access_denied` for GroundOps attendance. To switch accounts, sign out at `/sso`
-or use incognito; the callback error page's return button does not clear the SSO
-session.
+Accounts such as `I00387`, `RIslam`, and `1WZ012` are non-Admin and can sign in
+to GroundOps SSO, but they receive the access-denied page when opening the
+Attendance module. To switch accounts, sign out at `/sso` or use incognito; the
+callback error page's return button does not clear the SSO session.
 
 ## 9. Troubleshooting
 

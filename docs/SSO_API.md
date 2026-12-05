@@ -148,9 +148,9 @@ Each application has an `accessMode`:
 | `ALL_EMPLOYEES` | Any active employee |
 | `SELECTED_EMPLOYEES` | Only users with an ACTIVE `sso_user_application_access` grant |
 
-The central GroundOps attendance application is `ADMIN_ONLY`. Use
-`ALL_EMPLOYEES` for an external website that should allow every employee, or
-`SELECTED_EMPLOYEES` when access must be granted per user.
+The GroundOps SSO entry uses `ALL_EMPLOYEES`, so any active employee can sign in.
+The Attendance module itself is Admin-only and enforces its own UI/API checks.
+Use `SELECTED_EMPLOYEES` when an application should grant access per user.
 
 Grant or revoke access with:
 

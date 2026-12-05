@@ -35,9 +35,9 @@ Attendance, activity, demo and map reporting data are read-only. Admin user and 
 
 ## Authentication and API security
 
-The GroundOps attendance workspace is Admin-only. The login page offers GroundOps Admin SSO and a normal Admin username/password form; both result in a GroundOps JWT restricted to the `Admin` or `Administrator` role. The `POST /api/auth/login` endpoint also enforces that role for API/Swagger sign-in. The password is not returned. The current legacy `Password` column is compared using its stored format; this feature does not migrate or rewrite passwords.
+The GroundOps SSO entry is available to every active employee. The Attendance and Admin modules are Admin-only; non-Admin users can sign in but receive an access-denied page or HTTP 403 when they open those modules. The login page offers GroundOps SSO for employees and a normal Admin username/password form. The `POST /api/auth/login` endpoint remains Admin-only for API/Swagger sign-in. The password is not returned. The current legacy `Password` column is compared using its stored format; this feature does not migrate or rewrite passwords.
 
-When `AUTH_JWT_ENFORCE=true` (the default), all `/api/**` endpoints except login and CORS preflight require `Authorization: Bearer <token>`. The JWT lifetime defaults to four hours. The frontend stores the token with the profile and attaches it to API requests.
+When `AUTH_JWT_ENFORCE=true` (the default), all `/api/**` endpoints except login and CORS preflight require `Authorization: Bearer <token>`. Attendance and Admin APIs additionally require the `Admin` or `Administrator` role. The JWT lifetime defaults to four hours. The frontend stores the token with the profile and attaches it to API requests.
 
 **JWT signing key is required.** Set `AUTH_JWT_SECRET` to a random value of at least 32 characters. If enforcement is on and the key is missing, login and protected API calls return HTTP 503 rather than running without token validation. Never commit the signing key.
 
@@ -82,10 +82,10 @@ authorization-code flow and the backend exchanges the one-time code at
 stays on the backend. SSO management APIs live under `/api/v1/**`, and protocol endpoints
 live under `/oauth2/**`, `/.well-known/**`, `/userinfo` and `/connect/**`.
 
-The central GroundOps attendance application uses `ADMIN_ONLY` access. Other registered
-OIDC applications can use `ALL_EMPLOYEES` when every employee should be allowed, or
-`SELECTED_EMPLOYEES` when access must be granted user by user. Unauthorized application
-requests return `error=access_denied`.
+The GroundOps SSO application uses `ALL_EMPLOYEES` access, while the Attendance and
+Admin modules enforce Admin-only authorization inside the application. Other registered
+OIDC applications can use `SELECTED_EMPLOYEES` when access must be granted user by user.
+Unauthorized application requests return `error=access_denied`.
 
 ## HR user-change email
 

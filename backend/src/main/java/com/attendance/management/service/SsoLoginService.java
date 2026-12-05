@@ -131,10 +131,6 @@ public class SsoLoginService {
                     ? username.trim() : user.getDisplayName();
         }
         String role = resolveGroundOpsRole(jwt, user);
-        if (!"Admin".equalsIgnoreCase(role) && !"Administrator".equalsIgnoreCase(role)) {
-            log.warn("SSO user is not a GroundOps administrator: {} role={}", username, role);
-            throw new InvalidCredentialsException();
-        }
         long expiresAt = jwtService.expiresAtEpochMillis();
         String groundOpsToken = jwtService.issueToken(
                 jwt.getSubject(), username.trim(), role, expiresAt);
@@ -150,7 +146,8 @@ public class SsoLoginService {
     }
 
     private static String resolveGroundOpsRole(Jwt jwt, SsoUser user) {
-        if (roles(jwt).stream().anyMatch("SUPER_ADMIN"::equalsIgnoreCase)) {
+        List<String> roles = roles(jwt);
+        if (roles.stream().anyMatch(SsoLoginService::isAdministratorRole)) {
             return "Admin";
         }
         String role = jwt.getClaimAsString("role_name");
@@ -160,12 +157,18 @@ public class SsoLoginService {
         if (role != null && !role.isBlank()) {
             return role.trim();
         }
-        for (String value : roles(jwt)) {
+        for (String value : roles) {
             if (value.regionMatches(true, 0, "GROUNDOPS_", 0, 11)) {
                 return value.substring(11).replace('_', ' ').trim();
             }
         }
         return "Employee";
+    }
+
+    private static boolean isAdministratorRole(String role) {
+        return "SUPER_ADMIN".equalsIgnoreCase(role)
+                || "GROUNDOPS_ADMIN".equalsIgnoreCase(role)
+                || "GROUNDOPS_ADMINISTRATOR".equalsIgnoreCase(role);
     }
 
     private static List<String> roles(Jwt jwt) {

@@ -37,6 +37,14 @@ class BearerTokenInterceptorTest {
     }
 
     @Test
+    void nonAdminTokenCanReadNonAttendanceApis() throws Exception {
+        MockHttpServletRequest request = request("/api/expenses/dashboard", "Head Office");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        assertThat(interceptor.preHandle(request, response, new Object())).isTrue();
+    }
+
+    @Test
     void nonAdminTokenCannotCallAdminApis() throws Exception {
         MockHttpServletRequest request = request("/api/admin/users", "Head Office");
         MockHttpServletResponse response = new MockHttpServletResponse();
