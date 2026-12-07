@@ -188,7 +188,14 @@ public class SecurityConfig {
             SsoSessionActivityFilter sessionActivityFilter,
             LoginRateLimitFilter loginRateLimitFilter,
             SessionAuthenticationStrategy sessionAuthenticationStrategy,
-            GroundOpsAuthenticationProvider groundOpsAuthenticationProvider) throws Exception {
+            GroundOpsAuthenticationProvider groundOpsAuthenticationProvider,
+            SsoProperties properties) throws Exception {
+        StringBuilder formAction = new StringBuilder("'self'");
+        for (String origin : properties.getSecurity().getFormActionOrigins()) {
+            if (origin != null && !origin.isBlank()) {
+                formAction.append(' ').append(origin.trim());
+            }
+        }
         http.securityMatcher("/sso", "/sso/**", "/logout", "/reset-password",
                         "/mfa", "/mfa/**", "/css/**", "/js/**", "/images/**",
                         "/favicon.ico", "/error", "/webjars/**",
@@ -228,7 +235,7 @@ public class SecurityConfig {
                         .contentSecurityPolicy(csp -> csp.policyDirectives(
                                 "default-src 'self'; img-src 'self' data:; style-src 'self'; "
                                         + "script-src 'self'; frame-ancestors 'none'; base-uri 'self'; "
-                                        + "form-action 'self'")))
+                                        + "form-action " + formAction)))
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(new LoginUrlAuthenticationEntryPoint("/sso/login")));
 

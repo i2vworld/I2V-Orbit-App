@@ -61,9 +61,18 @@ public class SsoProperties {
         private final Signing signing = new Signing();
         private final Secrets secrets = new Secrets();
         private final RateLimit rateLimit = new RateLimit();
+        private List<String> formActionOrigins = new ArrayList<>();
 
         public Session getSession() {
             return session;
+        }
+
+        public List<String> getFormActionOrigins() {
+            return formActionOrigins;
+        }
+
+        public void setFormActionOrigins(List<String> formActionOrigins) {
+            this.formActionOrigins = formActionOrigins == null ? new ArrayList<>() : formActionOrigins;
         }
 
         public Password getPassword() {

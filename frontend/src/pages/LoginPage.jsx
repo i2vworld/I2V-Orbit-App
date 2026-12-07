@@ -149,7 +149,7 @@ export default function LoginPage() {
         </form>
 
         <p className="login-subtitle login-admin-note">
-          GroundOps attendance access is limited to Admin and Administrator roles.
+          Employee access uses GroundOps SSO. The Admin form is for administrators only.
         </p>
       </main>
     </div>
