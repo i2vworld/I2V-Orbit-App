@@ -243,6 +243,10 @@ to GroundOps SSO, but they receive the access-denied page when opening the
 Attendance module. To switch accounts, sign out at `/sso` or use incognito; the
 callback error page's return button does not clear the SSO session.
 
+Signing out from the GroundOps app clears both the local GroundOps token and the
+shared SSO browser session. The next SSO sign-in therefore asks for credentials
+again instead of silently reusing the previous SSO session.
+
 ## 9. Troubleshooting
 
 ### App returns 503 or times out

@@ -75,6 +75,12 @@ export async function beginSsoLogin(returnTo = '/') {
   window.location.assign(url.toString())
 }
 
+export function beginSsoLogout() {
+  const url = new URL(`${SSO_ISSUER}/sso/logout`)
+  url.searchParams.set('post_logout_redirect_uri', `${window.location.origin}/`)
+  window.location.assign(url.toString())
+}
+
 export function readSsoCallback() {
   return {
     code: new URLSearchParams(window.location.search).get('code') || '',

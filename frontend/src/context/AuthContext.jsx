@@ -7,6 +7,7 @@ import {
 } from 'react'
 import { authApi, clearApiGetCache } from '../api/client'
 import { clearAuthSession, readAuthSession, saveAuthSession } from '../auth/session'
+import { beginSsoLogout } from '../auth/sso'
 
 const AuthContext = createContext(null)
 
@@ -24,6 +25,7 @@ export function AuthProvider({ children }) {
     clearAuthSession()
     clearApiGetCache()
     setUser(null)
+    beginSsoLogout()
   }, [])
 
   const value = useMemo(

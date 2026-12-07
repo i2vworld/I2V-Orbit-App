@@ -1,13 +1,18 @@
 package com.organization.sso.authentication;
 
+import com.organization.sso.config.SsoProperties;
 import com.organization.sso.exceptions.ApiException;
 import com.organization.sso.password.PasswordService;
 import com.organization.sso.security.CurrentUser;
+import com.organization.sso.security.SsoLogoutHandler;
 import com.organization.sso.users.UserService;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.authentication.logout.CookieClearingLogoutHandler;
+import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,12 +25,17 @@ public class PageController {
     private final UserService userService;
     private final PasswordService passwordService;
     private final CurrentUser currentUser;
+    private final SsoLogoutHandler ssoLogoutHandler;
+    private final SsoProperties properties;
 
     public PageController(UserService userService, PasswordService passwordService,
-                          CurrentUser currentUser) {
+                          CurrentUser currentUser, SsoLogoutHandler ssoLogoutHandler,
+                          SsoProperties properties) {
         this.userService = userService;
         this.passwordService = passwordService;
         this.currentUser = currentUser;
+        this.ssoLogoutHandler = ssoLogoutHandler;
+        this.properties = properties;
     }
 
     @GetMapping("/sso/login")
@@ -36,6 +46,25 @@ public class PageController {
             return "redirect:/sso";
         }
         return "login";
+    }
+
+    @GetMapping("/sso/logout")
+    public String logout(@RequestParam(name = "post_logout_redirect_uri", required = false)
+                         String postLogoutRedirectUri,
+                         HttpServletRequest request,
+                         HttpServletResponse response,
+                         Authentication authentication) {
+        ssoLogoutHandler.logout(request, response, authentication);
+        new SecurityContextLogoutHandler().logout(request, response, authentication);
+        new CookieClearingLogoutHandler("SSO_SESSION").logout(request, response, authentication);
+
+        String redirect = "/sso/login?logout";
+        if (postLogoutRedirectUri != null
+                && properties.getBootstrap().getGroundopsClient()
+                        .getPostLogoutRedirectUris().contains(postLogoutRedirectUri)) {
+            redirect = postLogoutRedirectUri;
+        }
+        return "redirect:" + redirect;
     }
 
     @GetMapping("/sso")

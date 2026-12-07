@@ -77,6 +77,7 @@ Browser login pages (used by the authorization flow):
 | Method | Path | Purpose |
 | --- | --- | --- |
 | GET/POST | `/sso/login` | SSO sign-in form |
+| GET | `/sso/logout` | Ends the SSO browser session and returns to a registered application post-logout URI |
 | POST | `/logout` | Local SSO session logout |
 | GET/POST | `/mfa` | TOTP verification |
 | GET/POST | `/mfa/setup` | TOTP enrollment |

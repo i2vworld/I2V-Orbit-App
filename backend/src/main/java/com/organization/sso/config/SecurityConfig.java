@@ -205,7 +205,7 @@ public class SecurityConfig {
                 .csrf(Customizer.withDefaults())
                 .cors(Customizer.withDefaults())
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/sso/login", "/sso/reset-password",
+                        .requestMatchers("/sso/login", "/sso/logout", "/sso/reset-password",
                                 "/reset-password", "/error", "/css/**", "/js/**", "/images/**",
                                 "/favicon.ico",
                                 "/actuator/health", "/actuator/health/**",
