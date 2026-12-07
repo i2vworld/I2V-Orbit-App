@@ -3,7 +3,7 @@ import {
   Package,
 } from 'lucide-react'
 import AppShell from './components/AppShell'
-import { isAdminRole } from './auth/roles'
+import { isAdminRole, isManagerRole } from './auth/roles'
 import { useAuth } from './context/AuthContext'
 import { MetaProvider } from './context/MetaContext'
 import AttendanceLayout from './pages/AttendanceLayout'
@@ -49,6 +49,16 @@ function RequireAdmin() {
   return <Outlet />
 }
 
+function RequireManager() {
+  const { user } = useAuth()
+
+  if (!isManagerRole(user?.role)) {
+    return <Navigate to="/attendance" replace />
+  }
+
+  return <Outlet />
+}
+
 function AuthenticatedShell() {
   return (
     <MetaProvider>
@@ -70,9 +80,11 @@ export default function App() {
 
           <Route path="attendance" element={<AttendanceLayout />}>
             <Route index element={<AttendancePage />} />
-            <Route path="corrections" element={<CorrectionsPage />} />
-            <Route path="leaves" element={<LeavesPage />} />
-            <Route path="night-halt" element={<NightHaltPage />} />
+            <Route element={<RequireManager />}>
+              <Route path="corrections" element={<CorrectionsPage />} />
+              <Route path="leaves" element={<LeavesPage />} />
+              <Route path="night-halt" element={<NightHaltPage />} />
+            </Route>
           </Route>
 
           <Route path="expense" element={<ExpensePage />} />
