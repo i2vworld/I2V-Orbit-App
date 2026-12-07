@@ -110,7 +110,13 @@ export default function HomePage() {
   const presentPercent = summary?.presentPercent || 0
   const visibleModules = LIVE_MODULES.filter((module) => {
     if (module.to === '/admin') return canViewAdmin
-    if (module.to === '/activities' || module.to === '/demo') return canViewFieldData
+    if (
+      module.to === '/expense' ||
+      module.to === '/activities' ||
+      module.to === '/demo'
+    ) {
+      return canViewFieldData
+    }
     return true
   })
 
@@ -139,9 +145,15 @@ export default function HomePage() {
                   Open attendance <ArrowRight size={17} />
                 </Link>
               )}
-              <Link to="/expense" className="home-secondary-link">
-                Open expense
-              </Link>
+              {canViewFieldData ? (
+                <Link to="/expense" className="home-secondary-link">
+                  Open expense
+                </Link>
+              ) : (
+                <Link to="/hr-supplies" className="home-secondary-link">
+                  Open HO supplies
+                </Link>
+              )}
             </div>
           </div>
 
@@ -229,7 +241,7 @@ export default function HomePage() {
           <p>
             {canViewFieldData
               ? 'One workspace for attendance, field activity and administration—powered by your existing GroundOps data.'
-              : 'One workspace for attendance, expense and administration—powered by your existing GroundOps data.'}
+              : 'One workspace for attendance and administration—powered by your existing GroundOps data.'}
           </p>
           <div className="home-hero-actions">
             <Link to="/attendance" className="home-primary-link">
@@ -240,8 +252,8 @@ export default function HomePage() {
                 Explore activities
               </Link>
             ) : (
-              <Link to="/expense" className="home-secondary-link">
-                Open expense
+              <Link to="/hr-supplies" className="home-secondary-link">
+                Open HO supplies
               </Link>
             )}
           </div>

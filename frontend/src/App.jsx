@@ -97,7 +97,6 @@ export default function App() {
             </Route>
           </Route>
 
-          <Route path="expense" element={<ExpensePage />} />
           <Route
             path="hr-supplies"
             element={
@@ -110,6 +109,7 @@ export default function App() {
             }
           />
           <Route element={<RequireFieldModules />}>
+            <Route path="expense" element={<ExpensePage />} />
             <Route path="activities" element={<ActivitiesPage />} />
             <Route path="demo" element={<DemoPage />} />
           </Route>

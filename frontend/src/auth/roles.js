@@ -15,8 +15,9 @@ export function isManagerRole(role) {
 const FIELD_ROLE_ALIASES = new Set(['fo', 'fo cp', 't2t'])
 
 /**
- * Activities and Demo are field-team modules. Field officers, their managers
- * and administrators use them; Head Office and other non-field roles do not.
+ * Activities, Demo and Expense are field-team modules. Field officers, their
+ * managers and administrators use them; Head Office and other non-field roles
+ * do not.
  */
 export function canViewFieldModules(role) {
   const normalized = String(role || '').trim().toLowerCase()

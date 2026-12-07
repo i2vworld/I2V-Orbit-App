@@ -28,7 +28,7 @@ export default function Sidebar({ open, onClose }) {
   const { user } = useAuth()
   const visibleItems = navigationItems.filter((item) => {
     if (item.to === '/admin') return isAdminRole(user?.role)
-    if (item.to === '/activities' || item.to === '/demo') {
+    if (item.to === '/expense' || item.to === '/activities' || item.to === '/demo') {
       return canViewFieldModules(user?.role)
     }
     return true
