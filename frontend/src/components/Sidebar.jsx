@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { isAdminRole } from '../auth/roles'
+import { canViewFieldModules, isAdminRole } from '../auth/roles'
 
 export const navigationItems = [
   { label: 'Home', to: '/', icon: Home, end: true },
@@ -26,9 +26,13 @@ export const navigationItems = [
 
 export default function Sidebar({ open, onClose }) {
   const { user } = useAuth()
-  const visibleItems = navigationItems.filter(
-    (item) => item.to !== '/admin' || isAdminRole(user?.role),
-  )
+  const visibleItems = navigationItems.filter((item) => {
+    if (item.to === '/admin') return isAdminRole(user?.role)
+    if (item.to === '/activities' || item.to === '/demo') {
+      return canViewFieldModules(user?.role)
+    }
+    return true
+  })
 
   return (
     <aside

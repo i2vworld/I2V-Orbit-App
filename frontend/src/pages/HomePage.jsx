@@ -17,7 +17,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import ErrorState from '../components/ErrorState'
-import { isAdminRole } from '../auth/roles'
+import { isAdminRole, canViewFieldModules } from '../auth/roles'
 import { activitiesApi, attendanceApi } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import { useMeta } from '../context/MetaContext'
@@ -91,9 +91,14 @@ function StatCard({ icon: Icon, label, value, note, tone, loading }) {
 export default function HomePage() {
   const { user } = useAuth()
   const canViewAdmin = isAdminRole(user?.role)
+  const canViewFieldData = canViewFieldModules(user?.role)
   const canViewAttendance = true
   const { meta, loading: metaLoading, error: metaError, reload: reloadMeta } = useMeta()
-  const activityMetaQuery = useApiQuery((signal) => activitiesApi.meta(signal), [])
+  const activityMetaQuery = useApiQuery(
+    (signal) => activitiesApi.meta(signal),
+    [],
+    { enabled: canViewFieldData },
+  )
   const activityMeta = activityMetaQuery.data
 
   const summaryQuery = useApiQuery(
@@ -103,9 +108,11 @@ export default function HomePage() {
   )
   const summary = summaryQuery.data
   const presentPercent = summary?.presentPercent || 0
-  const visibleModules = LIVE_MODULES.filter(
-    (module) => module.to !== '/admin' || canViewAdmin,
-  )
+  const visibleModules = LIVE_MODULES.filter((module) => {
+    if (module.to === '/admin') return canViewAdmin
+    if (module.to === '/activities' || module.to === '/demo') return canViewFieldData
+    return true
+  })
 
   if (!canViewAttendance) {
     return (
@@ -123,9 +130,15 @@ export default function HomePage() {
               available to you from the sidebar.
             </p>
             <div className="home-hero-actions">
-              <Link to="/activities" className="home-primary-link">
-                Explore activities <ArrowRight size={17} />
-              </Link>
+              {canViewFieldData ? (
+                <Link to="/activities" className="home-primary-link">
+                  Explore activities <ArrowRight size={17} />
+                </Link>
+              ) : (
+                <Link to="/attendance" className="home-primary-link">
+                  Open attendance <ArrowRight size={17} />
+                </Link>
+              )}
               <Link to="/expense" className="home-secondary-link">
                 Open expense
               </Link>
@@ -214,16 +227,23 @@ export default function HomePage() {
             <em>in focus.</em>
           </h1>
           <p>
-            One workspace for attendance, field activity and administration—powered by your
-            existing GroundOps data.
+            {canViewFieldData
+              ? 'One workspace for attendance, field activity and administration—powered by your existing GroundOps data.'
+              : 'One workspace for attendance, expense and administration—powered by your existing GroundOps data.'}
           </p>
           <div className="home-hero-actions">
             <Link to="/attendance" className="home-primary-link">
               Open attendance <ArrowRight size={17} />
             </Link>
-            <Link to="/activities" className="home-secondary-link">
-              Explore activities
-            </Link>
+            {canViewFieldData ? (
+              <Link to="/activities" className="home-secondary-link">
+                Explore activities
+              </Link>
+            ) : (
+              <Link to="/expense" className="home-secondary-link">
+                Open expense
+              </Link>
+            )}
           </div>
           {meta?.latestDate ? (
             <div className="home-latest-date">
@@ -303,14 +323,16 @@ export default function HomePage() {
           tone="blue"
           loading={metaLoading && !meta}
         />
-        <StatCard
-          icon={Activity}
-          label="Field activities"
-          value={activityMeta ? formatNumber(activityMeta.totalRecords) : '—'}
-          note="Activities with source photos"
-          tone="violet"
-          loading={activityMetaQuery.loading && !activityMeta}
-        />
+        {canViewFieldData ? (
+          <StatCard
+            icon={Activity}
+            label="Field activities"
+            value={activityMeta ? formatNumber(activityMeta.totalRecords) : '—'}
+            note="Activities with source photos"
+            tone="violet"
+            loading={activityMetaQuery.loading && !activityMeta}
+          />
+        ) : null}
         <StatCard
           icon={CalendarCheck2}
           label="Attendance coverage"
@@ -374,8 +396,9 @@ export default function HomePage() {
         <div>
           <span className="home-section-kicker">Data &amp; access</span>
           <p>
-            Attendance and activity records are viewed from the source database. Admin forms
-            save user, role and catalog changes directly to Azure SQL.
+            {canViewFieldData
+              ? 'Attendance and activity records are viewed from the source database. Admin forms save user, role and catalog changes directly to Azure SQL.'
+              : 'Attendance records are viewed from the source database. Admin forms save user, role and catalog changes directly to Azure SQL.'}
           </p>
         </div>
         {canViewAdmin ? (

@@ -3,7 +3,7 @@ import {
   Package,
 } from 'lucide-react'
 import AppShell from './components/AppShell'
-import { isAdminRole, isManagerRole } from './auth/roles'
+import { canViewFieldModules, isAdminRole, isManagerRole } from './auth/roles'
 import { useAuth } from './context/AuthContext'
 import { MetaProvider } from './context/MetaContext'
 import AttendanceLayout from './pages/AttendanceLayout'
@@ -59,6 +59,16 @@ function RequireManager() {
   return <Outlet />
 }
 
+function RequireFieldModules() {
+  const { user } = useAuth()
+
+  if (!canViewFieldModules(user?.role)) {
+    return <Navigate to="/" replace />
+  }
+
+  return <Outlet />
+}
+
 function AuthenticatedShell() {
   return (
     <MetaProvider>
@@ -99,8 +109,10 @@ export default function App() {
               />
             }
           />
-          <Route path="activities" element={<ActivitiesPage />} />
-          <Route path="demo" element={<DemoPage />} />
+          <Route element={<RequireFieldModules />}>
+            <Route path="activities" element={<ActivitiesPage />} />
+            <Route path="demo" element={<DemoPage />} />
+          </Route>
           <Route path="map" element={<MapPage />} />
           <Route element={<RequireAdmin />}>
             <Route path="admin" element={<AdminPage />} />
