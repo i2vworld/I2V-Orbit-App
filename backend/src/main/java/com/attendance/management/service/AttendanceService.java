@@ -17,6 +17,8 @@ import com.attendance.management.repository.projection.HierarchyStatsProjection;
 import com.attendance.management.repository.projection.MetaProjection;
 import com.attendance.management.repository.projection.StatusCountProjection;
 import com.attendance.management.repository.specification.AttendanceSpecifications;
+import com.attendance.management.security.WorkspaceAccessContext;
+import com.attendance.management.security.WorkspaceScopeFilter;
 import com.attendance.management.service.AttendanceStatusClassifier.Category;
 import com.fasterxml.jackson.databind.JavaType;
 import org.slf4j.Logger;
@@ -84,7 +86,12 @@ public class AttendanceService {
      * background thread refreshes it, and persists it across restarts.
      */
     public AttendanceMetaDto getMeta() {
-        return snapshotCache.get(META_KEY, metaType, this::loadMeta, true);
+        WorkspaceScopeFilter.activateCurrent();
+        return snapshotCache.get(metaKey(), metaType, this::loadMeta, true);
+    }
+
+    private static String metaKey() {
+        return META_KEY + KEY_SEPARATOR + scopeKey();
     }
 
     private AttendanceMetaDto loadMeta() {
@@ -104,6 +111,7 @@ public class AttendanceService {
     }
 
     public List<HierarchyNodeDto> getUnits(LocalDate startDate, LocalDate endDate) {
+        WorkspaceScopeFilter.activateCurrent();
         DateRange range = resolveRange(startDate, endDate);
         if (range == null) {
             return List.of();
@@ -127,6 +135,7 @@ public class AttendanceService {
     }
 
     public List<HierarchyNodeDto> getSquads(String unitId, LocalDate startDate, LocalDate endDate) {
+        WorkspaceScopeFilter.activateCurrent();
         String normalizedUnitId = requireId(unitId, "unitId");
         DateRange range = resolveRange(startDate, endDate);
         if (range == null) {
@@ -152,6 +161,7 @@ public class AttendanceService {
     }
 
     public List<HierarchyNodeDto> getTerritories(String squadId, LocalDate startDate, LocalDate endDate) {
+        WorkspaceScopeFilter.activateCurrent();
         String normalizedSquadId = requireId(squadId, "squadId");
         DateRange range = resolveRange(startDate, endDate);
         if (range == null) {
@@ -188,6 +198,7 @@ public class AttendanceService {
             int page,
             int size) {
 
+        WorkspaceScopeFilter.activateCurrent();
         int safePage = Math.max(page, 0);
         int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
         DateRange range = resolveRange(startDate, endDate);
@@ -267,6 +278,7 @@ public class AttendanceService {
             LocalDate startDate,
             LocalDate endDate) {
 
+        WorkspaceScopeFilter.activateCurrent();
         DateRange range = resolveRange(startDate, endDate);
         if (range == null) {
             return emptySummary(null, null);
@@ -394,6 +406,7 @@ public class AttendanceService {
      * waits for the scan instead of starting a second one.
      */
     public void refreshDefaultSnapshot() {
+        WorkspaceScopeFilter.activateCurrent();
         LocalDate latest = parseDate(repository.findLatestDate());
         if (latest == null) {
             return;
@@ -431,6 +444,7 @@ public class AttendanceService {
                               String searchTerm) {
         return String.join(KEY_SEPARATOR,
                 "attendance-summary",
+                scopeKey(),
                 range.start().toString(),
                 range.end().toString(),
                 keyValue(unitId),
@@ -444,6 +458,7 @@ public class AttendanceService {
     private static String hierarchyKey(String kind, DateRange range, String parentId) {
         return String.join(KEY_SEPARATOR,
                 kind,
+                scopeKey(),
                 range.start().toString(),
                 range.end().toString(),
                 keyValue(parentId));
@@ -461,6 +476,7 @@ public class AttendanceService {
             int size) {
         return String.join(KEY_SEPARATOR,
                 "attendance-records-v3",
+                scopeKey(),
                 range.start().toString(),
                 range.end().toString(),
                 keyValue(unitId),
@@ -471,6 +487,10 @@ public class AttendanceService {
                 keyValue(searchTerm),
                 Integer.toString(page),
                 Integer.toString(size));
+    }
+
+    private static String scopeKey() {
+        return WorkspaceAccessContext.current().cacheKey();
     }
 
     private static String keyValue(String value) {

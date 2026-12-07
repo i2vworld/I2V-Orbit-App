@@ -8,6 +8,7 @@ import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Root;
 import org.springframework.data.jpa.domain.Specification;
 
+import java.util.Collection;
 import java.util.List;
 
 public class GeneralActivitySummaryRepositoryImpl implements GeneralActivitySummaryRepository {
@@ -73,7 +74,8 @@ public class GeneralActivitySummaryRepositoryImpl implements GeneralActivitySumm
             String unit,
             String squad,
             String territory,
-            String fot) {
+            String fot,
+            Collection<String> allowedUsers) {
 
         String base = """
                 SELECT * FROM (
@@ -91,7 +93,8 @@ public class GeneralActivitySummaryRepositoryImpl implements GeneralActivitySumm
                            L5Name AS fotName,
                            Village AS village,
                            CAST(NULL AS nvarchar(max)) AS activityValue,
-                           'CP demo' AS detailedType
+                           'CP demo' AS detailedType,
+                           CreatedBy AS createdBy
                     FROM dbo.Demos
                     WHERE CreatedDate >= :startDate AND CreatedDate < :endDate
 
@@ -101,7 +104,7 @@ public class GeneralActivitySummaryRepositoryImpl implements GeneralActivitySumm
                            CAST(NULL AS nvarchar(max)), CAST(NULL AS nvarchar(max)),
                            BrandName, CropValue, L2Name, L3Name, L4Name, L5Name, Village,
                            CAST(NULL AS nvarchar(max)),
-                           'Seed demo'
+                           'Seed demo', CreatedBy
                     FROM dbo.SeedDemos
                     WHERE CreatedDate >= :startDate AND CreatedDate < :endDate
 
@@ -111,7 +114,7 @@ public class GeneralActivitySummaryRepositoryImpl implements GeneralActivitySumm
                            GeneralActivityFarmersCount, JsonData,
                            CAST(NULL AS nvarchar(max)), CAST(NULL AS nvarchar(max)),
                            L2Name, L3Name, L4Name, L5Name, GeneralActivityVillage, ActivityValue,
-                           GeneralActivityValue
+                           GeneralActivityValue, CreatedBy
                     FROM dbo.GeneralActivities
                     WHERE DateOfGeneralActivity >= :startDate AND DateOfGeneralActivity < :endDate
 
@@ -127,7 +130,8 @@ public class GeneralActivitySummaryRepositoryImpl implements GeneralActivitySumm
                            CAST(NULL AS nvarchar(max)) AS cropText,
                            L2Name, L3Name, L4Name, L5Name, L5Name AS village,
                            CAST(NULL AS nvarchar(max)) AS activityValue,
-                           'Grower registration' AS detailedType
+                           'Grower registration' AS detailedType,
+                           CreatedBy
                     FROM dbo.FarmerRegistration
                     WHERE CreatedDate >= :startDate AND CreatedDate < :endDate
                 ) map_rows
@@ -135,6 +139,9 @@ public class GeneralActivitySummaryRepositoryImpl implements GeneralActivitySumm
                 """;
 
         StringBuilder sql = new StringBuilder(base);
+        if (allowedUsers != null && !allowedUsers.isEmpty()) {
+            sql.append(" AND lower(createdBy) in (:allowedUsers)");
+        }
         if (unit != null && !unit.isBlank()) {
             sql.append(" AND unitName = :unit");
         }
@@ -151,6 +158,9 @@ public class GeneralActivitySummaryRepositoryImpl implements GeneralActivitySumm
         jakarta.persistence.Query query = entityManager.createNativeQuery(sql.toString());
         query.setParameter("startDate", startDate);
         query.setParameter("endDate", endDateExclusive);
+        if (allowedUsers != null && !allowedUsers.isEmpty()) {
+            query.setParameter("allowedUsers", allowedUsers);
+        }
         if (unit != null && !unit.isBlank()) {
             query.setParameter("unit", unit);
         }

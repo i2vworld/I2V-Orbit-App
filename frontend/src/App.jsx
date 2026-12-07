@@ -6,7 +6,6 @@ import AppShell from './components/AppShell'
 import { isAdminRole } from './auth/roles'
 import { useAuth } from './context/AuthContext'
 import { MetaProvider } from './context/MetaContext'
-import AccessDeniedPage from './pages/AccessDeniedPage'
 import AttendanceLayout from './pages/AttendanceLayout'
 import AttendancePage from './pages/AttendancePage'
 import CorrectionsPage from './pages/CorrectionsPage'
@@ -35,16 +34,6 @@ function RequireAuth() {
         state={{ from: `${location.pathname}${location.search}` }}
       />
     )
-  }
-
-  return <Outlet />
-}
-
-function RequireAttendanceAccess() {
-  const { user } = useAuth()
-
-  if (!isAdminRole(user?.role)) {
-    return <AccessDeniedPage />
   }
 
   return <Outlet />
@@ -79,13 +68,11 @@ export default function App() {
         <Route element={<AuthenticatedShell />}>
           <Route index element={<HomePage />} />
 
-          <Route element={<RequireAttendanceAccess />}>
-            <Route path="attendance" element={<AttendanceLayout />}>
-              <Route index element={<AttendancePage />} />
-              <Route path="corrections" element={<CorrectionsPage />} />
-              <Route path="leaves" element={<LeavesPage />} />
-              <Route path="night-halt" element={<NightHaltPage />} />
-            </Route>
+          <Route path="attendance" element={<AttendanceLayout />}>
+            <Route index element={<AttendancePage />} />
+            <Route path="corrections" element={<CorrectionsPage />} />
+            <Route path="leaves" element={<LeavesPage />} />
+            <Route path="night-halt" element={<NightHaltPage />} />
           </Route>
 
           <Route path="expense" element={<ExpensePage />} />

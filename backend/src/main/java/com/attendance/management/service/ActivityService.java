@@ -11,6 +11,9 @@ import com.attendance.management.exception.InvalidFilterException;
 import com.attendance.management.repository.GeneralActivityRepository;
 import com.attendance.management.repository.UserDetailsRepository;
 import com.attendance.management.repository.specification.ActivitySpecifications;
+import com.attendance.management.security.WorkspaceAccess;
+import com.attendance.management.security.WorkspaceAccessContext;
+import com.attendance.management.security.WorkspaceScopeFilter;
 import com.fasterxml.jackson.databind.JavaType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -109,7 +113,9 @@ public class ActivityService {
      * value while refreshing it, and persists it across restarts.
      */
     public ActivityMetaDto meta() {
-        return snapshotCache.get(META_KEY, metaType, this::loadMeta, true);
+        WorkspaceScopeFilter.activateCurrent();
+        return snapshotCache.get(
+                META_KEY + KEY_SEPARATOR + scopeKey(), metaType, this::loadMeta, true);
     }
 
     private ActivityMetaDto loadMeta() {
@@ -133,6 +139,7 @@ public class ActivityService {
             int page,
             int size) {
 
+        WorkspaceScopeFilter.activateCurrent();
         ResolvedRange range = resolveRange(startDate, endDate);
         int safePage = Math.max(page, 0);
         int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
@@ -161,6 +168,7 @@ public class ActivityService {
      * with live requests so the scan runs only once.
      */
     public void refreshDefaultFeed() {
+        WorkspaceScopeFilter.activateCurrent();
         String latestDate = generalActivityRepository.findLatestActivityDate();
         if (isBlank(latestDate)) {
             return;
@@ -198,11 +206,15 @@ public class ActivityService {
             List<String> brands,
             List<String> crops) {
 
+        WorkspaceScopeFilter.activateCurrent();
         ResolvedRange range = resolveRange(startDate, endDate);
         String selectedCategory = isBlank(category) ? "" : category.trim();
         List<String> types = normalizedFilter(activityTypes);
         List<String> brandFilter = normalizedFilter(brands);
         List<String> cropFilter = normalizedFilter(crops);
+        WorkspaceAccess access = WorkspaceAccessContext.current();
+        Collection<String> allowedUsers = access.allEmployees()
+                ? null : access.visibleUserNames();
 
         String key = mapKey(
                 range, unit, squad, territory, fot, selectedCategory,
@@ -216,7 +228,7 @@ public class ActivityService {
                 mapType,
                 () -> computeMap(
                         range, unit, squad, territory, fot, selectedCategory,
-                        types, brandFilter, cropFilter),
+                        types, brandFilter, cropFilter, allowedUsers),
                 persistent);
     }
 
@@ -244,12 +256,13 @@ public class ActivityService {
             String category,
             List<String> activityTypes,
             List<String> brands,
-            List<String> crops) {
+            List<String> crops,
+            Collection<String> allowedUsers) {
 
         List<Object[]> rows = generalActivityRepository.findUnifiedMapRows(
                 range.start().toString(),
                 range.end().plusDays(1).toString(),
-                unit, squad, territory, fot);
+                unit, squad, territory, fot, allowedUsers);
 
         Set<String> typeFilter = activityTypes.stream()
                 .map(ActivityService::typeKey)
@@ -514,6 +527,7 @@ public class ActivityService {
             List<String> crops) {
         return String.join(KEY_SEPARATOR,
                 "activities-map-v2",
+                scopeKey(),
                 range.start().toString(),
                 range.end().toString(),
                 keyValue(unit),
@@ -598,6 +612,7 @@ public class ActivityService {
             int size) {
         return String.join(KEY_SEPARATOR,
                 "activities-feed",
+                scopeKey(),
                 keyValue(range.start()),
                 keyValue(range.end()),
                 keyValue(unit),
@@ -641,6 +656,7 @@ public class ActivityService {
             String fot,
             List<String> activityTypes) {
 
+        WorkspaceScopeFilter.activateCurrent();
         ResolvedRange range = resolveRange(startDate, endDate);
         if (range.start() != null && range.end() != null) {
             long days = ChronoUnit.DAYS.between(range.start(), range.end()) + 1;
@@ -1025,8 +1041,12 @@ public class ActivityService {
                         .map(value -> value.trim().toLowerCase(Locale.ROOT))
                         .sorted()
                         .collect(Collectors.joining(","));
-        return range.start() + "|" + range.end() + "|" + unit + "|" + squad + "|"
+        return scopeKey() + "|" + range.start() + "|" + range.end() + "|" + unit + "|" + squad + "|"
                 + territory + "|" + fot + "|" + types;
+    }
+
+    private static String scopeKey() {
+        return WorkspaceAccessContext.current().cacheKey();
     }
 
     private record MapRow(

@@ -90,7 +90,8 @@ function StatCard({ icon: Icon, label, value, note, tone, loading }) {
 
 export default function HomePage() {
   const { user } = useAuth()
-  const canViewAttendance = isAdminRole(user?.role)
+  const canViewAdmin = isAdminRole(user?.role)
+  const canViewAttendance = true
   const { meta, loading: metaLoading, error: metaError, reload: reloadMeta } = useMeta()
   const activityMetaQuery = useApiQuery((signal) => activitiesApi.meta(signal), [])
   const activityMeta = activityMetaQuery.data
@@ -103,7 +104,7 @@ export default function HomePage() {
   const summary = summaryQuery.data
   const presentPercent = summary?.presentPercent || 0
   const visibleModules = LIVE_MODULES.filter(
-    (module) => canViewAttendance || (module.to !== '/attendance' && module.to !== '/admin'),
+    (module) => module.to !== '/admin' || canViewAdmin,
   )
 
   if (!canViewAttendance) {
@@ -377,7 +378,9 @@ export default function HomePage() {
             save user, role and catalog changes directly to Azure SQL.
           </p>
         </div>
-        <Link to="/admin">Open Admin <ArrowRight size={15} /></Link>
+        {canViewAdmin ? (
+          <Link to="/admin">Open Admin <ArrowRight size={15} /></Link>
+        ) : null}
       </section>
     </div>
   )

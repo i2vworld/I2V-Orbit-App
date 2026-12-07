@@ -1,5 +1,6 @@
 package com.attendance.management.service;
 
+import com.attendance.management.security.WorkspaceAccessContext;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
@@ -77,11 +78,16 @@ public class SnapshotCache {
      * background.
      */
     public <V> V get(String key, JavaType type, Supplier<V> loader, boolean persistent) {
+        // The security context is not propagated to virtual threads. Only the
+        // organization-wide scope may refresh in the background; a scoped
+        // entry must be recomputed on the request thread so its Hibernate
+        // filter remains active.
+        boolean backgroundRefreshAllowed = WorkspaceAccessContext.current().allEmployees();
         CacheEntry<V> entry = lookup(key, type);
         if (entry != null && !isExpired(entry)) {
             return entry.value;
         }
-        if (entry != null) {
+        if (entry != null && backgroundRefreshAllowed) {
             refreshAsync(key, type, loader, persistent);
             return entry.value;
         }
@@ -96,7 +102,7 @@ public class SnapshotCache {
                 if (entry != null && !isExpired(entry)) {
                     return entry.value;
                 }
-                if (entry != null) {
+                if (entry != null && backgroundRefreshAllowed) {
                     refreshAsync(key, type, loader, persistent);
                     return entry.value;
                 }

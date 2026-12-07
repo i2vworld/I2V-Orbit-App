@@ -6,6 +6,7 @@ import com.attendance.management.exception.InvalidFilterException;
 import com.attendance.management.repository.AttendanceRepository;
 import com.attendance.management.repository.projection.EmployeeStatsProjection;
 import com.attendance.management.repository.projection.KilometresProjection;
+import com.attendance.management.security.WorkspaceScopeFilter;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,6 +44,7 @@ public class EmployeeStatsService {
     }
 
     public EmployeeStatsPageDto getEmployeeStats(LocalDate startDate, LocalDate endDate) {
+        WorkspaceScopeFilter.activateCurrent();
         DateRange range = resolveRange(startDate, endDate);
 
         List<EmployeeStatsProjection> projections = repository.findEmployeeStats(

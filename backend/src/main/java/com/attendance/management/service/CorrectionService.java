@@ -7,6 +7,8 @@ import com.attendance.management.dto.CorrectionStatsDto;
 import com.attendance.management.entity.AttendanceTicket;
 import com.attendance.management.repository.AttendanceTicketRepository;
 import com.attendance.management.repository.specification.CorrectionSpecifications;
+import com.attendance.management.security.WorkspaceAccessContext;
+import com.attendance.management.security.WorkspaceScopeFilter;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -31,6 +33,7 @@ public class CorrectionService {
     private final AttendanceTicketRepository repository;
     private final Object optionsLock = new Object();
     private CorrectionFilterOptionsDto cachedOptions;
+    private String cachedOptionsScope;
     private long cachedOptionsExpiresAt;
 
     public CorrectionService(AttendanceTicketRepository repository) {
@@ -49,6 +52,7 @@ public class CorrectionService {
             int page,
             int size) {
 
+        WorkspaceScopeFilter.activateCurrent();
         int safePage = Math.max(page, 0);
         int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
 
@@ -106,9 +110,13 @@ public class CorrectionService {
     }
 
     public CorrectionFilterOptionsDto getOptions() {
+        WorkspaceScopeFilter.activateCurrent();
+        String scope = WorkspaceAccessContext.current().cacheKey();
         synchronized (optionsLock) {
             long now = System.currentTimeMillis();
-            if (cachedOptions != null && now < cachedOptionsExpiresAt) {
+            if (cachedOptions != null
+                    && scope.equals(cachedOptionsScope)
+                    && now < cachedOptionsExpiresAt) {
                 return cachedOptions;
             }
             CorrectionFilterOptionsDto options = new CorrectionFilterOptionsDto(
@@ -116,6 +124,7 @@ public class CorrectionService {
                     repository.findDistinctTerritoryNames(),
                     repository.findDistinctFotNames());
             cachedOptions = options;
+            cachedOptionsScope = scope;
             cachedOptionsExpiresAt = System.currentTimeMillis() + OPTIONS_CACHE_TTL_MILLIS;
             return options;
         }

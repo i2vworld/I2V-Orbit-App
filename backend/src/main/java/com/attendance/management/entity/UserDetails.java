@@ -68,6 +68,18 @@ public class UserDetails {
     private String active;
 
     @JdbcTypeCode(SqlTypes.NVARCHAR)
+    @Column(name = "SupervisorId", length = 1_073_741_823)
+    private String supervisorId;
+
+    @JdbcTypeCode(SqlTypes.NVARCHAR)
+    @Column(name = "ReportManager1", length = 1_073_741_823)
+    private String reportManager1;
+
+    @JdbcTypeCode(SqlTypes.NVARCHAR)
+    @Column(name = "ReportManager2", length = 1_073_741_823)
+    private String reportManager2;
+
+    @JdbcTypeCode(SqlTypes.NVARCHAR)
     @Column(name = "L2Name", length = 1_073_741_823)
     private String unitName;
 
@@ -133,6 +145,18 @@ public class UserDetails {
 
     public String getActive() {
         return active;
+    }
+
+    public String getSupervisorId() {
+        return supervisorId;
+    }
+
+    public String getReportManager1() {
+        return reportManager1;
+    }
+
+    public String getReportManager2() {
+        return reportManager2;
     }
 
     public String getUnitName() {

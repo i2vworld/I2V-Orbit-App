@@ -3,6 +3,7 @@ package com.attendance.management.repository;
 import com.attendance.management.entity.GeneralActivity;
 import org.springframework.data.jpa.domain.Specification;
 
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -37,5 +38,6 @@ public interface GeneralActivitySummaryRepository {
             String unit,
             String squad,
             String territory,
-            String fot);
+            String fot,
+            Collection<String> allowedUsers);
 }

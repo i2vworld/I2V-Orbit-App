@@ -4,6 +4,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.Filter;
 import org.hibernate.annotations.Immutable;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -15,6 +16,7 @@ import org.hibernate.type.SqlTypes;
  * the source database, but _id is unique in the inspected snapshot, so it is
  * used only as the JPA identifier. No insert/update/delete method is exposed.
  */
+@Filter(name = "workspaceReadScope", condition = "lower(UserName) in (:allowedUsers)")
 @Entity
 @Immutable
 @Table(name = "AttendenceTickets", schema = "dbo")

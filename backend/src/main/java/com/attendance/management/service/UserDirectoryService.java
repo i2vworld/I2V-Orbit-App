@@ -3,6 +3,8 @@ package com.attendance.management.service;
 import com.attendance.management.dto.UserRowDto;
 import com.attendance.management.repository.AttendanceRepository;
 import com.attendance.management.repository.projection.UserDirectoryProjection;
+import com.attendance.management.security.WorkspaceAccessContext;
+import com.attendance.management.security.WorkspaceScopeFilter;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +29,7 @@ public class UserDirectoryService {
     private final AttendanceRepository repository;
     private final Object cacheLock = new Object();
     private List<UserRowDto> cachedUsers;
+    private String cachedScope;
     private long cachedUsersExpiresAt;
 
     public UserDirectoryService(AttendanceRepository repository) {
@@ -34,13 +37,18 @@ public class UserDirectoryService {
     }
 
     public List<UserRowDto> getUsers() {
+        WorkspaceScopeFilter.activateCurrent();
+        String scope = WorkspaceAccessContext.current().cacheKey();
         synchronized (cacheLock) {
             long now = System.currentTimeMillis();
-            if (cachedUsers != null && now < cachedUsersExpiresAt) {
+            if (cachedUsers != null
+                    && scope.equals(cachedScope)
+                    && now < cachedUsersExpiresAt) {
                 return cachedUsers;
             }
             List<UserRowDto> loaded = loadUsers();
             cachedUsers = loaded;
+            cachedScope = scope;
             cachedUsersExpiresAt = System.currentTimeMillis() + CACHE_TTL_MILLIS;
             return loaded;
         }

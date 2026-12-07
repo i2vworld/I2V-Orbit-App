@@ -8,6 +8,8 @@ import com.attendance.management.exception.InvalidFilterException;
 import com.attendance.management.repository.AttendanceRepository;
 import com.attendance.management.repository.UserDetailsRepository;
 import com.attendance.management.repository.projection.NightHaltRecordProjection;
+import com.attendance.management.security.WorkspaceAccessContext;
+import com.attendance.management.security.WorkspaceScopeFilter;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -57,6 +59,7 @@ public class NightHaltService {
             int page,
             int size) {
 
+        WorkspaceScopeFilter.activateCurrent();
         int safePage = Math.max(page, 0);
         int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
         DateRange range = resolveRange(startDate, endDate);
@@ -116,7 +119,8 @@ public class NightHaltService {
     }
 
     private PeriodData loadPeriod(DateRange range) {
-        String key = range.start() + "|" + range.end();
+        String key = WorkspaceAccessContext.current().cacheKey()
+                + "|" + range.start() + "|" + range.end();
         synchronized (cacheLock) {
             CachedPeriod cached = cache.get(key);
             if (cached != null && System.currentTimeMillis() < cached.expiresAt()) {

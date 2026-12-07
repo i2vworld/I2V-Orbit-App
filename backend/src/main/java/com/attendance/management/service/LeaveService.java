@@ -7,6 +7,7 @@ import com.attendance.management.dto.LeaveStatsDto;
 import com.attendance.management.entity.LeaveRecord;
 import com.attendance.management.exception.InvalidFilterException;
 import com.attendance.management.repository.LeaveRepository;
+import com.attendance.management.security.WorkspaceScopeFilter;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -62,6 +63,7 @@ public class LeaveService {
             int page,
             int size) {
 
+        WorkspaceScopeFilter.activateCurrent();
         int safePage = Math.max(page, 0);
         int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
         if (startDate != null && endDate != null && endDate.isBefore(startDate)) {

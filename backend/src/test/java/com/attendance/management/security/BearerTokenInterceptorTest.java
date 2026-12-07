@@ -19,13 +19,11 @@ class BearerTokenInterceptorTest {
             new BearerTokenInterceptor(jwtService, objectMapper);
 
     @Test
-    void nonAdminTokenCannotReadGroundOpsApis() throws Exception {
+    void nonAdminTokenCanReadScopedAttendanceApis() throws Exception {
         MockHttpServletRequest request = request("/api/attendance/meta", "Head Office");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        assertThat(interceptor.preHandle(request, response, new Object())).isFalse();
-        assertThat(response.getStatus()).isEqualTo(403);
-        assertThat(response.getContentAsString()).contains("Administrator role is required");
+        assertThat(interceptor.preHandle(request, response, new Object())).isTrue();
     }
 
     @Test

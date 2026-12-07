@@ -3,6 +3,9 @@ package com.attendance.management.service;
 import com.attendance.management.dto.DemoSummaryDto;
 import com.attendance.management.exception.InvalidFilterException;
 import com.attendance.management.repository.DemoQueryRepository;
+import com.attendance.management.security.WorkspaceAccess;
+import com.attendance.management.security.WorkspaceAccessContext;
+import com.attendance.management.security.WorkspaceScopeFilter;
 import com.fasterxml.jackson.databind.JavaType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -67,6 +70,7 @@ public class DemoService {
             List<String> brands,
             List<String> crops) {
 
+        WorkspaceScopeFilter.activateCurrent();
         DateRange range = resolveRange(startDate, endDate);
         if (range == null) {
             return emptySummary(null, null);
@@ -79,6 +83,7 @@ public class DemoService {
         String normalizedFot = blankToNull(fot);
         List<String> brandFilter = normalizedFilter(brands);
         List<String> cropFilter = normalizedFilter(crops);
+        WorkspaceAccess access = WorkspaceAccessContext.current();
 
         String key = summaryKey(
                 range, selectedSource, normalizedUnit, normalizedSquad,
@@ -89,7 +94,8 @@ public class DemoService {
                 summaryType,
                 () -> compute(
                         range, selectedSource, normalizedUnit, normalizedSquad,
-                        normalizedTerritory, normalizedFot, brandFilter, cropFilter),
+                        normalizedTerritory, normalizedFot, brandFilter, cropFilter,
+                        access.allEmployees() ? null : access.visibleUserNames()),
                 false);
     }
 
@@ -101,9 +107,10 @@ public class DemoService {
             String territory,
             String fot,
             List<String> brands,
-            List<String> crops) {
+            List<String> crops,
+            java.util.Collection<String> allowedUsers) {
 
-        List<DemoRecord> all = loadRecords(range);
+        List<DemoRecord> all = loadRecords(range, allowedUsers);
         List<DemoRecord> filtered = all.stream()
                 .filter(row -> matches(unit, row.unit()))
                 .filter(row -> matches(squad, row.squad()))
@@ -204,10 +211,12 @@ public class DemoService {
                 List.copyOf(cropOptions));
     }
 
-    private List<DemoRecord> loadRecords(DateRange range) {
+    private List<DemoRecord> loadRecords(DateRange range,
+                                        java.util.Collection<String> allowedUsers) {
         List<Object[]> rows = repository.loadRows(
                 range.start().toString(),
-                range.end().plusDays(1).toString());
+                range.end().plusDays(1).toString(),
+                allowedUsers);
         List<DemoRecord> records = new ArrayList<>(rows.size());
         for (Object[] row : rows) {
             String source = text(row[0]);
@@ -425,6 +434,7 @@ public class DemoService {
             List<String> crops) {
         return String.join(KEY_SEPARATOR,
                 "demos-summary-v2",
+                WorkspaceAccessContext.current().cacheKey(),
                 range.start().toString(),
                 range.end().toString(),
                 value(source),

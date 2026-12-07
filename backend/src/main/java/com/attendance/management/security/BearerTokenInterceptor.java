@@ -6,10 +6,15 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 import java.io.IOException;
 import java.net.URI;
+import java.util.List;
 import java.util.Locale;
 
 /** Protects API calls with the JWT returned by /api/auth/login. */
@@ -20,10 +25,21 @@ public class BearerTokenInterceptor implements HandlerInterceptor {
 
     private final JwtService jwtService;
     private final ObjectMapper objectMapper;
+    private final WorkspaceAccessService accessService;
+    private final WorkspaceScopeFilter scopeFilter;
 
     public BearerTokenInterceptor(JwtService jwtService, ObjectMapper objectMapper) {
+        this(jwtService, objectMapper, null, null);
+    }
+
+    public BearerTokenInterceptor(JwtService jwtService,
+                                  ObjectMapper objectMapper,
+                                  WorkspaceAccessService accessService,
+                                  WorkspaceScopeFilter scopeFilter) {
         this.jwtService = jwtService;
         this.objectMapper = objectMapper;
+        this.accessService = accessService;
+        this.scopeFilter = scopeFilter;
     }
 
     @Override
@@ -51,11 +67,23 @@ public class BearerTokenInterceptor implements HandlerInterceptor {
         if (authorization != null && authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
             String token = authorization.substring(7).trim();
             if (jwtService.isValid(token)) {
-                if (requiresAdministrator(request.getRequestURI())
-                        && !isAdministrator(jwtService.roleOf(token))) {
+                String role = jwtService.roleOf(token);
+                String username = jwtService.subjectOf(token);
+                WorkspaceAccess access = accessService == null
+                        ? fallbackAccess(username, role)
+                        : accessService.resolve(username, role);
+                if (requiresAdministrator(request.getRequestURI()) && !access.isAdmin()) {
                     writeProblem(response, HttpStatus.FORBIDDEN,
                             "Administrator role is required for this module.");
                     return false;
+                }
+
+                List<GrantedAuthority> authorities = List.of(
+                        new SimpleGrantedAuthority("ROLE_" + access.role().name()));
+                SecurityContextHolder.getContext().setAuthentication(
+                        new UsernamePasswordAuthenticationToken(access, token, authorities));
+                if (scopeFilter != null) {
+                    scopeFilter.activate(access);
                 }
                 return true;
             }
@@ -65,9 +93,25 @@ public class BearerTokenInterceptor implements HandlerInterceptor {
         return false;
     }
 
+    @Override
+    public void afterCompletion(HttpServletRequest request,
+                                HttpServletResponse response,
+                                Object handler,
+                                Exception ex) {
+        if (scopeFilter != null) {
+            scopeFilter.deactivate();
+        }
+        SecurityContextHolder.clearContext();
+    }
+
     private static boolean requiresAdministrator(String path) {
-        return path.equals("/api/attendance") || path.startsWith("/api/attendance/")
-                || path.equals("/api/admin") || path.startsWith("/api/admin/");
+        return path.equals("/api/admin") || path.startsWith("/api/admin/");
+    }
+
+    private static WorkspaceAccess fallbackAccess(String username, String role) {
+        return isAdministrator(role)
+                ? WorkspaceAccess.admin(username)
+                : WorkspaceAccess.employee(username);
     }
 
     private static boolean isAdministrator(String role) {

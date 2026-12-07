@@ -130,6 +130,23 @@ public class JwtService {
         }
     }
 
+    /** Reads the subject (employee UserName) from a validated token. */
+    public String subjectOf(String token) {
+        if (!isConfigured() || token == null || token.isBlank()) {
+            return null;
+        }
+        try {
+            String[] parts = token.split("\\.");
+            if (parts.length != 3) {
+                return null;
+            }
+            Object subject = readJson(DECODER.decode(parts[1])).get("sub");
+            return subject instanceof String value && !value.isBlank() ? value : null;
+        } catch (RuntimeException ex) {
+            return null;
+        }
+    }
+
     public void ensureConfigured() {
         if (!isConfigured()) {
             throw new AuthenticationConfigurationException();
