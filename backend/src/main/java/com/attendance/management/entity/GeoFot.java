@@ -20,6 +20,18 @@ public class GeoFot {
     private String id;
 
     @JdbcTypeCode(SqlTypes.NVARCHAR)
+    @Column(name = "L1Name", length = 1_073_741_823)
+    private String country;
+
+    @JdbcTypeCode(SqlTypes.NVARCHAR)
+    @Column(name = "L2Name", length = 1_073_741_823)
+    private String unit;
+
+    @JdbcTypeCode(SqlTypes.NVARCHAR)
+    @Column(name = "L3Name", length = 1_073_741_823)
+    private String squad;
+
+    @JdbcTypeCode(SqlTypes.NVARCHAR)
     @Column(name = "L4Name", length = 1_073_741_823)
     private String parentName;
 
@@ -41,6 +53,18 @@ public class GeoFot {
 
     public String getId() {
         return id;
+    }
+
+    public String getCountry() {
+        return country;
+    }
+
+    public String getUnit() {
+        return unit;
+    }
+
+    public String getSquad() {
+        return squad;
     }
 
     public String getParentName() {

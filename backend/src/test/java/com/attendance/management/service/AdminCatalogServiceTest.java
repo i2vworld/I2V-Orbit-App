@@ -2,6 +2,7 @@ package com.attendance.management.service;
 
 import com.attendance.management.dto.AdminUserDto;
 import com.attendance.management.dto.CatalogRowDto;
+import com.attendance.management.entity.GeoFot;
 import com.attendance.management.entity.GeoUnit;
 import com.attendance.management.entity.UserDetails;
 import com.attendance.management.exception.InvalidFilterException;
@@ -99,6 +100,32 @@ class AdminCatalogServiceTest {
         assertThat(rows.get(0).active()).isFalse();
         assertThat(rows.get(1).name()).isEqualTo("WEST 1");
         assertThat(rows.get(1).active()).isTrue();
+    }
+
+    @Test
+    void geoFotsExposeTheFullHierarchy() {
+        GeoFot fot = mock(GeoFot.class);
+        when(fot.getId()).thenReturn("fot-1");
+        when(fot.getCountry()).thenReturn("INDIA");
+        when(fot.getUnit()).thenReturn("SOUTH UNIT 1");
+        when(fot.getSquad()).thenReturn("BELLARY");
+        when(fot.getParentName()).thenReturn("BELLARY");
+        when(fot.getName()).thenReturn("Bellary");
+        when(fot.getCode()).thenReturn("L50003");
+        when(fot.getActive()).thenReturn("1");
+        when(geoFotRepository.findAll()).thenReturn(List.of(fot));
+
+        List<CatalogRowDto> rows = service().geo("fots");
+
+        assertThat(rows).hasSize(1);
+        CatalogRowDto row = rows.get(0);
+        assertThat(row.country()).isEqualTo("INDIA");
+        assertThat(row.unit()).isEqualTo("SOUTH UNIT 1");
+        assertThat(row.squad()).isEqualTo("BELLARY");
+        assertThat(row.parent()).isEqualTo("BELLARY");
+        assertThat(row.name()).isEqualTo("Bellary");
+        assertThat(row.code()).isEqualTo("L50003");
+        assertThat(row.active()).isTrue();
     }
 
     @Test

@@ -27,11 +27,22 @@ const CODE_LABELS = {
   fots: 'Code',
 }
 
-const EMPTY_SEARCH = { parent: '', name: '', code: '', active: '' }
+const EMPTY_SEARCH = {
+  country: '',
+  unit: '',
+  squad: '',
+  parent: '',
+  name: '',
+  code: '',
+  active: '',
+}
 
 function matches(row, search) {
   const contains = (value, needle) =>
     String(value || '').toLowerCase().includes(needle)
+  if (search.country && !contains(row.country, search.country.toLowerCase())) return false
+  if (search.unit && !contains(row.unit, search.unit.toLowerCase())) return false
+  if (search.squad && !contains(row.squad, search.squad.toLowerCase())) return false
   if (search.parent && !contains(row.parent, search.parent.toLowerCase())) return false
   if (search.name && !contains(row.name, search.name.toLowerCase())) return false
   if (search.code && !contains(row.code, search.code.toLowerCase())) return false
@@ -87,6 +98,22 @@ export default function AdminGeoPanel() {
   )
   const paged = filtered.slice(page * pageSize, (page + 1) * pageSize)
 
+  const columns =
+    section === 'fots'
+      ? [
+          { key: 'country', label: 'Country' },
+          { key: 'unit', label: 'Unit' },
+          { key: 'squad', label: 'Squad' },
+          { key: 'parent', label: 'Territory' },
+          { key: 'name', label: 'FOT' },
+          { key: 'code', label: 'Code' },
+        ]
+      : [
+          { key: 'parent', label: config.parentLabel },
+          { key: 'name', label: config.singular },
+          { key: 'code', label: CODE_LABELS[section] },
+        ]
+
   const changeSection = (key) => {
     setSection(key)
     setSearch(EMPTY_SEARCH)
@@ -105,13 +132,13 @@ export default function AdminGeoPanel() {
       fileName: `admin-geo-${section}-${today}.xlsx`,
       title: `${config.label} report`,
       subtitle: `${filtered.length} ${config.label.toLowerCase()} · grouped by ${config.parentLabel.toLowerCase()}`,
-      header: ['#', config.parentLabel, config.singular, CODE_LABELS[section], 'Status'],
-      widths: [6, 20, 26, 14, 12],
+      header: ['#', ...columns.map((column) => column.label), 'Status'],
+      widths: section === 'fots'
+        ? [6, 18, 18, 18, 18, 22, 14, 12]
+        : [6, 20, 26, 14, 12],
       rows: filtered.map((row, index) => [
         index + 1,
-        row.parent || '',
-        row.name || '',
-        row.code || '',
+        ...columns.map((column) => row[column.key] || ''),
         row.active ? 'Active' : 'Inactive',
       ]),
     })
@@ -126,12 +153,6 @@ export default function AdminGeoPanel() {
       />
     )
   }
-
-  const columns = [
-    { key: 'parent', label: config.parentLabel },
-    { key: 'name', label: config.singular },
-    { key: 'code', label: CODE_LABELS[section] },
-  ]
 
   const fields = [
     {

@@ -237,7 +237,8 @@ public class AdminCatalogService {
             case "fots" -> sortedByName(geoFotRepository.findAll().stream()
                     .map(row -> new CatalogRowDto(
                             row.getId(), row.getParentName(), row.getName(), row.getCode(),
-                            parseActive(row.getActive())))
+                            parseActive(row.getActive()),
+                            row.getCountry(), row.getUnit(), row.getSquad()))
                     .toList(), CatalogRowDto::name);
             default -> throw new InvalidFilterException(
                     "Unknown geo level '" + level + "'. Use units, squads, territories or fots.");
