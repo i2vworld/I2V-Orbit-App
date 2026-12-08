@@ -18,10 +18,12 @@ import java.util.Set;
 /**
  * Resolves the workspace role and reporting scope from the employee directory.
  *
- * <p>Only explicit {@code SupervisorId} links are used. The {@code ReportManager}
- * fields are retained for future imports but are not treated as a hierarchy
- * unless they contain an employee's UserName. Unmapped employees see only
- * themselves.</p>
+ * <p>Explicit {@code SupervisorId} links are authoritative. The
+ * {@code ReportManager} fields are also treated as hierarchy links when they
+ * contain an employee's UserName. For an active Field Officer with no explicit
+ * manager, the service falls back to the single active Supervisor in the same
+ * L4 territory. Ambiguous territories and employees without a territory remain
+ * self-only. No name-based inference is used.</p>
  */
 @Service
 public class WorkspaceAccessService {
@@ -165,16 +167,38 @@ public class WorkspaceAccessService {
             users.put(name, new DirUser(
                     name,
                     trim(user.getRoleName()),
+                    normalize(user.getTerritoryName()),
                     normalize(user.getSupervisorId()),
                     normalize(user.getReportManager1()),
                     normalize(user.getReportManager2())));
         }
 
+        Map<String, List<String>> supervisorsByTerritory = new HashMap<>();
+        for (DirUser user : users.values()) {
+            if (isSupervisorRole(user.roleName()) && user.territoryName() != null) {
+                supervisorsByTerritory
+                        .computeIfAbsent(user.territoryName(), ignored -> new ArrayList<>())
+                        .add(user.userName());
+            }
+        }
+
         Map<String, List<String>> children = new HashMap<>();
         for (DirUser user : users.values()) {
-            if (user.supervisorId() != null && users.containsKey(user.supervisorId())) {
-                children.computeIfAbsent(user.supervisorId(), ignored -> new ArrayList<>())
-                        .add(user.userName());
+            if (user.supervisorId() != null) {
+                if (users.containsKey(user.supervisorId())) {
+                    children.computeIfAbsent(user.supervisorId(), ignored -> new ArrayList<>())
+                            .add(user.userName());
+                }
+            } else if (user.reportManager1() == null
+                    && user.reportManager2() == null
+                    && isFieldOfficerRole(user.roleName())
+                    && user.territoryName() != null) {
+                List<String> supervisors = supervisorsByTerritory.get(user.territoryName());
+                if (supervisors != null && supervisors.size() == 1
+                        && !supervisors.get(0).equals(user.userName())) {
+                    children.computeIfAbsent(supervisors.get(0), ignored -> new ArrayList<>())
+                            .add(user.userName());
+                }
             }
             if (user.reportManager1() != null && users.containsKey(user.reportManager1())) {
                 children.computeIfAbsent(user.reportManager1(), ignored -> new ArrayList<>())
@@ -186,6 +210,20 @@ public class WorkspaceAccessService {
             }
         }
         return new Directory(Map.copyOf(users), Map.copyOf(children));
+    }
+
+    private static boolean isSupervisorRole(String role) {
+        return "supervisor".equalsIgnoreCase(trim(role));
+    }
+
+    private static boolean isFieldOfficerRole(String role) {
+        String normalized = trim(role).toLowerCase(Locale.ROOT);
+        return normalized.equals("field officer")
+                || normalized.contains("field officer")
+                || normalized.equals("fo")
+                || normalized.equals("fo cp")
+                || normalized.equals("t2t")
+                || normalized.contains("field of");
     }
 
     private static boolean isActive(String value) {
@@ -205,6 +243,7 @@ public class WorkspaceAccessService {
     private record DirUser(
             String userName,
             String roleName,
+            String territoryName,
             String supervisorId,
             String reportManager1,
             String reportManager2) {

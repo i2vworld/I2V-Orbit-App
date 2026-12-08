@@ -71,6 +71,49 @@ class WorkspaceAccessServiceTest {
     }
 
     @Test
+    void fieldOfficerWithoutExplicitManagerUsesUniqueTerritorySupervisor() {
+        UserDetails supervisor = user("SUP-1", "Supervisor", null, "1", "BELLARY");
+        UserDetails fieldOfficer = user("FO-1", "Field Officer", null, "1", "BELLARY");
+        UserDetails other = user("FO-2", "Field Officer", null, "1", "OTHER");
+        when(repository.findAll()).thenReturn(List.of(supervisor, fieldOfficer, other));
+
+        WorkspaceAccess supervisorAccess = service.resolve("SUP-1", "Supervisor");
+        WorkspaceAccess fieldOfficerAccess = service.resolve("FO-1", "Field Officer");
+
+        assertThat(supervisorAccess.visibleUserNames())
+                .containsExactlyInAnyOrder("sup-1", "fo-1");
+        assertThat(fieldOfficerAccess.visibleUserNames()).containsExactly("fo-1");
+    }
+
+    @Test
+    void ambiguousTerritoryDoesNotCreateFallbackEdge() {
+        UserDetails supervisorOne = user("SUP-1", "Supervisor", null, "1", "BELLARY");
+        UserDetails supervisorTwo = user("SUP-2", "Supervisor", null, "1", "BELLARY");
+        UserDetails fieldOfficer = user("FO-1", "Field Officer", null, "1", "BELLARY");
+        when(repository.findAll()).thenReturn(List.of(supervisorOne, supervisorTwo, fieldOfficer));
+
+        WorkspaceAccess supervisorAccess = service.resolve("SUP-1", "Supervisor");
+
+        assertThat(supervisorAccess.visibleUserNames()).containsExactly("sup-1");
+    }
+
+    @Test
+    void explicitSupervisorWinsOverTerritoryFallback() {
+        UserDetails territorySupervisor = user("SUP-1", "Supervisor", null, "1", "BELLARY");
+        UserDetails explicitSupervisor = user("SUP-2", "Supervisor", null, "1", "OTHER");
+        UserDetails fieldOfficer = user("FO-1", "Field Officer", "SUP-2", "1", "BELLARY");
+        when(repository.findAll()).thenReturn(
+                List.of(territorySupervisor, explicitSupervisor, fieldOfficer));
+
+        WorkspaceAccess territoryAccess = service.resolve("SUP-1", "Supervisor");
+        WorkspaceAccess explicitAccess = service.resolve("SUP-2", "Supervisor");
+
+        assertThat(territoryAccess.visibleUserNames()).containsExactly("sup-1");
+        assertThat(explicitAccess.visibleUserNames())
+                .containsExactlyInAnyOrder("sup-2", "fo-1");
+    }
+
+    @Test
     void adminTokenGetsOrganizationWideScope() {
         WorkspaceAccess access = service.resolve("Admin", "Admin");
 
@@ -79,12 +122,18 @@ class WorkspaceAccessServiceTest {
     }
 
     private static UserDetails user(String userName, String role, String supervisor, String active) {
+        return user(userName, role, supervisor, active, null);
+    }
+
+    private static UserDetails user(String userName, String role, String supervisor,
+                                    String active, String territory) {
         UserDetails user = mock(UserDetails.class);
         when(user.getUserName()).thenReturn(userName);
         when(user.getRoleName()).thenReturn(role);
         when(user.getSupervisorId()).thenReturn(supervisor);
         when(user.getReportManager1()).thenReturn(null);
         when(user.getReportManager2()).thenReturn(null);
+        when(user.getTerritoryName()).thenReturn(territory);
         when(user.getActive()).thenReturn(active);
         return user;
     }
