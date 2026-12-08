@@ -12,10 +12,11 @@ import java.util.Set;
  *
  * <p>The caller's identity and role are resolved from the validated token and
  * the employee directory. The visible employee set is computed from explicit
- * reporting relationships. A fail-closed territory fallback is applied only to
- * active Field Officers without an explicit manager: they attach to the single
- * active Supervisor in the same L4 territory. Ambiguous or missing territory
- * cases remain self-only.</p>
+ * reporting relationships; an employee may have more than one supervisor.
+ * A fail-closed territory fallback is applied only to active Field Officers
+ * without an explicit manager: they attach to the single active Supervisor in
+ * the same L4 territory. Ambiguous or missing territory cases remain
+ * self-only.</p>
  */
 public record WorkspaceAccess(
         String username,

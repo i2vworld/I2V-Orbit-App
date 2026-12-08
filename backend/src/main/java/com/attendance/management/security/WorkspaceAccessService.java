@@ -18,12 +18,13 @@ import java.util.Set;
 /**
  * Resolves the workspace role and reporting scope from the employee directory.
  *
- * <p>Explicit {@code SupervisorId} links are authoritative. The
- * {@code ReportManager} fields are also treated as hierarchy links when they
- * contain an employee's UserName. For an active Field Officer with no explicit
- * manager, the service falls back to the single active Supervisor in the same
- * L4 territory. Ambiguous territories and employees without a territory remain
- * self-only. No name-based inference is used.</p>
+ * <p>Explicit {@code SupervisorId} links are authoritative and may contain
+ * several supervisor UserNames separated by commas. The {@code ReportManager}
+ * fields are also treated as hierarchy links when they contain an employee's
+ * UserName. For an active Field Officer with no explicit manager, the service
+ * falls back to the single active Supervisor in the same L4 territory.
+ * Ambiguous territories and employees without a territory remain self-only.
+ * No name-based inference is used.</p>
  */
 @Service
 public class WorkspaceAccessService {
@@ -67,9 +68,9 @@ public class WorkspaceAccessService {
             collectDescendants(normalized, snapshot.children(), visible);
         }
 
-        String supervisorId = self.supervisorId();
+        String supervisorId = String.join(",", self.supervisorIds());
         String operationsManagerId = findOperationsManager(
-                normalized, snapshot.users(), snapshot.children());
+                normalized, snapshot.users());
         log.debug("Workspace scope user={} role={} visible={} supervisor={} op={}",
                 normalized, role, visible.size(), supervisorId, operationsManagerId);
         return new WorkspaceAccess(
@@ -114,26 +115,34 @@ public class WorkspaceAccessService {
     }
 
     private static String findOperationsManager(String username,
-                                                Map<String, DirUser> users,
-                                                Map<String, List<String>> children) {
+                                                Map<String, DirUser> users) {
         Set<String> visited = new LinkedHashSet<>();
-        String current = username;
-        while (current != null && visited.add(current)) {
+        Set<String> operationsManagers = new LinkedHashSet<>();
+        List<String> pending = new ArrayList<>();
+        pending.add(username);
+        while (!pending.isEmpty()) {
+            String current = pending.remove(pending.size() - 1);
+            if (!visited.add(current)) {
+                continue;
+            }
             DirUser user = users.get(current);
-            if (user == null || user.supervisorId() == null) {
-                return null;
+            if (user == null) {
+                continue;
             }
-            String parent = user.supervisorId();
-            DirUser manager = users.get(parent);
-            if (manager == null) {
-                return null;
+            for (String managerId : user.managerIds()) {
+                DirUser manager = users.get(managerId);
+                if (manager == null) {
+                    continue;
+                }
+                if ("operations manager".equalsIgnoreCase(trim(manager.roleName()))) {
+                    operationsManagers.add(managerId);
+                }
+                pending.add(managerId);
             }
-            if ("operations manager".equalsIgnoreCase(trim(manager.roleName()))) {
-                return parent;
-            }
-            current = parent;
         }
-        return null;
+        return operationsManagers.size() == 1
+                ? operationsManagers.iterator().next()
+                : null;
     }
 
     private Directory directory() {
@@ -168,9 +177,8 @@ public class WorkspaceAccessService {
                     name,
                     trim(user.getRoleName()),
                     normalize(user.getTerritoryName()),
-                    normalize(user.getSupervisorId()),
-                    normalize(user.getReportManager1()),
-                    normalize(user.getReportManager2())));
+                    normalizeIds(user.getSupervisorId()),
+                    normalizeIds(user.getReportManager1(), user.getReportManager2())));
         }
 
         Map<String, List<String>> supervisorsByTerritory = new HashMap<>();
@@ -184,13 +192,14 @@ public class WorkspaceAccessService {
 
         Map<String, List<String>> children = new HashMap<>();
         for (DirUser user : users.values()) {
-            if (user.supervisorId() != null) {
-                if (users.containsKey(user.supervisorId())) {
-                    children.computeIfAbsent(user.supervisorId(), ignored -> new ArrayList<>())
+            List<String> managerIds = user.managerIds();
+            for (String managerId : managerIds) {
+                if (!managerId.equals(user.userName()) && users.containsKey(managerId)) {
+                    children.computeIfAbsent(managerId, ignored -> new ArrayList<>())
                             .add(user.userName());
                 }
-            } else if (user.reportManager1() == null
-                    && user.reportManager2() == null
+            }
+            if (managerIds.isEmpty()
                     && isFieldOfficerRole(user.roleName())
                     && user.territoryName() != null) {
                 List<String> supervisors = supervisorsByTerritory.get(user.territoryName());
@@ -199,14 +208,6 @@ public class WorkspaceAccessService {
                     children.computeIfAbsent(supervisors.get(0), ignored -> new ArrayList<>())
                             .add(user.userName());
                 }
-            }
-            if (user.reportManager1() != null && users.containsKey(user.reportManager1())) {
-                children.computeIfAbsent(user.reportManager1(), ignored -> new ArrayList<>())
-                        .add(user.userName());
-            }
-            if (user.reportManager2() != null && users.containsKey(user.reportManager2())) {
-                children.computeIfAbsent(user.reportManager2(), ignored -> new ArrayList<>())
-                        .add(user.userName());
             }
         }
         return new Directory(Map.copyOf(users), Map.copyOf(children));
@@ -236,6 +237,23 @@ public class WorkspaceAccessService {
         return trimmed.isEmpty() ? null : trimmed.toLowerCase(Locale.ROOT).trim();
     }
 
+    private static List<String> normalizeIds(String... values) {
+        Set<String> ids = new LinkedHashSet<>();
+        for (String value : values) {
+            String trimmed = trim(value);
+            if (trimmed.isEmpty()) {
+                continue;
+            }
+            for (String part : trimmed.split(",")) {
+                String normalized = normalize(part);
+                if (normalized != null) {
+                    ids.add(normalized);
+                }
+            }
+        }
+        return List.copyOf(ids);
+    }
+
     private static String trim(String value) {
         return value == null ? "" : value.trim();
     }
@@ -244,9 +262,20 @@ public class WorkspaceAccessService {
             String userName,
             String roleName,
             String territoryName,
-            String supervisorId,
-            String reportManager1,
-            String reportManager2) {
+            List<String> supervisorIds,
+            List<String> reportManagerIds) {
+
+        List<String> managerIds() {
+            if (supervisorIds.isEmpty()) {
+                return reportManagerIds;
+            }
+            if (reportManagerIds.isEmpty()) {
+                return supervisorIds;
+            }
+            Set<String> combined = new LinkedHashSet<>(supervisorIds);
+            combined.addAll(reportManagerIds);
+            return List.copyOf(combined);
+        }
     }
 
     private record Directory(

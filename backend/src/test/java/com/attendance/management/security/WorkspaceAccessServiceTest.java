@@ -114,6 +114,50 @@ class WorkspaceAccessServiceTest {
     }
 
     @Test
+    void fieldOfficerWithMultipleSupervisorsAttachesToEach() {
+        UserDetails supervisorOne = user("SUP-1", "Supervisor", null, "1");
+        UserDetails supervisorTwo = user("SUP-2", "Supervisor", null, "1");
+        UserDetails fieldOfficer = user("FO-1", "Field Officer", "SUP-1, SUP-2", "1");
+        when(repository.findAll()).thenReturn(
+                List.of(supervisorOne, supervisorTwo, fieldOfficer));
+
+        WorkspaceAccess first = service.resolve("SUP-1", "Supervisor");
+        WorkspaceAccess second = service.resolve("SUP-2", "Supervisor");
+
+        assertThat(first.visibleUserNames())
+                .containsExactlyInAnyOrder("sup-1", "fo-1");
+        assertThat(second.visibleUserNames())
+                .containsExactlyInAnyOrder("sup-2", "fo-1");
+    }
+
+    @Test
+    void unknownSupervisorIdDoesNotHideValidSupervisor() {
+        UserDetails supervisor = user("SUP-1", "Supervisor", null, "1");
+        UserDetails fieldOfficer = user("FO-1", "Field Officer", "MISSING,SUP-1", "1");
+        when(repository.findAll()).thenReturn(List.of(supervisor, fieldOfficer));
+
+        WorkspaceAccess access = service.resolve("SUP-1", "Supervisor");
+
+        assertThat(access.visibleUserNames())
+                .containsExactlyInAnyOrder("sup-1", "fo-1");
+    }
+
+    @Test
+    void operationsManagerIsFoundThroughSupervisorChain() {
+        UserDetails operationsManager = user("OP-1", "Operations Manager", null, "1");
+        UserDetails supervisor = user("SUP-1", "Supervisor", "OP-1", "1");
+        UserDetails fieldOfficer = user("FO-1", "Field Officer", "SUP-1", "1");
+        when(repository.findAll()).thenReturn(
+                List.of(operationsManager, supervisor, fieldOfficer));
+
+        WorkspaceAccess supervisorAccess = service.resolve("SUP-1", "Supervisor");
+        WorkspaceAccess fieldOfficerAccess = service.resolve("FO-1", "Field Officer");
+
+        assertThat(supervisorAccess.operationsManagerId()).isEqualTo("op-1");
+        assertThat(fieldOfficerAccess.operationsManagerId()).isEqualTo("op-1");
+    }
+
+    @Test
     void adminTokenGetsOrganizationWideScope() {
         WorkspaceAccess access = service.resolve("Admin", "Admin");
 
