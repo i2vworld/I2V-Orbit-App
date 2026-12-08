@@ -8836,6 +8836,10 @@ code {
   box-shadow: var(--shadow-xs);
 }
 
+.home-section-block {
+  scroll-margin-top: 90px;
+}
+
 .home-section-heading {
   display: flex;
   align-items: flex-end;

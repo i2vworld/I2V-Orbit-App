@@ -125,7 +125,7 @@ export default function HomePage() {
       <div className="home-overview">
         <section className="home-hero-v2">
           <div className="home-hero-copy">
-            <span className="home-kicker"><span /> GroundOps field operations</span>
+            <span className="home-kicker"><span /> GroundOps workspace</span>
             <h1>
               Welcome to
               <br />
@@ -177,7 +177,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="home-section-block">
+        <section id="workspace-modules" className="home-section-block">
           <div className="home-section-heading">
             <div>
               <span className="home-section-kicker">Available now</span>
@@ -232,30 +232,24 @@ export default function HomePage() {
     <div className="home-overview">
       <section className="home-hero-v2">
         <div className="home-hero-copy">
-          <span className="home-kicker"><span /> GroundOps field operations</span>
+          <span className="home-kicker"><span /> GroundOps workspace</span>
           <h1>
-            Your field teams,
+            Your operations,
             <br />
             <em>in focus.</em>
           </h1>
           <p>
             {canViewFieldData
-              ? 'One workspace for attendance, field activity and administration—powered by your existing GroundOps data.'
-              : 'One workspace for attendance and administration—powered by your existing GroundOps data.'}
+              ? 'Attendance, field activity, demos, expenses and administration—one connected workspace powered by your existing GroundOps data.'
+              : 'Attendance, maps and administration—one connected workspace powered by your existing GroundOps data.'}
           </p>
           <div className="home-hero-actions">
-            <Link to="/attendance" className="home-primary-link">
-              Open attendance <ArrowRight size={17} />
+            <a href="#workspace-modules" className="home-primary-link">
+              Explore workspace <ArrowRight size={17} />
+            </a>
+            <Link to="/attendance" className="home-secondary-link">
+              Open attendance
             </Link>
-            {canViewFieldData ? (
-              <Link to="/activities" className="home-secondary-link">
-                Explore activities
-              </Link>
-            ) : (
-              <Link to="/hr-supplies" className="home-secondary-link">
-                Open HO supplies
-              </Link>
-            )}
           </div>
           {meta?.latestDate ? (
             <div className="home-latest-date">
@@ -355,7 +349,7 @@ export default function HomePage() {
         />
       </section>
 
-      <section className="home-section-block">
+      <section id="workspace-modules" className="home-section-block">
         <div className="home-section-heading">
           <div>
             <span className="home-section-kicker">Available now</span>
