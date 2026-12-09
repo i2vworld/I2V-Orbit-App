@@ -20,7 +20,7 @@
 .mapv-range-note {
   margin-left: auto;
   color: var(--muted-2);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -50,7 +50,7 @@
   background: transparent;
   color: var(--ink-soft);
   font-family: var(--font);
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -63,7 +63,7 @@
 
 .mapv-chip strong {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 10.5px;
   font-weight: 750;
   letter-spacing: 0.01em;
 }
@@ -148,7 +148,7 @@
   gap: 7px;
   padding: 4px 12px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -165,7 +165,7 @@
 
 .mapv-kpi strong {
   color: var(--ink);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0;
   text-transform: none;
@@ -183,7 +183,7 @@
   background: var(--green-800);
   color: #ffffff;
   font-family: var(--font);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 750;
   cursor: pointer;
   white-space: nowrap;
@@ -276,7 +276,7 @@
 .mapv-layers-title {
   padding: 4px 8px 6px;
   color: var(--muted-2);
-  font-size: 9.5px;
+  font-size: 8.5px;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -289,7 +289,7 @@
   background: transparent;
   color: var(--ink-soft);
   font-family: var(--font);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 650;
   text-align: left;
   cursor: pointer;
@@ -317,7 +317,7 @@
   border-radius: 999px;
   background: var(--surface);
   color: var(--ink-soft);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   box-shadow: 0 6px 20px rgba(25, 45, 35, 0.14);
 }
@@ -358,12 +358,12 @@
 
 .mapv-map-empty strong {
   color: var(--ink);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .mapv-map-empty span {
   max-width: 320px;
-  font-size: 11.5px;
+  font-size: 10.5px;
   line-height: 1.5;
 }
 
@@ -381,7 +381,7 @@
   border-radius: 50%;
   color: #ffffff;
   font-family: var(--font);
-  font-size: 11.5px;
+  font-size: 10.5px;
   font-weight: 850;
   letter-spacing: -0.01em;
   line-height: 1;
@@ -428,7 +428,7 @@
   border-bottom-color: var(--border);
   background: var(--surface);
   color: var(--ink-soft);
-  font-size: 17px;
+  font-size: 16px;
   line-height: 30px;
 }
 
@@ -440,7 +440,7 @@
 .mapv-map-wrap .leaflet-control-attribution {
   background: rgba(255, 255, 255, 0.82);
   color: #667a72;
-  font-size: 9px;
+  font-size: 8px;
 }
 
 .mapv-map-wrap .leaflet-popup-content-wrapper {
@@ -473,7 +473,7 @@
   border-radius: 999px;
   background: var(--green-50);
   color: var(--green-800);
-  font-size: 9px;
+  font-size: 8px;
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -481,13 +481,13 @@
 
 .mapv-popup strong {
   color: var(--ink);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 800;
 }
 
 .mapv-popup-sub {
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 9.5px;
 }
 
 .mapv-popup-stats {
@@ -504,12 +504,12 @@
   justify-content: space-between;
   gap: 16px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 10px;
 }
 
 .mapv-popup-stats strong {
   color: var(--ink-soft);
-  font-size: 11.5px;
+  font-size: 10.5px;
 }
 
 /* ---------- Insights panel ---------- */
@@ -551,7 +551,7 @@
 
 .mapv-eyebrow {
   color: var(--green-700);
-  font-size: 9.5px;
+  font-size: 8.5px;
   font-weight: 850;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -560,7 +560,7 @@
 .mapv-insights h2 {
   margin-top: 3px;
   color: var(--ink);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 850;
   letter-spacing: -0.02em;
 }
@@ -601,7 +601,7 @@
 
 .mapv-insights-totals small {
   color: var(--muted-2);
-  font-size: 9px;
+  font-size: 8px;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -610,7 +610,7 @@
 .mapv-insights-totals strong {
   overflow: hidden;
   color: var(--ink);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -623,7 +623,7 @@
 
 .mapv-insights h3 {
   color: var(--ink-soft);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 850;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -640,7 +640,7 @@
   justify-content: space-between;
   gap: 10px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 10px;
 }
 
 .mapv-insights-row-head span {
@@ -652,7 +652,7 @@
 .mapv-insights-row-head strong {
   flex: 0 0 auto;
   color: var(--ink-soft);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 750;
 }
 
@@ -672,12 +672,12 @@
 
 .mapv-insights-row small {
   color: var(--muted-2);
-  font-size: 9.5px;
+  font-size: 8.5px;
 }
 
 .mapv-insights-empty {
   color: var(--muted-2);
-  font-size: 11px;
+  font-size: 10px;
   line-height: 1.5;
 }
 
@@ -899,7 +899,7 @@
 
   .mapv-chip {
     padding: 0 9px;
-    font-size: 11.5px;
+    font-size: 10.5px;
   }
 
   .mapv-chip-growers {
@@ -956,7 +956,7 @@
 .spend-title h1 {
   margin: 0;
   color: #17211d;
-  font-size: 24px;
+  font-size: 23px;
   font-weight: 850;
   letter-spacing: -0.03em;
 }
@@ -1005,7 +1005,7 @@
   background: transparent;
   color: #56645d;
   font-family: var(--font);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -1036,7 +1036,7 @@
   background: #ffffff;
   color: #37433d;
   font-family: var(--font);
-  font-size: 12px;
+  font-size: 11px;
   padding: 0 8px;
 }
 
@@ -1047,7 +1047,7 @@
 .spend-range {
   margin-left: auto;
   color: #8a948f;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -1074,7 +1074,7 @@
 
 .spend-metric-label {
   color: #7c8a84;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 850;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1083,7 +1083,7 @@
 .spend-metric strong {
   margin-top: 10px;
   color: #17211d;
-  font-size: clamp(25px, 2.1vw, 31px);
+  font-size: clamp(24px, 2.1vw, 30px);
   font-weight: 850;
   letter-spacing: -0.04em;
 }
@@ -1091,7 +1091,7 @@
 .spend-metric small {
   margin-top: 7px;
   color: #8a948f;
-  font-size: 11px;
+  font-size: 10px;
   line-height: 1.45;
 }
 
@@ -1122,7 +1122,7 @@
 .spend-callout p {
   margin: 0;
   color: #215c42;
-  font-size: 12.5px;
+  font-size: 11.5px;
   line-height: 1.65;
 }
 
@@ -1154,7 +1154,7 @@
   padding: 16px 20px;
   border-bottom: 1px solid #f0ece1;
   color: #37433d;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 800;
 }
 
@@ -1170,7 +1170,7 @@
 
 .spend-card-head small {
   color: #8a948f;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
 }
 
@@ -1189,7 +1189,7 @@
 
 .spend-sim-controls label > span {
   color: #7c8a84;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 850;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1205,7 +1205,7 @@
   background: #ffffff;
   color: #17211d;
   font-family: var(--font);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 650;
   outline: none;
 }
@@ -1244,7 +1244,7 @@
 
 .spend-sim-results span {
   color: #7c8a84;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 850;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -1253,7 +1253,7 @@
 .spend-sim-results strong {
   margin-top: 8px;
   color: #17211d;
-  font-size: 27px;
+  font-size: 26px;
   font-weight: 850;
   letter-spacing: -0.03em;
 }
@@ -1265,13 +1265,13 @@
 .spend-sim-results small {
   margin-top: 5px;
   color: #7c8a84;
-  font-size: 11px;
+  font-size: 10px;
 }
 
 .spend-sim-foot {
   margin: 14px 20px 18px;
   color: #8a948f;
-  font-size: 11.5px;
+  font-size: 10.5px;
   line-height: 1.6;
 }
 
@@ -1298,7 +1298,7 @@
   background: transparent;
   color: #6b7872;
   font-family: var(--font);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 750;
   cursor: pointer;
 }
@@ -1336,7 +1336,7 @@
   border-bottom: 1px solid #f0ece1;
   background: #faf8f2;
   color: #85918b;
-  font-size: 9.5px;
+  font-size: 8.5px;
   font-weight: 850;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1347,7 +1347,7 @@
   padding: 12px 14px;
   border-bottom: 1px solid #f1ede3;
   color: #45534c;
-  font-size: 12px;
+  font-size: 11px;
   white-space: nowrap;
 }
 
@@ -1377,7 +1377,7 @@
   margin: 0;
   padding: 24px 20px;
   color: #8a948f;
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .spend-cost {
@@ -1411,13 +1411,13 @@
   border-radius: 999px;
   background: #ffffff;
   color: #26332d;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 750;
 }
 
 .spend-cost-empty {
   color: #9aa49e;
-  font-size: 12px;
+  font-size: 11px;
 }
 
 /* ---------- States ---------- */
@@ -1429,7 +1429,7 @@
   gap: 10px;
   min-height: 320px;
   color: #6b7872;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 650;
 }
 
@@ -1443,7 +1443,7 @@
   border-radius: 999px;
   background: #ffffff;
   color: #7c8a84;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 750;
 }
 

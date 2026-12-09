@@ -1350,15 +1350,6 @@ export default function ExpenseDashboard({ range, onNavigate }) {
             </section>
           </div>
 
-          <footer className="expense-data-note">
-            <span className="expense-data-icon"><ShieldCheck size={17} /></span>
-            <p>
-              <strong>Read-only workspace.</strong> Tracked spend is read from
-              dbo.ExpenseTracker; claims and approval states are read from dbo.Expense.
-              No expense records are changed here.
-            </p>
-            <span className="expense-data-range">{coverageLabel}</span>
-          </footer>
         </>
       )}
     </div>

@@ -28,7 +28,7 @@ small {
 }
 
 code {
-  font-size: 13px !important;
+  font-size: 12px !important;
   line-height: 1.5;
 }
 
@@ -55,7 +55,7 @@ code {
 }
 
 .page-container h4 {
-  font-size: 16px !important;
+  font-size: 15px !important;
   font-weight: 700;
   line-height: 1.45;
 }
@@ -76,7 +76,7 @@ code {
 }
 
 .catalog-modal-title {
-  font-size: 22px !important;
+  font-size: 21px !important;
   line-height: 1.3;
 }
 
@@ -92,7 +92,7 @@ code {
 
 .sidebar-section-label {
   color: var(--text-muted) !important;
-  font-size: 12px !important;
+  font-size: 11px !important;
   font-weight: 750 !important;
   letter-spacing: 0.1em !important;
   line-height: 1.45;
@@ -105,43 +105,43 @@ code {
 }
 
 .breadcrumb strong {
-  font-size: 14px !important;
+  font-size: 13px !important;
   font-weight: 650;
 }
 
 .breadcrumb-separator {
   color: var(--text-muted);
-  font-size: 14px !important;
+  font-size: 13px !important;
 }
 
 .profile-copy strong {
-  font-size: 14px !important;
+  font-size: 13px !important;
   font-weight: 700;
 }
 
 .profile-copy span {
   color: var(--text-muted);
-  font-size: 13px !important;
+  font-size: 12px !important;
 }
 
 .profile-menu,
 .profile-menu button,
 .profile-theme-label,
 .profile-signout {
-  font-size: 14px !important;
+  font-size: 13px !important;
   line-height: 1.45;
 }
 
 .profile-menu-section-label {
   color: var(--text-muted);
-  font-size: 12px !important;
+  font-size: 11px !important;
   font-weight: 750;
   letter-spacing: 0.08em;
 }
 
 .profile-menu-copy span,
 .profile-menu-copy small {
-  font-size: 13px !important;
+  font-size: 12px !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -172,7 +172,7 @@ code {
 .insights-note,
 .expense-report-empty p {
   color: var(--text-soft);
-  font-size: 14px !important;
+  font-size: 13px !important;
   line-height: 1.6;
 }
 
@@ -270,23 +270,23 @@ code {
 
 .reason-text {
   color: var(--ink-soft);
-  font-size: 14px !important;
+  font-size: 13px !important;
 }
 
 .queue-status-tab strong {
-  font-size: 13px !important;
+  font-size: 12px !important;
   line-height: 1.25;
 }
 
 .admin-table-footer,
 .admin-table-footer strong,
 .admin-table-footer span {
-  font-size: 13px !important;
+  font-size: 12px !important;
 }
 
 .is-active-count,
 .is-inactive-count {
-  font-size: 13px !important;
+  font-size: 12px !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -343,20 +343,20 @@ code {
 
 .app-shell .button-small,
 .login-page .button-small {
-  font-size: 13px !important;
+  font-size: 12px !important;
 }
 
 .app-shell .button-large,
 .login-page .button-large {
-  font-size: 15px !important;
+  font-size: 14px !important;
 }
 
 .app-shell .text-button {
-  font-size: 13.5px !important;
+  font-size: 12.5px !important;
 }
 
 .app-shell .sub-tab {
-  font-size: 14px !important;
+  font-size: 13px !important;
   line-height: 1.35;
 }
 
@@ -419,13 +419,13 @@ code {
 .home-module-card > p {
   max-width: 30ch;
   margin-top: 6px;
-  font-size: 15px !important;
+  font-size: 14px !important;
   line-height: 1.6;
 }
 
 .home-pending-card small,
 .home-pending-card strong {
-  font-size: 13px !important;
+  font-size: 12px !important;
 }
 
 .home-stat-card > strong {
@@ -434,26 +434,26 @@ code {
 
 .home-stat-card > strong.is-date-range {
   overflow: visible;
-  font-size: 15px !important;
+  font-size: 14px !important;
   line-height: 1.4;
   text-overflow: clip;
   white-space: normal;
 }
 
 .home-snapshot-copy strong {
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.45;
 }
 
 .home-snapshot-tags span,
 .home-snapshot-foot,
 .home-live-badge {
-  font-size: 12.5px !important;
+  font-size: 11.5px !important;
   line-height: 1.45;
 }
 
 .home-rate-ring small {
-  font-size: 13px !important;
+  font-size: 12px !important;
   letter-spacing: 0.06em;
 }
 
@@ -467,7 +467,7 @@ code {
 
 .summary-intro p {
   color: var(--text-soft) !important;
-  font-size: 13.5px !important;
+  font-size: 12.5px !important;
   line-height: 1.55;
 }
 
@@ -476,13 +476,13 @@ code {
 }
 
 .territory-name {
-  font-size: 14px !important;
+  font-size: 13px !important;
 }
 
 .territory-stats strong,
 .scope-unit-stats strong,
 .scope-steps strong {
-  font-size: 15px !important;
+  font-size: 14px !important;
   line-height: 1.3;
 }
 
@@ -492,7 +492,7 @@ code {
 .scope-heading p,
 .range-blocked p {
   color: var(--text-muted);
-  font-size: 13px !important;
+  font-size: 12px !important;
   line-height: 1.55;
 }
 
@@ -502,7 +502,7 @@ code {
 .queue-title-row h2,
 .filter-card-title h2,
 .night-halt-title-row h2 {
-  font-size: 20px !important;
+  font-size: 19px !important;
   line-height: 1.3;
 }
 
@@ -510,14 +510,14 @@ code {
 .view-switcher button,
 .page-button,
 .view-map-link {
-  font-size: 13.5px !important;
+  font-size: 12.5px !important;
 }
 
 .table-primary,
 .nowrap,
 .numeric-cell,
 .entity-cell strong {
-  font-size: 14px !important;
+  font-size: 13px !important;
 }
 
 .entity-cell {
@@ -534,7 +534,7 @@ code {
 
 .entity-cell span {
   color: var(--text-muted) !important;
-  font-size: 13px !important;
+  font-size: 12px !important;
 }
 
 .leaves-table td:nth-child(3),
@@ -555,24 +555,24 @@ code {
 .records-header p {
   margin-top: 6px;
   color: var(--text-soft) !important;
-  font-size: 13.5px !important;
+  font-size: 12.5px !important;
 }
 
 .hierarchy-column-head {
   color: var(--text-muted) !important;
-  font-size: 13px !important;
+  font-size: 12px !important;
   font-weight: 700;
   letter-spacing: 0.01em;
 }
 
 .insights-popover,
 .insights-note {
-  font-size: 13.5px !important;
+  font-size: 12.5px !important;
 }
 
 .insights-popover-head strong,
 .insights-popover h3 {
-  font-size: 15px !important;
+  font-size: 14px !important;
 }
 
 .queue-head {
@@ -607,7 +607,7 @@ code {
 .period-stat span,
 .bucket-card span {
   color: var(--text-muted);
-  font-size: 13px !important;
+  font-size: 12px !important;
   font-weight: 700;
   line-height: 1.45;
 }
@@ -628,7 +628,7 @@ code {
 .act-photo-count,
 .act-breakdown-row p,
 .act-detail-logged em {
-  font-size: 13.5px !important;
+  font-size: 12.5px !important;
   line-height: 1.55;
 }
 
@@ -636,7 +636,7 @@ code {
 .act-stars-caption,
 .act-detail-stat-label {
   color: var(--text-muted);
-  font-size: 13px !important;
+  font-size: 12px !important;
   line-height: 1.5;
 }
 
@@ -644,7 +644,7 @@ code {
 .act-detail-section h3,
 .act-breakdown h3,
 .act-mom h3 {
-  font-size: 18px !important;
+  font-size: 17px !important;
   line-height: 1.4;
 }
 
@@ -654,43 +654,43 @@ code {
 
 .act-author-copy strong {
   overflow: visible;
-  font-size: 14px !important;
+  font-size: 13px !important;
   line-height: 1.4;
   text-overflow: clip;
   white-space: normal;
 }
 
 .act-avatar {
-  font-size: 12.5px !important;
+  font-size: 11.5px !important;
 }
 
 .act-card-more {
-  font-size: 12.5px !important;
+  font-size: 11.5px !important;
 }
 
 .act-analysis-title {
-  font-size: 21px !important;
+  font-size: 20px !important;
 }
 
 .act-chart-legend,
 .act-chart-tooltip,
 .act-chart-tooltip-month {
-  font-size: 13px !important;
+  font-size: 12px !important;
 }
 
 .act-chart-axis,
 .act-chart-x,
 .act-chart-value {
-  font-size: 12.5px !important;
+  font-size: 11.5px !important;
 }
 
 .act-chart-tooltip strong {
-  font-size: 14px !important;
+  font-size: 13px !important;
 }
 
 .act-filter-dropdowns .act-dropdown-trigger,
 .act-feed-toolbar .act-dropdown-trigger {
-  font-size: 14px !important;
+  font-size: 13px !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -703,7 +703,7 @@ code {
 .demo-stage-total,
 .demo-stage-top,
 .demo-bar-label {
-  font-size: 13px !important;
+  font-size: 12px !important;
   line-height: 1.45;
 }
 
@@ -715,49 +715,49 @@ code {
 .demo-quality-note small,
 .demo-card-meta {
   color: var(--text-muted) !important;
-  font-size: 13px !important;
+  font-size: 12px !important;
   line-height: 1.5;
 }
 
 .demo-legend,
 .demo-legend span {
   color: var(--text-soft);
-  font-size: 13px !important;
+  font-size: 12px !important;
   line-height: 1.5;
 }
 
 .demo-empty,
 .demo-table-empty,
 .demo-panel-body p {
-  font-size: 14px !important;
+  font-size: 13px !important;
   line-height: 1.6;
 }
 
 .demo-panel-title,
 .demo-table-heading-copy > span {
-  font-size: 17px !important;
+  font-size: 16px !important;
   font-weight: 700;
   line-height: 1.4;
 }
 
 .demo-card-head h3 {
-  font-size: 18px !important;
+  font-size: 17px !important;
 }
 
 .demo-all-count,
 .demo-card-quantity,
 .demo-card-acres,
 .demo-card-meta {
-  font-size: 13.5px !important;
+  font-size: 12.5px !important;
   line-height: 1.5;
 }
 
 .demo-bar-row > strong {
-  font-size: 13.5px !important;
+  font-size: 12.5px !important;
 }
 
 .demo-stage-card > strong {
-  font-size: 17px !important;
+  font-size: 16px !important;
 }
 
 .demo-table td,
@@ -781,21 +781,21 @@ code {
 .mapv-insights-empty,
 .spend-table td small {
   color: var(--text-muted);
-  font-size: 13px !important;
+  font-size: 12px !important;
   line-height: 1.5;
 }
 
 .mapv-kpi {
   color: var(--text-soft);
-  font-size: 13px !important;
+  font-size: 12px !important;
 }
 
 .mapv-kpi strong {
-  font-size: 14px !important;
+  font-size: 13px !important;
 }
 
 .mapv-layers-title {
-  font-size: 18px !important;
+  font-size: 17px !important;
   line-height: 1.4;
 }
 
@@ -803,17 +803,17 @@ code {
 .mapv-insights,
 .spend-overlay,
 .spend-shell {
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .spend-report-panel-head h2,
 .mapv-insights h2 {
-  font-size: 18px !important;
+  font-size: 17px !important;
   line-height: 1.4;
 }
 
 .mapv-insights h3 {
-  font-size: 17px !important;
+  font-size: 16px !important;
 }
 
 .mapv-popup-sub,
@@ -826,50 +826,50 @@ code {
 .spend-report-bar-label,
 .spend-report-bar-amount {
   color: var(--text-muted);
-  font-size: 13px !important;
+  font-size: 12px !important;
   line-height: 1.5;
 }
 
 .mapv-popup-stats strong {
-  font-size: 14px !important;
+  font-size: 13px !important;
 }
 
 .spend-cost-empty {
   color: var(--text-soft);
-  font-size: 14px !important;
+  font-size: 13px !important;
 }
 
 .mapv-insights-row-head span {
   color: var(--text-soft);
-  font-size: 13px !important;
+  font-size: 12px !important;
   line-height: 1.45;
 }
 
 .mapv-insights-row-head strong {
   color: var(--ink-soft);
-  font-size: 14px !important;
+  font-size: 13px !important;
   line-height: 1.45;
 }
 
 .mapv-map-empty,
 .mapv-map-empty span {
   color: var(--text-soft);
-  font-size: 14px !important;
+  font-size: 13px !important;
   line-height: 1.6;
 }
 
 .mapv-chip strong {
-  font-size: 12.5px !important;
+  font-size: 11.5px !important;
 }
 
 .leaflet-control-attribution {
-  font-size: 12px !important;
+  font-size: 11px !important;
   line-height: 1.4;
 }
 
 .demo-hero-copy p {
   color: #c0d8d1 !important;
-  font-size: 15.5px !important;
+  font-size: 14.5px !important;
   line-height: 1.65;
 }
 
@@ -878,73 +878,73 @@ code {
 }
 
 .demo-quality-note strong {
-  font-size: 14px !important;
+  font-size: 13px !important;
   line-height: 1.45;
 }
 
 .demo-quality-note small {
-  font-size: 13px !important;
+  font-size: 12px !important;
 }
 
 .expense-funds-used strong {
-  font-size: 14px !important;
+  font-size: 13px !important;
 }
 
 .expense-stage-row strong {
   color: var(--ink-soft);
-  font-size: 13.5px !important;
+  font-size: 12.5px !important;
   line-height: 1.45;
 }
 
 .expense-stage-row em {
   color: var(--ink);
-  font-size: 13.5px !important;
+  font-size: 12.5px !important;
   font-style: normal;
   line-height: 1.45;
 }
 
 .expense-attention-row > div strong {
-  font-size: 14px !important;
+  font-size: 13px !important;
   line-height: 1.4;
 }
 
 .expense-attention-row > div small {
-  font-size: 13px !important;
+  font-size: 12px !important;
   line-height: 1.4;
 }
 
 .expense-attention-row > b {
-  font-size: 14px !important;
+  font-size: 13px !important;
   line-height: 1.4;
 }
 
 .expense-recent-copy strong {
-  font-size: 14px !important;
+  font-size: 13px !important;
   line-height: 1.4;
 }
 
 .expense-recent-copy small {
-  font-size: 13px !important;
+  font-size: 12px !important;
   line-height: 1.45;
 }
 
 .expense-recent-amount {
-  font-size: 14px !important;
+  font-size: 13px !important;
   line-height: 1.4;
 }
 
 .expense-donut-hole strong {
-  font-size: 18px !important;
+  font-size: 17px !important;
   line-height: 1.3;
 }
 
 .expense-avatar {
-  font-size: 13px !important;
+  font-size: 12px !important;
   font-weight: 750;
 }
 
 .expense-rank {
-  font-size: 13px !important;
+  font-size: 12px !important;
   line-height: 1.25;
 }
 
@@ -959,7 +959,7 @@ code {
 .expense-workspace-custom label span,
 .expense-custom-range label span {
   color: var(--text-muted);
-  font-size: 13px !important;
+  font-size: 12px !important;
   line-height: 1.4;
 }
 
@@ -967,38 +967,38 @@ code {
 .expense-form-error,
 .expense-cash-loading,
 .expense-ops-loading {
-  font-size: 13px !important;
+  font-size: 12px !important;
   line-height: 1.5;
 }
 
 .expense-ops-avatar {
-  font-size: 12.5px !important;
+  font-size: 11.5px !important;
   font-weight: 750;
 }
 
 .expense-ops-advance-strip article span,
 .expense-ops-advance-strip article small {
   color: var(--text-muted);
-  font-size: 13px !important;
+  font-size: 12px !important;
   line-height: 1.45;
 }
 
 .expense-ops-advance-strip article strong {
   overflow: visible;
-  font-size: 14px !important;
+  font-size: 13px !important;
   line-height: 1.4;
   text-overflow: clip;
   white-space: normal;
 }
 
 .expense-ops-advance-strip article b {
-  font-size: 14px !important;
+  font-size: 13px !important;
   line-height: 1.4;
 }
 
 .expense-queue-filter-option {
   min-height: 38px;
-  font-size: 14px !important;
+  font-size: 13px !important;
   line-height: 1.4;
 }
 
@@ -1010,72 +1010,72 @@ code {
 
 .expense-queue-filter-option > strong,
 .expense-queue-sidebar-total small {
-  font-size: 13px !important;
+  font-size: 12px !important;
   line-height: 1.4;
 }
 
 .expense-queue-sidebar-section h2 {
-  font-size: 17px !important;
+  font-size: 16px !important;
   line-height: 1.4;
 }
 
 .expense-queue-employee-list > button strong {
   overflow: visible;
-  font-size: 14px !important;
+  font-size: 13px !important;
   line-height: 1.4;
   text-overflow: clip;
   white-space: normal;
 }
 
 .expense-queue-employee-list > button small {
-  font-size: 13px !important;
+  font-size: 12px !important;
   line-height: 1.45;
 }
 
 .expense-queue-employee-list > button > b {
-  font-size: 14px !important;
+  font-size: 13px !important;
   line-height: 1.4;
 }
 
 .expense-cashbook-employee-head strong {
   overflow: visible;
-  font-size: 14px !important;
+  font-size: 13px !important;
   line-height: 1.4;
   text-overflow: clip;
   white-space: normal;
 }
 
 .expense-cashbook-employee-head small {
-  font-size: 13px !important;
+  font-size: 12px !important;
   line-height: 1.45;
 }
 
 .expense-cashbook-employee-head > b {
-  font-size: 14px !important;
+  font-size: 13px !important;
   line-height: 1.4;
 }
 
 .expense-cashbook-spend-top {
-  font-size: 13px !important;
+  font-size: 12px !important;
   line-height: 1.45;
 }
 
 .expense-cashbook-spend-main strong {
   overflow: visible;
-  font-size: 14px !important;
+  font-size: 13px !important;
   line-height: 1.4;
   text-overflow: clip;
   white-space: normal;
 }
 
 .expense-cashbook-spend-main b {
-  font-size: 14px !important;
+  font-size: 13px !important;
   line-height: 1.4;
 }
 
 .expense-cashbook-spend-meta {
   flex-wrap: wrap;
-  font-size: 13px !important;
+  font-size: 12px !important;
   line-height: 1.45;
 }
 
@@ -1087,7 +1087,7 @@ code {
 
 .expense-cashbook-spend-meta small {
   overflow: visible;
-  font-size: 13px !important;
+  font-size: 12px !important;
   line-height: 1.45;
   overflow-wrap: anywhere;
   text-overflow: clip;
@@ -1107,27 +1107,27 @@ code {
 .admin-users-title span,
 .admin-select span {
   color: var(--text-muted) !important;
-  font-size: 13px !important;
+  font-size: 12px !important;
   line-height: 1.5;
 }
 
 .directory-card-head strong {
-  font-size: 14px !important;
+  font-size: 13px !important;
 }
 
 .admin-select select {
-  font-size: 14px !important;
+  font-size: 13px !important;
 }
 
 .catalog-field-label,
 .admin-form-field label,
 .admin-toggle-label {
-  font-size: 13px !important;
+  font-size: 12px !important;
   line-height: 1.45;
 }
 
 .catalog-field-label em {
-  font-size: 12.5px !important;
+  font-size: 11.5px !important;
 }
 
 .catalog-table td,
@@ -1147,12 +1147,12 @@ code {
 .expense-chart-summary small,
 .expense-chart-summary span,
 .expense-chart-note {
-  font-size: 13px !important;
+  font-size: 12px !important;
   line-height: 1.5;
 }
 
 .expense-chart-summary strong {
-  font-size: 14.5px !important;
+  font-size: 13.5px !important;
 }
 
 .expense-chart-axis {
@@ -1171,51 +1171,51 @@ code {
    -------------------------------------------------------------------------- */
 
 .login-kicker {
-  font-size: 13px !important;
+  font-size: 12px !important;
   font-weight: 750 !important;
   letter-spacing: 0.1em !important;
   line-height: 1.4;
 }
 
 .login-card h1 {
-  font-size: clamp(27px, 3vw, 32px) !important;
+  font-size: clamp(26px, 3vw, 31px) !important;
   line-height: 1.15;
 }
 
 .login-subtitle,
 .login-admin-note {
   color: var(--text-soft) !important;
-  font-size: 15.5px !important;
+  font-size: 14.5px !important;
   line-height: 1.6;
 }
 
 .login-admin-note {
-  font-size: 13.5px !important;
+  font-size: 12.5px !important;
 }
 
 .login-field label {
-  font-size: 13px !important;
+  font-size: 12px !important;
   font-weight: 650 !important;
   line-height: 1.4;
 }
 
 .login-field input {
-  font-size: 15px !important;
+  font-size: 14px !important;
   line-height: 1.4;
 }
 
 .login-divider {
   color: var(--text-muted);
-  font-size: 13px !important;
+  font-size: 12px !important;
 }
 
 .login-callback-error {
-  font-size: 14px !important;
+  font-size: 13px !important;
   line-height: 1.55;
 }
 
 .login-button {
-  font-size: 14px !important;
+  font-size: 13px !important;
   line-height: 1.25;
 }
 
@@ -1227,25 +1227,25 @@ code {
 [class*='modal'] label,
 .other-employees-modal p,
 .record-modal p {
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.6;
 }
 
 [class*='modal'] .catalog-field-label,
 [class*='modal'] .admin-form-field label {
-  font-size: 13px !important;
+  font-size: 12px !important;
 }
 
 .record-modal-summary small,
 .record-modal-summary span,
 .modal-section-label {
   color: var(--text-muted);
-  font-size: 13px !important;
+  font-size: 12px !important;
   line-height: 1.5;
 }
 
 .record-modal-summary strong {
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .empty-state p,
@@ -1254,7 +1254,7 @@ code {
 .demo-empty,
 .mapv-insights-empty {
   color: var(--text-soft);
-  font-size: 14px !important;
+  font-size: 13px !important;
   line-height: 1.6;
 }
 
@@ -1266,31 +1266,31 @@ code {
   body,
   .app-shell,
   .login-page {
-    font-size: 15px;
+    font-size: 14px;
   }
 
   .page-header h1 {
-    font-size: clamp(24px, 2.8vw, 27px) !important;
+    font-size: clamp(23px, 2.8vw, 26px) !important;
   }
 
   .page-container h2 {
-    font-size: 20px !important;
+    font-size: 19px !important;
   }
 
   .page-container h3 {
-    font-size: 17px !important;
+    font-size: 16px !important;
   }
 
   .app-shell table th {
-    font-size: 14px !important;
+    font-size: 13px !important;
   }
 
   .app-shell table td {
-    font-size: 14px !important;
+    font-size: 13px !important;
   }
 
   .nav-link {
-    font-size: 16px !important;
+    font-size: 15px !important;
   }
 }
 
@@ -1298,32 +1298,32 @@ code {
   body,
   .app-shell,
   .login-page {
-    font-size: 15px;
+    font-size: 14px;
   }
 
   .page-header h1 {
-    font-size: 25px !important;
+    font-size: 24px !important;
   }
 
   .page-header p,
   .home-hero-copy > p {
-    font-size: 15px !important;
+    font-size: 14px !important;
   }
 
   .page-container h2 {
-    font-size: 20px !important;
+    font-size: 19px !important;
   }
 
   .page-container h3 {
-    font-size: 17px !important;
+    font-size: 16px !important;
   }
 
   .app-shell table th {
-    font-size: 14px !important;
+    font-size: 13px !important;
   }
 
   .app-shell table td {
-    font-size: 14px !important;
+    font-size: 13px !important;
   }
 
   .queue-heading {
@@ -1350,18 +1350,18 @@ code {
 
   .queue-heading > p,
   .source-notice-copy p {
-    font-size: 15px !important;
+    font-size: 14px !important;
   }
 
   .home-module-card > p {
-    font-size: 15px !important;
+    font-size: 14px !important;
   }
 
   .home-stat-label,
   [class*='label'],
   [class*='kicker'],
   [class*='eyebrow'] {
-    font-size: 13px !important;
+    font-size: 12px !important;
   }
 
   .home-stat-note,
@@ -1369,6 +1369,205 @@ code {
   [class*='note'],
   [class*='caption'],
   [class*='meta'] {
-    font-size: 13px !important;
+    font-size: 12px !important;
   }
+}
+
+/* --------------------------------------------------------------------------
+   Inter weight hierarchy
+   Keeps the visual scale consistent across modules without changing sizes.
+   -------------------------------------------------------------------------- */
+.app-shell h1,
+.login-page h1 {
+  font-weight: var(--weight-bold) !important;
+}
+
+.app-shell h2,
+.login-page h2 {
+  font-weight: var(--weight-semibold) !important;
+}
+
+.app-shell h3,
+.app-shell h4,
+.login-page h3,
+.login-page h4 {
+  font-weight: var(--weight-semibold) !important;
+}
+
+.app-shell p,
+.app-shell small,
+.login-page p,
+.login-page small {
+  font-weight: var(--weight-regular);
+}
+
+.app-shell strong,
+.app-shell b,
+.login-page strong,
+.login-page b {
+  font-weight: var(--weight-semibold);
+}
+
+.nav-link {
+  font-weight: var(--weight-medium) !important;
+}
+
+.sub-tab,
+.expense-workspace-tabs button,
+.expense-workspace-subtabs button,
+.queue-status-tab,
+.demo-subtabs button {
+  font-weight: var(--weight-medium) !important;
+}
+
+.app-shell button,
+.login-page button,
+.home-primary-link,
+.home-secondary-link,
+.home-module-link {
+  font-weight: var(--weight-semibold) !important;
+}
+
+.app-shell input:not([type='checkbox']):not([type='radio']),
+.app-shell select,
+.app-shell textarea,
+.login-page input:not([type='checkbox']):not([type='radio']),
+.login-page select,
+.login-page textarea {
+  font-weight: var(--weight-regular) !important;
+}
+
+.app-shell table th,
+.login-page table th {
+  font-weight: var(--weight-semibold) !important;
+}
+
+.app-shell table td,
+.login-page table td {
+  font-weight: var(--weight-regular) !important;
+}
+
+.app-shell table td strong,
+.login-page table td strong {
+  font-weight: var(--weight-semibold) !important;
+}
+
+[class*='label'],
+.field-label,
+.metric-label,
+.admin-checks-label,
+.demo-control-label,
+.mapv-kpi,
+.territory-stat-label,
+.sidebar-section-label,
+.profile-menu-section-label {
+  font-weight: var(--weight-semibold) !important;
+}
+
+[class*='kicker'],
+[class*='eyebrow'],
+.home-kicker,
+.home-section-kicker {
+  font-weight: var(--weight-semibold) !important;
+}
+
+.status-badge,
+.module-chip,
+.queue-count,
+.count-pill,
+.leave-badge,
+.expense-pill,
+.expense-ops-stage,
+.mapv-chip,
+.demo-status-chip,
+.act-chip {
+  font-weight: var(--weight-semibold) !important;
+}
+
+.home-stat-card > strong,
+.present-rate strong,
+.metric-copy strong,
+.expense-kpi strong,
+.demo-kpi strong,
+.demo-stage-card > strong,
+.act-kpi-value,
+.spend-metric strong,
+.mapv-kpi strong,
+.period-stat strong,
+.expense-ops-metric > strong,
+.all-emp-stat strong,
+.expense-analysis-summary strong,
+.expense-report-kpis strong,
+.expense-cash-equation strong,
+.expense-pipeline-list strong,
+.expense-donut-hole strong,
+.expense-chart-summary strong {
+  font-weight: var(--weight-bold) !important;
+}
+
+.home-hero-copy > p,
+.page-header p,
+.login-subtitle {
+  font-weight: var(--weight-regular) !important;
+}
+
+.home-hero-copy h1 {
+  line-height: 1.03 !important;
+  letter-spacing: -0.045em !important;
+}
+
+.page-header h1 {
+  line-height: 1.16 !important;
+  letter-spacing: -0.03em !important;
+}
+
+.page-header p {
+  line-height: 1.65 !important;
+}
+
+.breadcrumb,
+.breadcrumb strong {
+  font-weight: var(--weight-medium) !important;
+}
+
+.profile-copy strong {
+  font-weight: var(--weight-semibold) !important;
+}
+
+.profile-copy span {
+  font-weight: var(--weight-regular) !important;
+}
+
+.demo-panel-title,
+.demo-table-heading-copy > span,
+.expense-summary-head h2 {
+  font-weight: var(--weight-semibold) !important;
+}
+
+.app-shell .sub-tab,
+.app-shell .expense-workspace-tabs button,
+.app-shell .expense-workspace-subtabs button,
+.app-shell .queue-status-tab,
+.app-shell .demo-subtabs button {
+  font-weight: var(--weight-medium) !important;
+}
+
+.mapv-layers-title,
+.period-filters-title,
+.expense-filter-rail-heading,
+.expense-glance-side-heading {
+  font-weight: var(--weight-semibold) !important;
+}
+
+.expense-glance-side dd,
+.expense-summary-mini-grid strong {
+  font-weight: var(--weight-bold) !important;
+}
+
+.expense-summary-mini-grid span {
+  font-weight: var(--weight-semibold) !important;
+}
+
+.expense-summary-mini-grid small {
+  font-weight: var(--weight-regular) !important;
 }

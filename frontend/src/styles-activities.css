@@ -52,7 +52,7 @@
   background: transparent;
   color: var(--ink-soft);
   font-family: var(--font);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   cursor: pointer;
   transition: background-color 140ms ease, color 140ms ease;
@@ -87,7 +87,7 @@
   border: 0;
   background: transparent;
   font-family: var(--font);
-  font-size: 12px;
+  font-size: 11px;
   color: var(--ink);
 }
 
@@ -119,7 +119,7 @@
   background: var(--surface);
   color: var(--ink);
   font-family: var(--font);
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 650;
   cursor: pointer;
   box-shadow: 0 1px 2px rgba(18, 31, 23, 0.04);
@@ -183,7 +183,7 @@
   border: 0;
   background: transparent;
   font-family: var(--font);
-  font-size: 12.5px;
+  font-size: 11.5px;
   color: var(--ink);
   outline: none;
 }
@@ -205,7 +205,7 @@
   border-radius: 9px;
   background: transparent;
   font-family: var(--font);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ink);
   text-align: left;
@@ -240,7 +240,7 @@
 
 .act-dropdown-empty {
   padding: 12px 10px;
-  font-size: 12.5px;
+  font-size: 11.5px;
   color: var(--muted);
 }
 
@@ -264,7 +264,7 @@
   display: block;
   margin-bottom: 12px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -284,7 +284,7 @@
   border-radius: 10px;
   background: var(--surface);
   font-family: var(--font);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ink);
   cursor: pointer;
@@ -297,7 +297,7 @@
   background: none;
   color: var(--red-600);
   font-family: var(--font);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -416,7 +416,7 @@
   min-height: 25px;
   padding: 0 12px;
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: 10.5px;
   font-weight: 800;
   letter-spacing: 0.02em;
   color: #fff;
@@ -443,7 +443,7 @@
   border-radius: 8px;
   background: rgba(18, 31, 23, 0.72);
   color: #fff;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
   backdrop-filter: blur(3px);
 }
@@ -475,7 +475,7 @@
 
 .act-card-title h3 {
   color: var(--ink);
-  font-size: 15.5px;
+  font-size: 14.5px;
   font-weight: 800;
   letter-spacing: -0.01em;
 }
@@ -486,7 +486,7 @@
   flex-wrap: wrap;
   gap: 5px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
 }
 
@@ -515,7 +515,7 @@
   border-radius: 999px;
   background: var(--surface-soft);
   color: var(--ink-soft);
-  font-size: 11.5px;
+  font-size: 10.5px;
   font-weight: 700;
 }
 
@@ -529,7 +529,7 @@
   align-items: center;
   gap: 7px;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 600;
 }
 
@@ -564,7 +564,7 @@
   border-radius: 50%;
   background: #e2571f;
   color: #fff;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 800;
 }
 
@@ -572,7 +572,7 @@
   width: 42px;
   height: 42px;
   background: linear-gradient(135deg, var(--green-700), var(--green-500));
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .act-author-copy {
@@ -585,7 +585,7 @@
 .act-author-copy strong {
   overflow: hidden;
   color: var(--ink);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -594,7 +594,7 @@
 
 .act-author-copy em {
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 9.5px;
   font-style: normal;
   font-weight: 650;
 }
@@ -628,7 +628,7 @@
 .act-stars-caption {
   margin-left: 7px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 650;
 }
 
@@ -674,7 +674,7 @@
 
 .act-detail-heading h2 {
   color: var(--ink);
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -686,7 +686,7 @@
   gap: 5px;
   margin-top: 2px;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 650;
 }
 
@@ -724,7 +724,7 @@
   border-radius: 999px;
   background: var(--green-50);
   color: var(--green-700);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -777,7 +777,7 @@
   padding: 42px 14px 12px;
   background: linear-gradient(to top, rgba(10, 16, 12, 0.82), transparent);
   color: #fff;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 650;
   line-height: 1.5;
 }
@@ -829,7 +829,7 @@
   border-radius: 999px;
   background: rgba(18, 31, 23, 0.72);
   color: #fff;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 800;
 }
 
@@ -880,7 +880,7 @@
   gap: 8px;
   margin-bottom: 11px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -899,12 +899,12 @@
 .act-detail-tags .act-badge {
   min-height: 30px;
   padding: 0 15px;
-  font-size: 12.5px;
+  font-size: 11.5px;
 }
 
 .act-detail-none {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -934,7 +934,7 @@
 .act-detail-stat-label {
   display: block;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 9.5px;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -943,19 +943,19 @@
 .act-detail-stat strong {
   display: block;
   color: var(--ink);
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 800;
 }
 
 .act-detail-stat.is-geo strong {
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .act-detail-stat em {
   display: block;
   margin-top: 1px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 10.5px;
   font-style: normal;
   font-weight: 650;
 }
@@ -967,7 +967,7 @@
   border-radius: 14px;
   background: var(--surface);
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -995,14 +995,14 @@
 
 .act-detail-logged strong {
   color: var(--ink);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 800;
   text-transform: capitalize;
 }
 
 .act-detail-logged em {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 10px;
   font-style: normal;
   font-weight: 650;
 }
@@ -1036,7 +1036,7 @@
   justify-content: center;
   gap: 9px;
   color: var(--green-700);
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -1071,13 +1071,13 @@
 
 .act-kpi-label {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
 }
 
 .act-kpi-value {
   color: var(--ink);
-  font-size: 25px;
+  font-size: 24px;
   font-weight: 800;
   letter-spacing: -0.03em;
 }
@@ -1101,7 +1101,7 @@
   gap: 8px;
   margin-bottom: 14px;
   color: var(--green-700);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 800;
 }
 
@@ -1125,7 +1125,7 @@
 .act-breakdown-head strong {
   overflow: hidden;
   color: var(--ink);
-  font-size: 13.5px;
+  font-size: 12.5px;
   font-weight: 750;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1134,7 +1134,7 @@
 .act-breakdown-head em {
   flex: 0 0 auto;
   color: var(--amber-700);
-  font-size: 13.5px;
+  font-size: 12.5px;
   font-style: normal;
   font-weight: 800;
 }
@@ -1156,14 +1156,14 @@
 
 .act-breakdown-row p {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 10.5px;
   font-weight: 650;
 }
 
 .act-breakdown-empty {
   padding: 16px 4px;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 650;
 }
 
@@ -1181,7 +1181,7 @@
   align-items: center;
   gap: 8px;
   color: var(--green-700);
-  font-size: 15.5px;
+  font-size: 14.5px;
   font-weight: 800;
 }
 
@@ -1204,7 +1204,7 @@
   border-radius: 11px;
   background: var(--green-900);
   color: #ffffff;
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 700;
   white-space: nowrap;
   pointer-events: none;
@@ -1238,14 +1238,14 @@
 }
 
 .act-chart-tooltip strong {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: -0.01em;
 }
 
 .act-chart-tooltip em {
   color: rgba(255, 255, 255, 0.72);
-  font-size: 11px;
+  font-size: 10px;
   font-style: normal;
   font-weight: 650;
 }
@@ -1267,7 +1267,7 @@
   border-radius: 999px;
   background: var(--surface-soft);
   color: var(--ink-soft);
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 700;
 }
 
@@ -1310,14 +1310,14 @@
 
 .act-chart-axis {
   fill: var(--muted);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 650;
   font-family: var(--font);
 }
 
 .act-chart-x {
   fill: var(--ink-soft);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   font-family: var(--font);
 }
@@ -1350,7 +1350,7 @@
 .act-chart-value {
   fill: var(--ink);
   font-family: var(--font);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
   paint-order: stroke;
   stroke: #ffffff;
@@ -1361,7 +1361,7 @@
 
 .act-chart-dot-label {
   font-family: var(--font);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
   paint-order: stroke;
   stroke: #ffffff;
@@ -1491,7 +1491,7 @@
   padding: 12px 16px;
   background: var(--surface-soft);
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 10.5px;
   font-weight: 800;
   letter-spacing: 0.05em;
   text-align: left;
@@ -1502,7 +1502,7 @@
   padding: 13px 16px;
   border-top: 1px solid var(--border);
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 650;
 }
 
