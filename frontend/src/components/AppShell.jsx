@@ -1,9 +1,46 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
+import { useLoadingState } from '../context/LoadingContext'
+import { MotionReadyProvider } from '../context/MotionReadyContext'
 import Sidebar from './Sidebar'
 import Topbar from './Topbar'
 
 const desktopQuery = '(min-width: 1025px)'
+const appMotionStartedAt = typeof performance === 'undefined' ? 0 : performance.now()
+let appHasRevealedPage = false
+
+function MotionPage({ children }) {
+  const { isLoading } = useLoadingState()
+  const [ready, setReady] = useState(false)
+  const revealedRef = useRef(false)
+
+  useEffect(() => {
+    if (revealedRef.current || isLoading) return undefined
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const delay = reducedMotion
+      ? 0
+      : appHasRevealedPage
+        ? 90
+        : Math.max(90, 520 - (performance.now() - appMotionStartedAt))
+
+    const timer = window.setTimeout(() => {
+      revealedRef.current = true
+      appHasRevealedPage = true
+      setReady(true)
+    }, delay)
+
+    return () => window.clearTimeout(timer)
+  }, [isLoading])
+
+  return (
+    <MotionReadyProvider ready={ready}>
+      <div className={`page-transition ${ready ? 'is-motion-ready' : ''}`}>
+        {children}
+      </div>
+    </MotionReadyProvider>
+  )
+}
 
 function isDesktopViewport() {
   return typeof window !== 'undefined' && window.matchMedia(desktopQuery).matches
@@ -51,7 +88,9 @@ export default function AppShell() {
           onToggleMenu={toggleSidebar}
         />
         <main className="page-container">
-          <Outlet />
+          <MotionPage key={location.pathname}>
+            <Outlet />
+          </MotionPage>
         </main>
       </div>
     </div>

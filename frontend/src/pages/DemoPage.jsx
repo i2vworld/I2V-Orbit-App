@@ -18,6 +18,7 @@ import {
   Users,
 } from 'lucide-react'
 import ActivityFilters from '../components/activities/ActivityFilters'
+import AnimatedNumber from '../components/AnimatedNumber'
 import ErrorState from '../components/ErrorState'
 import { activitiesApi, demosApi } from '../api/client'
 import { useApiQuery } from '../hooks/useApiQuery'
@@ -105,7 +106,13 @@ function KpiCard({ label, value, note, primary, loading }) {
       {loading ? (
         <span className="skeleton skeleton-value" />
       ) : (
-        <strong>{value}</strong>
+        <strong>
+          {typeof value === 'number' ? (
+            <AnimatedNumber value={value} format={formatNumber} />
+          ) : (
+            value
+          )}
+        </strong>
       )}
       {note ? <small>{note}</small> : null}
     </article>
@@ -798,26 +805,26 @@ export default function DemoPage() {
           <div className="demo-kpis">
             <KpiCard
               label="Total demos"
-              value={formatNumber(kpis.totalDemos)}
+              value={kpis.totalDemos}
               note={`${formatNumber(kpis.cpDemos)} CP · ${formatNumber(kpis.seedDemos)} Seed`}
               primary
               loading={loading && !data}
             />
             <KpiCard
               label="Growers"
-              value={formatNumber(kpis.growers)}
+              value={kpis.growers}
               note="distinct farmers"
               loading={loading && !data}
             />
             <KpiCard
               label="FOTs"
-              value={formatNumber(kpis.fots)}
+              value={kpis.fots}
               note="field officer teams"
               loading={loading && !data}
             />
             <KpiCard
               label="Brands"
-              value={formatNumber(kpis.brands)}
+              value={kpis.brands}
               note="distinct brands"
               loading={loading && !data}
             />

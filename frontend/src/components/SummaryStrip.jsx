@@ -8,6 +8,7 @@ import {
   Users,
   XCircle,
 } from 'lucide-react'
+import AnimatedNumber from './AnimatedNumber'
 import ErrorState from './ErrorState'
 import { formatNumber, formatPercent } from '../utils/format'
 
@@ -119,7 +120,14 @@ export default function SummaryStrip({
           {loading && !summary ? (
             <span className="skeleton skeleton-rate" />
           ) : (
-            <strong>{formatPercent(presentPercent)}</strong>
+            <strong>
+              <AnimatedNumber
+                value={presentPercent}
+                format={formatPercent}
+                duration={650}
+                round={false}
+              />
+            </strong>
           )}
           <span>present rate</span>
         </div>
@@ -142,7 +150,13 @@ export default function SummaryStrip({
                 {loading && summary == null ? (
                   <span className="skeleton skeleton-value" />
                 ) : (
-                  <strong>{formatNumber(metric.value)}</strong>
+                  <strong>
+                    <AnimatedNumber
+                      value={metric.value ?? 0}
+                      format={formatNumber}
+                      duration={650}
+                    />
+                  </strong>
                 )}
                 <span className="metric-hint">{metric.hint}</span>
               </div>

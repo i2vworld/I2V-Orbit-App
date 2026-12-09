@@ -6,16 +6,20 @@ import {
   FileBarChart2,
   LayoutDashboard,
   Receipt,
+  Sparkles,
+  SlidersHorizontal,
   Wallet,
 } from 'lucide-react'
 import ExpenseDashboard from './ExpenseDashboard'
 import ExpenseWorkspaceViews from './ExpenseWorkspaceViews'
+import { expensesApi } from '../api/client'
+import { useApiQuery } from '../hooks/useApiQuery'
+import { formatCurrency, formatNumber } from '../utils/format'
 import '../styles-expense-operations.css'
 import '../styles-expense-readability.css'
 
 const PRIMARY_TABS = [
   { key: 'operations', label: 'Expenses', icon: ChartNoAxesCombined, title: 'Expense operations' },
-  { key: 'analysis', label: 'Expenses', icon: Receipt, title: 'Expense analysis' },
   { key: 'report', label: 'Report', icon: FileBarChart2, title: 'Spend report' },
 ]
 
@@ -141,6 +145,21 @@ export default function ExpensePage() {
   )
   const queueUsesSidebar = section === 'operations'
     && ['spend-approvals', 'expense-review'].includes(operationsTab)
+  const dashboardUsesSidebar = section === 'operations' && operationsTab === 'dashboard'
+  const glanceQuery = useApiQuery(
+    (signal) => expensesApi.wallets(range, signal),
+    [range.startDate, range.endDate],
+    { enabled: dashboardUsesSidebar },
+  )
+  const glanceWallets = glanceQuery.data?.wallets || []
+  const glanceActiveSpenders = glanceWallets.filter((wallet) => wallet.spendCount > 0).length
+  const glanceSpendCount = glanceWallets.reduce((sum, wallet) => sum + wallet.spendCount, 0)
+  const glanceTotalSpent = glanceWallets.reduce((sum, wallet) => sum + wallet.spent, 0)
+  const glanceAverageSpend = glanceSpendCount > 0 ? glanceTotalSpent / glanceSpendCount : 0
+  const glanceAverageSpender = glanceActiveSpenders > 0 ? glanceTotalSpent / glanceActiveSpenders : 0
+  const glanceReady = Boolean(glanceQuery.data)
+  const glanceValue = (value, formatter = formatNumber) =>
+    glanceReady ? formatter(value) : '—'
 
   return (
     <div className="expense-workspace">
@@ -184,16 +203,58 @@ export default function ExpensePage() {
         </nav>
       )}
 
-      {section !== 'report' && !queueUsesSidebar && dateControls}
+      {section !== 'report' && !queueUsesSidebar && !dashboardUsesSidebar && dateControls}
 
-      {section === 'operations' && operationsTab === 'dashboard' ? (
-        <ExpenseDashboard
-          range={range}
-          onNavigate={(target) => {
-            setSection('operations')
-            setOperationsTab(target)
-          }}
-        />
+      {dashboardUsesSidebar ? (
+        <div className="expense-dashboard-layout">
+          <aside className="expense-filter-rail" aria-label="Expense filters and summary">
+            <div className="expense-filter-rail-heading">
+              <SlidersHorizontal size={15} />
+              Filters
+            </div>
+            {dateControls}
+            <section className="expense-glance-side" aria-label="Expense at a glance">
+              <div className="expense-glance-side-heading">
+                <Sparkles size={15} />
+                At a glance
+              </div>
+              <dl>
+                <div>
+                  <dt>Supervisors</dt>
+                  <dd>{glanceValue(glanceWallets.length, (value) => String(value))}</dd>
+                </div>
+                <div>
+                  <dt>Active spenders</dt>
+                  <dd>{glanceValue(glanceActiveSpenders, (value) => String(value))}</dd>
+                </div>
+                <div>
+                  <dt>Spends</dt>
+                  <dd>{glanceValue(glanceSpendCount, (value) => String(value))}</dd>
+                </div>
+                <div>
+                  <dt>Avg / spend</dt>
+                  <dd>{glanceValue(glanceAverageSpend, formatCurrency)}</dd>
+                </div>
+                <div>
+                  <dt>Avg / spender</dt>
+                  <dd>{glanceValue(glanceAverageSpender, formatCurrency)}</dd>
+                </div>
+              </dl>
+              {glanceQuery.error ? (
+                <p className="expense-glance-side-error">Summary unavailable.</p>
+              ) : null}
+            </section>
+          </aside>
+          <div className="expense-dashboard-main">
+            <ExpenseDashboard
+              range={range}
+              onNavigate={(target) => {
+                setSection('operations')
+                setOperationsTab(target)
+              }}
+            />
+          </div>
+        </div>
       ) : section === 'operations' ? (
         <ExpenseWorkspaceViews
           activeTab={operationsTab}

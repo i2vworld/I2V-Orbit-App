@@ -7,7 +7,9 @@ import {
   TrendingUp,
   Users,
 } from 'lucide-react'
+import AnimatedNumber from '../AnimatedNumber'
 import { downloadReport, decimalCell, intCell, moneyCell, textCell } from '../../utils/exportExcel'
+import { formatNumber } from '../../utils/format'
 import { formatInr, formatMonthKey } from '../../data/activities'
 import { MultiSelect } from './ActivityFilters'
 
@@ -38,7 +40,13 @@ function KpiCard({ label, value, tone }) {
   return (
     <div className={`act-kpi is-${tone}`}>
       <span className="act-kpi-label">{label}</span>
-      <strong className="act-kpi-value">{value}</strong>
+      <strong className="act-kpi-value">
+        {typeof value === 'number' ? (
+          <AnimatedNumber value={value} format={formatNumber} />
+        ) : (
+          value
+        )}
+      </strong>
     </div>
   )
 }
@@ -408,10 +416,10 @@ export default function ActivityAnalysis({
       <div className="act-kpi-grid">
         <KpiCard
           label="Activities"
-          value={kpis.activities.toLocaleString('en-US')}
+          value={kpis.activities}
           tone="green"
         />
-        <KpiCard label="Reach" value={kpis.reach.toLocaleString('en-US')} tone="blue" />
+        <KpiCard label="Reach" value={kpis.reach} tone="blue" />
         <KpiCard label="Expense" value={formatInr(kpis.expense)} tone="orange" />
         <KpiCard
           label="Cost / Reach"

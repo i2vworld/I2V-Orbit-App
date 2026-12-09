@@ -8,6 +8,7 @@ import {
   Tag,
   X,
 } from 'lucide-react'
+import AnimatedNumber from '../AnimatedNumber'
 import ErrorState from '../ErrorState'
 import { DATE_PRESETS, formatInr } from '../../data/activities'
 import { formatNumber } from '../../utils/format'
@@ -264,24 +265,24 @@ export default function SpendInsights({
             <section className="spend-cards" aria-label="Spend summary">
               <article className="spend-metric">
                 <span className="spend-metric-label">Cost per person</span>
-                <strong>{formatCost(kpis.costPerFarmer)}</strong>
+                <strong><AnimatedNumber value={kpis.costPerFarmer ?? 0} format={formatCost} duration={650} round={false} /></strong>
                 <small>spent to reach one grower/retailer</small>
               </article>
               <article className="spend-metric">
                 <span className="spend-metric-label">Total expense</span>
-                <strong>{formatInr(kpis.expense)}</strong>
+                <strong><AnimatedNumber value={kpis.expense ?? 0} format={formatInr} duration={650} /></strong>
                 <small>for the selected date range</small>
               </article>
               <article className="spend-metric">
                 <span className="spend-metric-label">Total reach</span>
-                <strong>{formatNumber(kpis.reach)}</strong>
+                <strong><AnimatedNumber value={kpis.reach ?? 0} format={formatNumber} duration={650} /></strong>
                 <small>
                   {formatNumber(kpis.growers)} growers · {formatNumber(kpis.retailers)} retailers
                 </small>
               </article>
               <article className="spend-metric">
                 <span className="spend-metric-label">Activities</span>
-                <strong>{formatNumber(kpis.activities)}</strong>
+                <strong><AnimatedNumber value={kpis.activities ?? 0} format={formatNumber} duration={650} /></strong>
                 <small>matching records</small>
               </article>
             </section>

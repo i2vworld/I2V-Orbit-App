@@ -10,6 +10,7 @@ import {
   Sparkles,
   Wallet,
 } from 'lucide-react'
+import AnimatedNumber from '../components/AnimatedNumber'
 import EmptyState from '../components/EmptyState'
 import ErrorState from '../components/ErrorState'
 import { expensesApi } from '../api/client'
@@ -145,10 +146,18 @@ function BarList({ items = [], total = 0, tone = 'green' }) {
 }
 
 function WalletTrend({ points = [], mode, onModeChange, totalSpent, averagePerDay }) {
+  const [activeBar, setActiveBar] = useState(null)
   const data = aggregateWalletTrend(points, mode)
   const max = Math.max(...data.map((item) => item.total), 1)
   const peak = data.reduce((best, item) => (item.total > best.total ? item : best), data[0] || { total: 0, label: '—' })
-  const labelEvery = data.length > 9 ? Math.ceil(data.length / 8) : 1
+  const maxAxisLabels = 6
+  const axisIndices = data.length <= maxAxisLabels
+    ? data.map((_, index) => index)
+    : Array.from(
+        { length: maxAxisLabels },
+        (_, index) => Math.round((index * (data.length - 1)) / (maxAxisLabels - 1)),
+      )
+  const axisIndexSet = new Set(axisIndices)
 
   return (
     <>
@@ -174,17 +183,52 @@ function WalletTrend({ points = [], mode, onModeChange, totalSpent, averagePerDa
           ))}
         </div>
       </div>
-      <div className="expense-wallet-bars" role="img" aria-label="Wallet spend by period and source status">
+      <div
+        className="expense-wallet-bars"
+        role="img"
+        aria-label="Wallet spend by period and source status"
+        style={{ gap: data.length > 80 ? '1px' : data.length > 30 ? '2px' : '4px' }}
+      >
         {data.map((item, index) => (
-          <div className="expense-wallet-bar" key={item.key}>
+          <div
+            className={`expense-wallet-bar ${index === 0 ? 'is-first' : ''} ${index === data.length - 1 ? 'is-last' : ''}`}
+            key={item.key}
+            aria-label={`${item.label}: pending ${formatCurrency(item.pending)}, approved ${formatCurrency(item.approved)}, rejected ${formatCurrency(item.rejected)}, total ${formatCurrency(item.total)}`}
+            onMouseEnter={() => setActiveBar(item.key)}
+            onMouseLeave={() => setActiveBar(null)}
+          >
             <div className="expense-wallet-bar-stack">
               <span className="is-rejected" style={{ height: `${(item.rejected / max) * 100}%` }} />
               <span className="is-approved" style={{ height: `${(item.approved / max) * 100}%` }} />
               <span className="is-pending" style={{ height: `${(item.pending / max) * 100}%` }} />
             </div>
-            {(index % labelEvery === 0 || index === data.length - 1) && <small>{item.label}</small>}
+            {activeBar === item.key ? (
+              <div className="expense-wallet-tooltip" role="tooltip">
+                <strong>{item.label}</strong>
+                <span><i className="is-pending" /> Pending <b>{formatCurrency(item.pending)}</b></span>
+                <span><i className="is-approved" /> Approved <b>{formatCurrency(item.approved)}</b></span>
+                <span><i className="is-rejected" /> Rejected <b>{formatCurrency(item.rejected)}</b></span>
+                <span className="is-total">Total <b>{formatCurrency(item.total)}</b></span>
+              </div>
+            ) : null}
           </div>
         ))}
+      </div>
+      <div className="expense-wallet-axis" aria-hidden="true">
+        {data.map((item, index) => {
+          if (!axisIndexSet.has(index)) return null
+          const position = data.length <= 1 ? 50 : (index / (data.length - 1)) * 100
+          const positionClass = index === 0 ? 'is-first' : index === data.length - 1 ? 'is-last' : ''
+          return (
+            <span
+              className={positionClass}
+              key={`axis-${item.key}`}
+              style={{ left: `${position}%` }}
+            >
+              {item.label}
+            </span>
+          )
+        })}
       </div>
     </>
   )
@@ -243,10 +287,12 @@ function TrendChart({ points = [], mode = 'spend' }) {
             </g>
           )
         })}
-        <path d={area} fill={`url(#${gradientId})`} />
+        <path className="expense-chart-area" d={area} fill={`url(#${gradientId})`} />
         <path
+          className="expense-chart-line"
           d={line}
           fill="none"
+          pathLength="1"
           stroke={stroke}
           strokeWidth="2.5"
           strokeLinecap="round"
@@ -466,6 +512,18 @@ export default function ExpenseDashboard({ range, onNavigate }) {
     () => [...(cashQuery.data?.wallets || [])]
       .sort((first, second) => second.spent - first.spent)
       .slice(0, 8),
+    [cashQuery.data],
+  )
+  const inCreditWalletRows = allCashWallets.filter((wallet) => wallet.closingBalance > 0)
+  const overdrawnWalletRows = allCashWallets.filter((wallet) => wallet.closingBalance < 0)
+  const idleWalletRows = allCashWallets.filter((wallet) => wallet.spendCount === 0)
+  const inCreditTotal = inCreditWalletRows.reduce((sum, wallet) => sum + wallet.closingBalance, 0)
+  const overdrawnTotal = Math.abs(overdrawnWalletRows.reduce((sum, wallet) => sum + wallet.closingBalance, 0))
+  const idleTotal = idleWalletRows.reduce((sum, wallet) => sum + wallet.closingBalance, 0)
+  const lowestBalances = useMemo(
+    () => [...(cashQuery.data?.wallets || [])]
+      .sort((first, second) => first.closingBalance - second.closingBalance)
+      .slice(0, 6),
     [cashQuery.data],
   )
   const attentionStatuses = (data?.statuses || [])
@@ -707,7 +765,9 @@ export default function ExpenseDashboard({ range, onNavigate }) {
           </p>
           <div className="expense-coverage">
             <span className="expense-live-dot" />
-            {coverageLabel}
+            {data
+              ? `${formatDate(data.startDate)} – ${formatDate(data.endDate)} · ${formatNumber(allCashWallets.length)} supervisors · ${formatNumber(spendCount)} spends`
+              : coverageLabel}
           </div>
         </div>
         <div className="expense-head-actions">
@@ -752,7 +812,7 @@ export default function ExpenseDashboard({ range, onNavigate }) {
             <article className="expense-kpi is-dark">
               <span className="expense-kpi-icon"><Wallet size={18} /></span>
               <span className="expense-kpi-label">{walletMode ? 'Wallet card spend' : 'Tracked field spend'}</span>
-              <strong>{formatCurrency(bucketTotal)}</strong>
+              <strong><AnimatedNumber value={bucketTotal} format={formatCurrency} /></strong>
               <span className="expense-kpi-note">
                 {walletMode
                   ? `${formatNumber(walletAnalytics.spendCount)} card spends · ${formatNumber(walletAnalytics.activeSpenders)} spenders`
@@ -764,7 +824,7 @@ export default function ExpenseDashboard({ range, onNavigate }) {
             <article className="expense-kpi">
               <span className="expense-kpi-icon is-green"><Receipt size={18} /></span>
               <span className="expense-kpi-label">Reimbursement claims</span>
-              <strong>{formatCurrency(claims.total)}</strong>
+              <strong><AnimatedNumber value={claims.total} format={formatCurrency} /></strong>
               <span className="expense-kpi-note">
                 {formatNumber(claims.count)} claims · {formatNumber(claims.activeSpenders)} spenders
               </span>
@@ -774,7 +834,7 @@ export default function ExpenseDashboard({ range, onNavigate }) {
             <article className="expense-kpi is-amber">
               <span className="expense-kpi-icon is-amber"><ArrowUpRight size={18} /></span>
               <span className="expense-kpi-label">Awaiting approval</span>
-              <strong>{formatCurrency(claims.pending)}</strong>
+              <strong><AnimatedNumber value={claims.pending} format={formatCurrency} /></strong>
               <span className="expense-kpi-note">
                 {formatNumber(claims.pendingCount)} claims · {pendingShare}% of claimed value
               </span>
@@ -784,7 +844,7 @@ export default function ExpenseDashboard({ range, onNavigate }) {
             <article className="expense-kpi is-green">
               <span className="expense-kpi-icon is-green"><ShieldCheck size={18} /></span>
               <span className="expense-kpi-label">Finance approved</span>
-              <strong>{formatCurrency(claims.approved)}</strong>
+              <strong><AnimatedNumber value={claims.approved} format={formatCurrency} /></strong>
               <span className="expense-kpi-note">
                 {formatNumber(claims.approvedCount)} claims · {approvedShare}% of claimed value
               </span>
@@ -833,22 +893,88 @@ export default function ExpenseDashboard({ range, onNavigate }) {
             )}
           </section>
 
-          {cash && (
-            <section className="expense-panel expense-glance-panel">
+          <section className="expense-summary-grid" aria-label="Expense ledger summaries">
+            <article className="expense-panel expense-summary-card">
+              <div className="expense-summary-head">
+                <div>
+                  <span className="expense-panel-kicker">Cashbook wallets</span>
+                  <h2>Wallet balances</h2>
+                </div>
+                <button type="button" className="expense-inline-link" onClick={() => onNavigate?.('wallets')}>
+                  Open cashbook
+                </button>
+              </div>
+              <div className="expense-summary-mini-grid">
+                <div className="is-green"><span>In credit</span><strong>{formatCurrency(inCreditTotal)}</strong><small>{formatNumber(inCreditWalletRows.length)} supervisors</small></div>
+                <div className="is-red"><span>Overdrawn</span><strong>{formatCurrency(overdrawnTotal)}</strong><small>{formatNumber(overdrawnWalletRows.length)} supervisors</small></div>
+                <div className="is-muted"><span>Idle</span><strong>{formatCurrency(idleTotal)}</strong><small>{formatNumber(idleWalletRows.length)} with no spend</small></div>
+              </div>
+            </article>
+
+            <article className="expense-panel expense-summary-card">
+              <div className="expense-summary-head">
+                <div>
+                  <span className="expense-panel-kicker">Cashbook spends</span>
+                  <h2>Approval status</h2>
+                </div>
+                <button type="button" className="expense-inline-link" onClick={() => onNavigate?.('spend-approvals')}>
+                  Open cashbook spends
+                </button>
+              </div>
+              <div className="expense-summary-mini-grid">
+                <div className="is-green"><span>Approved</span><strong>{formatCurrency(walletApproved.amount)}</strong><small>{formatNumber(walletApproved.count)} spends</small></div>
+                <div className="is-amber"><span>Pending</span><strong>{formatCurrency(walletPending.amount)}</strong><small>{formatNumber(walletPending.count)} spends</small></div>
+                <div className="is-red"><span>Rejected</span><strong>{formatCurrency(walletRejected.amount)}</strong><small>{formatNumber(walletRejected.count)} spends</small></div>
+              </div>
+            </article>
+
+            <article className="expense-panel expense-summary-card">
+              <div className="expense-summary-head">
+                <div>
+                  <span className="expense-panel-kicker">Expense review &amp; approval</span>
+                  <h2>{formatNumber(claims?.count || 0)} claims</h2>
+                </div>
+                <button type="button" className="expense-inline-link" onClick={() => onNavigate?.('expense-review')}>
+                  Open review
+                </button>
+              </div>
+              <div className="expense-summary-mini-grid">
+                <div className="is-green"><span>Approved</span><strong>{formatCurrency(claims?.approved || 0)}</strong><small>{formatNumber(claims?.approvedCount || 0)} claims</small></div>
+                <div className="is-amber"><span>In review</span><strong>{formatCurrency(claims?.pending || 0)}</strong><small>{formatNumber(claims?.pendingCount || 0)} claims</small></div>
+                <div className="is-red"><span>Rejected</span><strong>{formatCurrency(claims?.rejected || 0)}</strong><small>{formatNumber(claims?.rejectedCount || 0)} claims</small></div>
+              </div>
+            </article>
+          </section>
+
+          {lowestBalances.length > 0 ? (
+            <section className="expense-panel expense-lowest-panel">
               <PanelHead
-                kicker="At a glance"
-                title="Wallet activity in this period"
-                action={<span className="expense-pill">{formatDate(data.startDate)} – {formatDate(data.endDate)}</span>}
+                kicker="Cashbook wallets"
+                title="Lowest balances"
+                action={<button type="button" className="expense-inline-link" onClick={() => onNavigate?.('wallets')}>Open cashbook</button>}
               />
-              <div className="expense-glance-grid">
-                <div><span>Active wallet users</span><strong>{formatNumber(activeSpenders)}</strong></div>
-                <div><span>Active spenders</span><strong>{formatNumber(activeSpenders)}</strong></div>
-                <div><span>Card spends</span><strong>{formatNumber(spendCount)}</strong></div>
-                <div><span>Average / spend</span><strong>{formatCurrency(averageSpend)}</strong></div>
-                <div><span>Average / spender</span><strong>{formatCurrency(averageSpender)}</strong></div>
+              <div className="expense-ops-table-scroll">
+                <table className="expense-ops-table expense-lowest-table">
+                  <thead><tr><th>Employee</th><th className="is-right">Funds</th><th className="is-right">Spent</th><th className="is-right">Closing</th></tr></thead>
+                  <tbody>
+                    {lowestBalances.map((wallet) => (
+                      <tr key={wallet.employeeId || wallet.employeeName}>
+                        <td>
+                          <div className="expense-ops-person">
+                            <Avatar name={wallet.employeeName} id={wallet.employeeId} />
+                            <span><strong>{wallet.employeeName}</strong><small>{wallet.employeeId || wallet.territory || 'ID unavailable'}</small></span>
+                          </div>
+                        </td>
+                        <td className="is-right">{formatCurrency(wallet.closingBalance + wallet.spent)}</td>
+                        <td className="is-right">{formatCurrency(wallet.spent)}</td>
+                        <td className={`is-right ${wallet.closingBalance < 0 ? 'is-negative' : 'is-positive'}`}>{formatCurrency(wallet.closingBalance)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </section>
-          )}
+          ) : null}
 
           {isEmpty && (
             <div className="expense-period-empty-note">
@@ -1201,8 +1327,23 @@ export default function ExpenseDashboard({ range, onNavigate }) {
               ) : (
                 <div className="expense-ops-table-scroll">
                   <table className="expense-ops-table expense-employee-table">
-                    <thead><tr><th>Employee</th><th>Unit / squad</th><th>Territory</th><th className="is-right">Transactions</th><th className="is-right">Total spent</th><th className="is-right">Available</th></tr></thead>
-                    <tbody>{employeeSpends.map((employee) => <tr key={employee.employeeId || employee.employeeName}><td><div className="expense-ops-person"><Avatar name={employee.employeeName} id={employee.employeeId} /><span><strong>{employee.employeeName}</strong><small>{employee.employeeId || 'ID unavailable'}</small></span></div></td><td>{employee.unit}<small className="expense-ops-secondary">{employee.squad}</small></td><td>{employee.territory}</td><td className="is-right">{formatNumber(employee.spendCount)}</td><td className="is-right is-positive">{formatCurrency(employee.spent)}</td><td className="is-right">{formatCurrency(employee.closingBalance)}</td></tr>)}</tbody>
+                    <thead><tr><th>Employee</th><th>Unit / squad</th><th>Territory</th><th className="is-right">Transactions</th><th className="is-right">Funds</th><th className="is-right">Spent</th><th className="is-right">Funds used</th><th className="is-right">Closing</th></tr></thead>
+                    <tbody>{employeeSpends.map((employee) => {
+                      const funds = employee.closingBalance + employee.spent
+                      const usedPercent = funds > 0 ? (employee.spent / funds) * 100 : 0
+                      return (
+                        <tr key={employee.employeeId || employee.employeeName}>
+                          <td><div className="expense-ops-person"><Avatar name={employee.employeeName} id={employee.employeeId} /><span><strong>{employee.employeeName}</strong><small>{employee.employeeId || 'ID unavailable'}</small></span></div></td>
+                          <td>{employee.unit}<small className="expense-ops-secondary">{employee.squad}</small></td>
+                          <td>{employee.territory}</td>
+                          <td className="is-right">{formatNumber(employee.spendCount)}</td>
+                          <td className="is-right">{formatCurrency(funds)}</td>
+                          <td className="is-right is-positive">{formatCurrency(employee.spent)}</td>
+                          <td className="is-right">{usedPercent.toFixed(0)}%</td>
+                          <td className={`is-right ${employee.closingBalance < 0 ? 'is-negative' : 'is-positive'}`}>{formatCurrency(employee.closingBalance)}</td>
+                        </tr>
+                      )
+                    })}</tbody>
                   </table>
                 </div>
               )}

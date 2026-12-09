@@ -1,0 +1,828 @@
+/* ==========================================================================
+   GroundOps motion layer
+   A single, reusable animation layer for the shell, cards, tables, charts,
+   forms, menus, modals and the loading experience.
+
+   Most motion is intentionally short (150-320ms) and never changes layout.
+   Chart draws and KPI counters are the only slightly longer accents. Every
+   rule is disabled when the visitor prefers reduced motion.
+   ========================================================================== */
+
+:root {
+  --motion-fast: 180ms;
+  --motion-base: 320ms;
+  --motion-slow: 380ms;
+  --motion-ease: cubic-bezier(0.22, 0.68, 0.2, 1);
+  --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes gx-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gx-group-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gx-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gx-row-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes gx-kpi-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gx-chart-in {
+  from {
+    opacity: 0;
+    transform: translateY(7px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes gx-bar-rise {
+  from {
+    transform: scaleY(0);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes gx-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes gx-line-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes gx-backdrop-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes gx-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes gx-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.988);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes gx-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Page transitions
+   -------------------------------------------------------------------------- */
+
+.page-transition {
+  min-width: 0;
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.page-transition.is-motion-ready {
+  animation: gx-page-in var(--motion-base) var(--motion-ease-out) both;
+}
+
+/* --------------------------------------------------------------------------
+   Shell, sidebar and top bar
+   -------------------------------------------------------------------------- */
+
+.sidebar {
+  transition:
+    transform 260ms var(--motion-ease-out),
+    box-shadow var(--motion-base) var(--motion-ease);
+  will-change: transform;
+}
+
+.app-body {
+  transition: margin-left 260ms var(--motion-ease-out);
+}
+
+.nav-link {
+  transition:
+    color var(--motion-fast) ease,
+    background-color var(--motion-fast) ease;
+}
+
+.nav-link::before {
+  opacity: 0;
+  transform: scaleY(0.35);
+  transform-origin: center;
+  transition:
+    opacity var(--motion-fast) ease,
+    transform var(--motion-base) var(--motion-ease-out),
+    background-color var(--motion-fast) ease;
+}
+
+.nav-link.is-active::before {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.nav-link svg {
+  transition:
+    color var(--motion-fast) ease,
+    transform 180ms var(--motion-ease);
+}
+
+.nav-link:hover svg {
+  transform: scale(1.04);
+}
+
+.sidebar-backdrop {
+  transition: opacity var(--motion-base) var(--motion-ease);
+}
+
+/* --------------------------------------------------------------------------
+   Interactive controls
+   Keeping the transition list here preserves the existing button transforms
+   while making hover, focus, disabled and loading feedback feel consistent.
+   -------------------------------------------------------------------------- */
+
+.app-shell button,
+.app-shell a,
+.app-shell input,
+.app-shell select,
+.app-shell textarea,
+.login-page button,
+.login-page a,
+.login-page input,
+.login-page select {
+  transition:
+    color var(--motion-fast) ease,
+    background-color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease,
+    filter var(--motion-fast) ease,
+    opacity var(--motion-fast) ease,
+    transform 180ms var(--motion-ease);
+}
+
+.app-shell button:not(:disabled):active,
+.login-page button:not(:disabled):active {
+  filter: brightness(0.97);
+}
+
+.app-shell button:disabled,
+.login-page button:disabled {
+  cursor: not-allowed;
+}
+
+.app-shell input:focus,
+.app-shell select:focus,
+.app-shell textarea:focus,
+.login-page input:focus,
+.login-page select:focus {
+  transition:
+    border-color var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease,
+    background-color var(--motion-fast) ease;
+}
+
+.sub-tab {
+  transition:
+    color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease,
+    background-color var(--motion-fast) ease;
+}
+
+/* --------------------------------------------------------------------------
+   Dashboard groups and cards
+   -------------------------------------------------------------------------- */
+
+.home-stat-grid,
+.home-module-grid,
+.home-pending-grid,
+.summary-metrics,
+.expense-kpi-grid,
+.expense-grid,
+.demo-kpis,
+.demo-stage-grid,
+.demo-panels,
+.demo-insight-grid,
+.act-kpi-grid,
+.act-breakdown-grid,
+.spend-cards,
+.expense-ops-metrics,
+.mapv-kpi-bar {
+  animation: gx-group-in var(--motion-slow) var(--motion-ease-out) both;
+}
+
+.home-stat-card,
+.home-module-card,
+.home-pending-card,
+.home-snapshot-card,
+.summary-card,
+.summary-metric,
+.expense-kpi,
+.expense-panel,
+.expense-ops-panel,
+.expense-ops-metric,
+.demo-kpi,
+.demo-panel,
+.demo-table-card,
+.demo-stage-card,
+.act-card,
+.act-kpi,
+.act-breakdown,
+.act-mom,
+.act-mom-table-wrap,
+.spend-card,
+.spend-metric,
+.admin-panel,
+.catalog-panel,
+.records-card,
+.filter-card,
+.hierarchy-card,
+.territories-card,
+.queue-card,
+.all-emp-table-card,
+.day-view-card,
+.period-stat,
+.placeholder-card {
+  transition:
+    transform 180ms var(--motion-ease),
+    box-shadow 180ms var(--motion-ease),
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+/* A one-off entrance for cards that are not inside one of the grids above. */
+.home-snapshot-card,
+.summary-card,
+.expense-panel,
+.expense-ops-panel,
+.demo-panel,
+.demo-table-card,
+.admin-panel,
+.catalog-panel,
+.records-card,
+.filter-card,
+.hierarchy-card,
+.territories-card,
+.queue-card,
+.all-emp-table-card,
+.act-breakdown,
+.act-mom,
+.placeholder-card {
+  animation: gx-card-in 260ms var(--motion-ease-out) both;
+}
+
+.home-stat-card > strong,
+.present-rate strong,
+.metric-copy strong,
+.expense-kpi strong,
+.demo-kpi strong,
+.demo-stage-card > strong,
+.act-kpi-value,
+.spend-metric strong,
+.mapv-kpi strong,
+.period-stat strong,
+.expense-ops-metric strong,
+.all-emp-stat strong,
+.expense-analysis-summary strong,
+.expense-report-kpis strong,
+.expense-cash-equation strong,
+.expense-pipeline-list strong,
+.expense-donut-hole strong,
+.expense-chart-summary strong {
+  animation: gx-kpi-in 240ms var(--motion-ease-out) both;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   Tables and pagination
+   -------------------------------------------------------------------------- */
+
+.records-table tbody tr,
+.directory-table tbody tr,
+.directory-counts-table tbody tr,
+.admin-roles-compact-table tbody tr,
+.catalog-table tbody tr,
+.demo-table tbody tr,
+.expense-table tbody tr,
+.expense-ops-table tbody tr,
+.spend-table tbody tr,
+.act-mom-table tbody tr {
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+/* Only the first screenful of rows gets a gentle entrance. Large data sets
+   keep their existing instant hover feedback and avoid expensive animation. */
+.records-table tbody tr:nth-child(-n + 10),
+.directory-table tbody tr:nth-child(-n + 10),
+.directory-counts-table tbody tr:nth-child(-n + 10),
+.admin-roles-compact-table tbody tr:nth-child(-n + 10),
+.catalog-table tbody tr:nth-child(-n + 10),
+.demo-table tbody tr:nth-child(-n + 10),
+.expense-table tbody tr:nth-child(-n + 10),
+.expense-ops-table tbody tr:nth-child(-n + 10),
+.spend-table tbody tr:nth-child(-n + 10),
+.act-mom-table tbody tr:nth-child(-n + 10) {
+  animation: gx-row-in 190ms ease both;
+}
+
+.pagination button,
+.pagination a,
+.pagination-page {
+  transition:
+    color var(--motion-fast) ease,
+    background-color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease,
+    transform 180ms var(--motion-ease);
+}
+
+/* --------------------------------------------------------------------------
+   Charts, rings and progress indicators
+   -------------------------------------------------------------------------- */
+
+.act-chart-svg,
+.expense-chart,
+.home-rate-ring,
+.demo-stage-board {
+  animation: gx-chart-in var(--motion-slow) var(--motion-ease-out) both;
+}
+
+.act-chart-bar {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: gx-bar-rise 360ms var(--motion-ease-out) both;
+}
+
+.expense-chart-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: gx-line-draw 520ms var(--motion-ease-out) 30ms both;
+}
+
+.progress-fill,
+.demo-stage-track i,
+.demo-bar-track i,
+.expense-bar-track i,
+.expense-funds-track i,
+.expense-stackbar > span,
+.act-trend-bar > span,
+.expense-wallet-bar-stack > span {
+  transform-origin: left center;
+  animation: gx-bar-grow 360ms var(--motion-ease-out) both;
+  transition:
+    width 320ms var(--motion-ease-out),
+    height 320ms var(--motion-ease-out),
+    background-color var(--motion-fast) ease;
+}
+
+.expense-wallet-bar-stack > span {
+  transform-origin: center bottom;
+  animation-name: gx-bar-rise;
+}
+
+.expense-stackbar > span {
+  transform-origin: left center;
+}
+
+/* --------------------------------------------------------------------------
+   Dropdowns, popovers and menus
+   -------------------------------------------------------------------------- */
+
+.profile-menu,
+.insights-popover,
+.act-dropdown-panel,
+.act-geo-panel,
+.mapv-layers-panel {
+  animation: gx-menu-in 170ms var(--motion-ease-out) both;
+  transform-origin: top right;
+}
+
+.act-dropdown-panel,
+.act-geo-panel {
+  transform-origin: top left;
+}
+
+/* --------------------------------------------------------------------------
+   Modals, overlays and drawers
+   -------------------------------------------------------------------------- */
+
+.modal-backdrop {
+  animation: gx-backdrop-in 170ms ease both;
+}
+
+.record-modal,
+.catalog-modal,
+.admin-form-modal,
+.map-modal,
+.other-employees-modal,
+.night-halt-confirm-modal,
+.leave-detail-modal {
+  animation: gx-modal-in 210ms var(--motion-ease-out) both;
+}
+
+.spend-overlay {
+  animation: gx-backdrop-in 170ms ease both;
+}
+
+.spend-shell {
+  animation: gx-page-in var(--motion-base) var(--motion-ease-out) both;
+}
+
+/* Future-facing toast hooks; harmless while no toast component is mounted. */
+.toast,
+.snackbar,
+.notification-toast {
+  animation: gx-toast-in 210ms var(--motion-ease-out) both;
+}
+
+/* --------------------------------------------------------------------------
+   Loading experience
+   The existing shimmer is retained; only the timing is softened.
+   -------------------------------------------------------------------------- */
+
+.skeleton {
+  animation-duration: 1.6s;
+  animation-timing-function: ease-in-out;
+}
+
+/* --------------------------------------------------------------------------
+   Wait for the page to be visible before playing entrance animations.
+   API screens use the shared loading overlay; without this gate, page, card,
+   table and KPI animations finish behind it and the user sees a static page.
+   -------------------------------------------------------------------------- */
+
+.page-transition:not(.is-motion-ready) :is(
+  .home-stat-grid,
+  .home-module-grid,
+  .home-pending-grid,
+  .summary-metrics,
+  .expense-kpi-grid,
+  .expense-grid,
+  .demo-kpis,
+  .demo-stage-grid,
+  .demo-panels,
+  .demo-insight-grid,
+  .act-kpi-grid,
+  .act-breakdown-grid,
+  .spend-cards,
+  .expense-ops-metrics,
+  .mapv-kpi-bar,
+  .home-snapshot-card,
+  .summary-card,
+  .expense-panel,
+  .expense-ops-panel,
+  .demo-panel,
+  .demo-table-card,
+  .admin-panel,
+  .catalog-panel,
+  .records-card,
+  .filter-card,
+  .hierarchy-card,
+  .territories-card,
+  .queue-card,
+  .all-emp-table-card,
+  .act-breakdown,
+  .act-mom,
+  .placeholder-card,
+  .home-stat-card > strong,
+  .present-rate strong,
+  .metric-copy strong,
+  .expense-kpi strong,
+  .demo-kpi strong,
+  .demo-stage-card > strong,
+  .act-kpi-value,
+  .spend-metric strong,
+  .mapv-kpi strong,
+  .period-stat strong,
+  .expense-ops-metric strong,
+  .all-emp-stat strong,
+  .expense-analysis-summary strong,
+  .expense-report-kpis strong,
+  .expense-cash-equation strong,
+  .expense-pipeline-list strong,
+  .expense-donut-hole strong,
+  .expense-chart-summary strong,
+  .records-table tbody tr:nth-child(-n + 10),
+  .directory-table tbody tr:nth-child(-n + 10),
+  .directory-counts-table tbody tr:nth-child(-n + 10),
+  .admin-roles-compact-table tbody tr:nth-child(-n + 10),
+  .catalog-table tbody tr:nth-child(-n + 10),
+  .demo-table tbody tr:nth-child(-n + 10),
+  .expense-table tbody tr:nth-child(-n + 10),
+  .expense-ops-table tbody tr:nth-child(-n + 10),
+  .spend-table tbody tr:nth-child(-n + 10),
+  .act-mom-table tbody tr:nth-child(-n + 10),
+  .act-chart-svg,
+  .expense-chart,
+  .home-rate-ring,
+  .demo-stage-board,
+  .act-chart-bar,
+  .expense-chart-line,
+  .progress-fill,
+  .demo-stage-track i,
+  .demo-bar-track i,
+  .expense-bar-track i,
+  .expense-funds-track i,
+  .expense-stackbar > span,
+  .act-trend-bar > span,
+  .expense-wallet-bar-stack > span
+) {
+  animation-play-state: paused !important;
+}
+
+/* --------------------------------------------------------------------------
+   Hover and press feedback
+   Hover-only rules avoid sticky lift effects on touch devices.
+   -------------------------------------------------------------------------- */
+
+.app-shell table tbody tr {
+  transition:
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.app-shell table tbody tr:hover {
+  background-color: var(--surface-soft);
+  background-color: color-mix(in srgb, var(--surface-soft) 86%, var(--green-500) 14%);
+}
+
+.app-shell table tbody tr:hover > td:first-child {
+  box-shadow: inset 3px 0 0 var(--green-500);
+}
+
+.nav-link:hover {
+  background-color: color-mix(in srgb, var(--green-100) 55%, var(--surface-soft));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--green-500) 16%, transparent);
+}
+
+.nav-link:hover svg {
+  transform: scale(1.08);
+}
+
+.button,
+.icon-button,
+.excel-button,
+.catalog-export,
+.catalog-fab,
+.admin-add-button,
+.admin-filter-toggle,
+.expense-icon-button,
+.expense-export-button,
+.expense-ops-export-button,
+.expense-ops-primary-button,
+.home-primary-link,
+.home-secondary-link,
+.login-button,
+.page-button {
+  transition:
+    transform 190ms var(--motion-ease),
+    box-shadow 190ms var(--motion-ease),
+    background-color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease,
+    color var(--motion-fast) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .app-shell button:not(:disabled):hover {
+    filter: brightness(1.04);
+  }
+
+  .app-shell button:not(:disabled):active {
+    filter: brightness(0.96);
+  }
+
+  .button:hover,
+  .icon-button:hover,
+  .excel-button:hover,
+  .catalog-export:hover,
+  .catalog-fab:hover,
+  .admin-add-button:hover,
+  .admin-filter-toggle:hover,
+  .expense-icon-button:hover,
+  .expense-export-button:hover,
+  .expense-ops-export-button:hover,
+  .expense-ops-primary-button:hover,
+  .home-primary-link:hover,
+  .home-secondary-link:hover,
+  .login-button:hover,
+  .page-button:not(:disabled):hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(18, 31, 23, 0.11);
+  }
+
+  .button:not(:disabled):active,
+  .icon-button:not(:disabled):active,
+  .excel-button:not(:disabled):active,
+  .catalog-export:not(:disabled):active,
+  .catalog-fab:not(:disabled):active,
+  .admin-add-button:not(:disabled):active,
+  .admin-filter-toggle:not(:disabled):active,
+  .expense-icon-button:not(:disabled):active,
+  .expense-export-button:not(:disabled):active,
+  .expense-ops-export-button:not(:disabled):active,
+  .expense-ops-primary-button:not(:disabled):active,
+  .home-primary-link:active,
+  .home-secondary-link:active,
+  .login-button:not(:disabled):active,
+  .page-button:not(:disabled):active {
+    transform: translateY(0) scale(0.985);
+    box-shadow: 0 3px 9px rgba(18, 31, 23, 0.1);
+  }
+
+  .home-stat-card:hover,
+  .home-module-card:hover,
+  .home-pending-card:hover,
+  .summary-metric:hover,
+  .expense-kpi:hover,
+  .expense-ops-metric:hover,
+  .demo-kpi:hover,
+  .act-kpi:hover,
+  .act-card:hover,
+  .spend-metric:hover,
+  .period-stat:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 34px rgba(18, 31, 23, 0.13);
+  }
+
+  .home-stat-card:hover,
+  .summary-metric:hover,
+  .expense-kpi:hover,
+  .demo-kpi:hover,
+  .act-kpi:hover,
+  .spend-metric:hover {
+    border-color: color-mix(in srgb, var(--green-500) 38%, var(--border));
+  }
+
+  .home-snapshot-card:hover,
+  .summary-card:hover,
+  .expense-panel:hover,
+  .expense-ops-panel:hover,
+  .demo-panel:hover,
+  .demo-table-card:hover,
+  .admin-panel:hover,
+  .catalog-panel:hover,
+  .records-card:hover,
+  .hierarchy-card:hover,
+  .territories-card:hover,
+  .queue-card:hover,
+  .all-emp-table-card:hover {
+    border-color: color-mix(in srgb, var(--green-500) 28%, var(--border));
+    box-shadow: 0 16px 36px rgba(18, 31, 23, 0.085);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Reduced motion
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .page-transition,
+  .page-transition.is-motion-ready {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  .skeleton {
+    animation: none !important;
+  }
+
+  .page-transition,
+  .home-stat-grid,
+  .home-module-grid,
+  .home-pending-grid,
+  .summary-metrics,
+  .expense-kpi-grid,
+  .expense-grid,
+  .demo-kpis,
+  .demo-stage-grid,
+  .demo-panels,
+  .demo-insight-grid,
+  .act-kpi-grid,
+  .act-breakdown-grid,
+  .spend-cards,
+  .expense-ops-metrics,
+  .mapv-kpi-bar,
+  .act-chart-svg,
+  .expense-chart,
+  .home-rate-ring,
+  .demo-stage-board,
+  .modal-backdrop,
+  .record-modal,
+  .catalog-modal,
+  .admin-form-modal,
+  .map-modal,
+  .other-employees-modal,
+  .night-halt-confirm-modal,
+  .leave-detail-modal,
+  .profile-menu,
+  .insights-popover,
+  .act-dropdown-panel,
+  .act-geo-panel,
+  .mapv-layers-panel,
+  .spend-overlay,
+  .spend-shell {
+    animation: none !important;
+  }
+}

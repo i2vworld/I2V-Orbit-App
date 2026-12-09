@@ -1,351 +1,494 @@
-/* Readability pass for Expense subtitles, labels and helper text.
-   Loaded after the dashboard and workspace styles so it can raise the
-   small caption sizes consistently without changing layout structure. */
+/* Expense typography pass.
+   Keeps the dense finance workspace readable by applying the shared product
+   type scale to captions, labels, table cells and secondary copy. */
 
 .expense-kicker {
-  font-size: 12px;
-}
-
-.expense-head p {
-  font-size: 15px;
-  line-height: 1.6;
-}
-
-.expense-coverage {
-  font-size: 12.5px;
-}
-
-.expense-period-empty-note {
-  font-size: 12px;
-}
-
-.expense-kpi-label {
-  font-size: 11px;
-}
-
-.expense-kpi-note {
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.expense-kpi-foot {
-  font-size: 11px;
-}
-
-.expense-panel-kicker {
-  font-size: 10px;
-}
-
-.expense-panel h2 {
-  font-size: 16.5px;
-}
-
-.expense-pill {
-  font-size: 10.5px;
-}
-
-.expense-muted-note {
-  font-size: 12px;
-}
-
-.expense-chart-summary small {
-  font-size: 10px;
-}
-
-.expense-chart-summary strong {
   font-size: 13px;
 }
 
-.expense-chart-note {
-  font-size: 11px;
+.expense-head p {
+  color: var(--text-soft);
+  font-size: 15.5px;
+  line-height: 1.65;
+}
+
+.expense-head h1 {
+  line-height: 1.15;
+}
+
+.expense-coverage {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.expense-period-empty-note,
+.expense-muted-note,
+.expense-chart-note,
+.expense-data-note,
+.expense-cash-footnote {
+  color: var(--text-muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.expense-kpi-label {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.expense-kpi-note {
+  color: var(--text-muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.expense-kpi-foot {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.expense-panel-kicker {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.expense-panel h2 {
+  font-size: 19px;
+  line-height: 1.35;
+}
+
+.expense-pill {
+  font-size: 12.5px !important;
+  line-height: 1.35;
+}
+
+.expense-chart-summary small {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.expense-chart-summary strong {
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.expense-chart-axis {
+  font-size: 13px !important;
 }
 
 .expense-pipeline-label {
-  font-size: 11.5px;
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 .expense-pipeline-row strong {
-  font-size: 12.5px;
+  font-size: 14px;
+  line-height: 1.4;
 }
 
 .expense-pipeline-row small {
-  font-size: 10.5px;
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 .expense-stage-row {
-  font-size: 11px;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .expense-stage-caption {
-  font-size: 10px;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .expense-bar-label span {
-  font-size: 12px;
+  font-size: 13.5px;
+  line-height: 1.45;
 }
 
 .expense-bar-label strong {
-  font-size: 11.5px;
+  font-size: 13.5px;
+  line-height: 1.45;
 }
 
 .expense-bar-row small {
-  font-size: 10px;
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 .expense-donut-legend li,
 .expense-donut-legend strong {
-  font-size: 10.5px;
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 .expense-donut-hole span {
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .expense-table {
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .expense-table th {
-  font-size: 9.5px;
+  font-size: 13.5px !important;
 }
 
 .expense-person strong {
-  font-size: 11.5px;
+  font-size: 14px;
 }
 
 .expense-person small {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .expense-status {
-  font-size: 9.5px;
+  font-size: 12.5px;
 }
 
 .expense-spender-copy strong {
-  font-size: 11.5px;
+  font-size: 14px;
 }
 
 .expense-spender-copy small {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .expense-spender-amount {
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .expense-spender-foot {
-  font-size: 10.5px;
-}
-
-.expense-data-note {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .expense-data-range {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .expense-glance-grid span {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .expense-cash-equation > div span {
-  font-size: 9.5px;
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 .expense-cash-equation > div small {
-  font-size: 9.5px;
-}
-
-.expense-cash-footnote {
-  font-size: 10px;
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 .expense-funds-used span {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .expense-funds-used small {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .expense-wallet-legend > span {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .expense-wallet-bar > small {
-  font-size: 9px;
+  font-size: 12.5px;
 }
 
 /* Expense workspace tabs and separate views */
 
 .expense-workspace-tabs button {
-  font-size: 12.5px;
+  font-size: 14px !important;
 }
 
 .expense-workspace-presets button {
-  font-size: 12px;
+  font-size: 13.5px;
 }
 
 .expense-workspace-range-display {
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 .expense-ops-heading p {
-  font-size: 12px;
-  line-height: 1.6;
+  color: var(--text-soft);
+  font-size: 15.5px;
+  line-height: 1.65;
 }
 
 .expense-ops-heading > div > span,
 .expense-ops-panel-head > div > span {
-  font-size: 9.5px;
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 .expense-ops-search input {
-  font-size: 12px;
-}
-
-.expense-ops-metric-label {
-  font-size: 9.5px;
-}
-
-.expense-ops-metric > small {
-  font-size: 9.5px;
-}
-
-.expense-ops-note {
-  font-size: 11px;
-}
-
-.expense-ops-data-note {
-  font-size: 10.5px;
-}
-
-.expense-ops-count {
-  font-size: 10px;
-}
-
-.expense-ops-secondary {
-  font-size: 9px;
-}
-
-.expense-ops-pager {
-  font-size: 10px;
-}
-
-.expense-ops-stage {
-  font-size: 8.5px;
-}
-
-.expense-ops-person strong {
-  font-size: 10.5px;
-}
-
-.expense-ops-person small {
-  font-size: 9px;
-}
-
-.expense-ops-table {
-  font-size: 10.5px;
-}
-
-.expense-ops-table th {
-  font-size: 9px;
-}
-
-.expense-ops-panel-head h2 {
   font-size: 14px;
 }
 
+.expense-ops-metric-label {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.expense-ops-metric > small {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.expense-ops-note {
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.expense-ops-data-note {
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.expense-ops-count {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.expense-ops-secondary {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.expense-ops-pager {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.expense-ops-stage {
+  font-size: 12.5px !important;
+  line-height: 1.35;
+}
+
+.expense-ops-person strong {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.expense-ops-person small {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.expense-ops-table {
+  font-size: 14px;
+}
+
+.expense-ops-table th {
+  font-size: 13.5px !important;
+}
+
+.expense-ops-panel-head h2 {
+  font-size: 19px;
+  line-height: 1.35;
+}
+
 .expense-ops-heading h1 {
-  font-size: clamp(1.55rem, 2.3vw, 2.15rem);
+  font-size: clamp(26px, 3vw, 34px);
+  line-height: 1.15;
 }
 
 .expense-filter-pills button {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .expense-transaction-card-top,
 .expense-transaction-card-foot {
-  font-size: 9.5px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 .expense-transaction-card-main > span strong {
-  font-size: 11px;
+  font-size: 14px;
+  line-height: 1.4;
 }
 
 .expense-transaction-card-main > span small,
 .expense-transaction-id {
-  font-size: 9px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.expense-transaction-card-main > strong {
+  font-size: 14px;
 }
 
 .expense-detail-grid > div span {
-  font-size: 9px;
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 .expense-detail-grid > div strong {
-  font-size: 10.5px;
+  font-size: 14px;
+  line-height: 1.45;
 }
 
 .expense-detail-grid > div small {
-  font-size: 9px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.expense-detail-grid > div strong.is-mono {
+  font-size: 13px;
 }
 
 .expense-ops-remarks {
-  font-size: 10.5px;
+  font-size: 14px;
+  line-height: 1.6;
 }
 
 .expense-receipt-heading strong {
-  font-size: 10.5px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.expense-receipt-heading > span {
+  font-size: 12.5px;
 }
 
 .expense-receipt-links a {
-  font-size: 10px;
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 .expense-history-step strong {
-  font-size: 10px;
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 .expense-history-step small,
 .expense-history-step p {
-  font-size: 9.5px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.expense-analysis-filters select {
+  font-size: 14px;
 }
 
 .expense-analysis-summary span {
-  font-size: 9px;
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 .expense-analysis-summary strong {
-  font-size: 13px;
+  font-size: 15px;
+  line-height: 1.4;
 }
 
 .expense-analysis-bar-row > div,
 .expense-analysis-bar-row > div strong {
-  font-size: 10px;
+  font-size: 13.5px;
+  line-height: 1.45;
 }
 
 .expense-analysis-bar-row > small {
-  font-size: 8.5px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.expense-spend-table td strong {
+  font-size: 14px;
+}
+
+.expense-report-mode button {
+  font-size: 13.5px !important;
+}
+
+.expense-report-controls select {
+  font-size: 14px;
+}
+
+.expense-report-empty p {
+  color: var(--text-soft);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.expense-report-empty h2 {
+  font-size: 19px;
+  line-height: 1.35;
+}
+
+.expense-report-upload {
+  font-size: 13.5px;
+}
+
+.expense-ops-local-note {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.expense-report-error {
+  font-size: 13.5px;
+  line-height: 1.5;
 }
 
 .expense-report-kpis span {
-  font-size: 9px;
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 .expense-report-kpis strong {
-  font-size: 16px;
+  font-size: 18px;
+  line-height: 1.3;
 }
 
 .expense-report-facts span,
 .expense-report-facts strong {
-  font-size: 10px;
+  font-size: 13px;
+  line-height: 1.45;
 }
 
-.expense-ops-local-note {
-  font-size: 9.5px;
+.expense-ops-loading {
+  font-size: 13.5px;
 }
 
-.expense-report-empty p {
-  font-size: 12px;
+.spend-report-panel-head h2 {
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.expense-cashbook-spend-top,
+.expense-cashbook-spend-meta {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.expense-cashbook-spend-main strong {
+  font-size: 14px;
+}
+
+.expense-cashbook-spend-main b {
+  font-size: 14px;
+}
+
+@media (max-width: 760px) {
+  .expense-head p,
+  .expense-ops-heading p {
+    font-size: 15px;
+  }
+
+  .expense-kpi-label,
+  .expense-kpi-note,
+  .expense-kpi-foot,
+  .expense-panel-kicker,
+  .expense-ops-metric-label,
+  .expense-ops-metric > small,
+  .expense-ops-note,
+  .expense-ops-data-note {
+    font-size: 13px;
+  }
 }

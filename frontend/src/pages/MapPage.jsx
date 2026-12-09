@@ -18,6 +18,7 @@ import 'leaflet.markercluster'
 import 'leaflet.markercluster/dist/MarkerCluster.css'
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
 import ActivityFilters, { MultiSelect } from '../components/activities/ActivityFilters'
+import AnimatedNumber from '../components/AnimatedNumber'
 import ErrorState from '../components/ErrorState'
 import SpendInsights from '../components/map/SpendInsights'
 import { activitiesApi } from '../api/client'
@@ -433,17 +434,24 @@ export default function MapPage() {
         <span className="mapv-kpi">
           <IndianRupee size={15} />
           <span>Expense</span>
-          <strong>{formatInr(kpis.expense)}</strong>
+          <strong><AnimatedNumber value={kpis.expense ?? 0} format={formatInr} duration={650} /></strong>
         </span>
         <span className="mapv-kpi">
           <Users size={15} />
           <span>Reach</span>
-          <strong>{formatNumber(kpis.reach)}</strong>
+          <strong><AnimatedNumber value={kpis.reach ?? 0} format={formatNumber} duration={650} /></strong>
         </span>
         <span className="mapv-kpi">
           <Sprout size={15} />
           <span>Cost / farmer</span>
-          <strong>{formatDecimalInr(kpis.costPerFarmer)}</strong>
+          <strong>
+            <AnimatedNumber
+              value={kpis.costPerFarmer ?? 0}
+              format={formatDecimalInr}
+              duration={650}
+              round={false}
+            />
+          </strong>
         </span>
         <button
           type="button"
@@ -537,9 +545,9 @@ export default function MapPage() {
               </header>
 
               <div className="mapv-insights-totals">
-                <span><small>Expense</small><strong>{formatInr(kpis.expense)}</strong></span>
-                <span><small>Reach</small><strong>{formatNumber(kpis.reach)}</strong></span>
-                <span><small>Cost / farmer</small><strong>{formatDecimalInr(kpis.costPerFarmer)}</strong></span>
+                <span><small>Expense</small><strong><AnimatedNumber value={kpis.expense ?? 0} format={formatInr} duration={650} /></strong></span>
+                <span><small>Reach</small><strong><AnimatedNumber value={kpis.reach ?? 0} format={formatNumber} duration={650} /></strong></span>
+                <span><small>Cost / farmer</small><strong><AnimatedNumber value={kpis.costPerFarmer ?? 0} format={formatDecimalInr} duration={650} round={false} /></strong></span>
               </div>
 
               <section>

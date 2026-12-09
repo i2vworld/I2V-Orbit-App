@@ -16,6 +16,7 @@ import {
   Users,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import AnimatedNumber from '../components/AnimatedNumber'
 import ErrorState from '../components/ErrorState'
 import { isAdminRole, canViewFieldModules } from '../auth/roles'
 import { activitiesApi, attendanceApi } from '../api/client'
@@ -73,7 +74,7 @@ const PLANNED_MODULES = [
   { title: 'HO Supplies', to: '/hr-supplies', icon: Package },
 ]
 
-function StatCard({ icon: Icon, label, value, note, tone, loading }) {
+function StatCard({ icon: Icon, label, value, note, tone, loading, isRange = false }) {
   return (
     <article className={`home-stat-card tone-${tone}`}>
       <span className="home-stat-icon"><Icon size={18} /></span>
@@ -81,7 +82,13 @@ function StatCard({ icon: Icon, label, value, note, tone, loading }) {
       {loading ? (
         <span className="skeleton skeleton-value" aria-label={`Loading ${label}`} />
       ) : (
-        <strong>{value}</strong>
+        <strong className={isRange ? 'is-date-range' : undefined}>
+          {typeof value === 'number' ? (
+            <AnimatedNumber value={value} format={formatNumber} />
+          ) : (
+            value || '-'
+          )}
+        </strong>
       )}
       <span className="home-stat-note">{note}</span>
     </article>
@@ -316,7 +323,7 @@ export default function HomePage() {
         <StatCard
           icon={Database}
           label="Attendance records"
-          value={formatNumber(meta?.recordCount)}
+          value={meta?.recordCount}
           note="Stored employee-day records"
           tone="teal"
           loading={metaLoading && !meta}
@@ -324,7 +331,7 @@ export default function HomePage() {
         <StatCard
           icon={Users}
           label="Employees"
-          value={formatNumber(meta?.employeeCount)}
+          value={meta?.employeeCount}
           note="Distinct employee IDs"
           tone="blue"
           loading={metaLoading && !meta}
@@ -333,7 +340,7 @@ export default function HomePage() {
           <StatCard
             icon={Activity}
             label="Field activities"
-            value={activityMeta ? formatNumber(activityMeta.totalRecords) : '—'}
+            value={activityMeta?.totalRecords}
             note="Activities with source photos"
             tone="violet"
             loading={activityMetaQuery.loading && !activityMeta}
@@ -346,6 +353,7 @@ export default function HomePage() {
           note="Earliest to latest recorded day"
           tone="amber"
           loading={metaLoading && !meta}
+          isRange
         />
       </section>
 

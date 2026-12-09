@@ -8,6 +8,7 @@ import { AuthProvider } from './context/AuthContext'
 import { LoadingProvider } from './context/LoadingContext'
 import './styles.css'
 import './styles-readability.css'
+import './styles-motion.css'
 
 // StrictMode is intentionally not used in this data-heavy demo: its
 // development-only double effect fires every expensive SQL Server scan twice.
