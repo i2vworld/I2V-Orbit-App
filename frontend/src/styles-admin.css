@@ -660,6 +660,27 @@
   font-weight: 800;
 }
 
+.directory-counts-table tfoot td {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding: 15px 16px;
+  border-top: 1px solid var(--border);
+  border-bottom: 0;
+  background: var(--surface-muted);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.directory-counts-table tfoot .is-active-count {
+  color: var(--green-700);
+}
+
+.directory-counts-table tfoot .is-inactive-count {
+  color: #d32f2f;
+}
+
 .directory-percent {
   display: inline-block;
   min-width: 52px;

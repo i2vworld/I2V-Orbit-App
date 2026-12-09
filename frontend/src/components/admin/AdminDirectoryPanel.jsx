@@ -74,6 +74,18 @@ export default function AdminDirectoryPanel({ rows, loading }) {
     )
   }, [filtered, groupBy])
 
+  const groupTotals = useMemo(
+    () =>
+      groups.reduce(
+        (totals, group) => ({
+          active: totals.active + group.active,
+          inactive: totals.inactive + group.inactive,
+        }),
+        { active: 0, inactive: 0 },
+      ),
+    [groups],
+  )
+
   const isRevealed = (row) => showPasswords || revealed.has(row.key)
 
   const toggleReveal = (key) =>
@@ -359,6 +371,35 @@ export default function AdminDirectoryPanel({ rows, loading }) {
                   </tr>
                 ) : null}
               </tbody>
+              {groups.length > 0 ? (
+                <tfoot aria-label="Column totals">
+                  <tr className="directory-counts-total">
+                    <td>Total</td>
+                    <td className="is-active-count">{formatNumber(groupTotals.active)}</td>
+                    <td
+                      className={
+                        groupTotals.inactive > 0
+                          ? 'is-inactive-count'
+                          : 'is-zero'
+                      }
+                    >
+                      {formatNumber(groupTotals.inactive)}
+                    </td>
+                    <td className="is-total">
+                      {formatNumber(groupTotals.active + groupTotals.inactive)}
+                    </td>
+                    <td>
+                      <span className="directory-percent">
+                        {percent(
+                          groupTotals.active,
+                          groupTotals.active + groupTotals.inactive,
+                        )}
+                        %
+                      </span>
+                    </td>
+                  </tr>
+                </tfoot>
+              ) : null}
             </table>
           </div>
         </>
