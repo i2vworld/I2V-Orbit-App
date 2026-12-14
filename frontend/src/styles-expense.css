@@ -1824,13 +1824,9 @@
   }
 }
 
-/* The dashboard rail narrows the main column on laptop screens; keep the
-   KPI cards and mini ledger cards readable instead of squeezing values. */
+/* Keep the Expense pulse KPI row on four columns at desktop widths, matching
+   the local layout. Keep the mini ledger cards readable in the narrower rail. */
 @media (max-width: 1550px) {
-  .expense-dashboard-layout .expense-kpi-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .expense-dashboard-layout .expense-summary-mini-grid {
     grid-template-columns: 1fr;
   }
