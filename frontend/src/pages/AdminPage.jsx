@@ -103,11 +103,18 @@ export default function AdminPage() {
     }))
   }, [adminUsersQuery.data])
 
-  const roleNames = useMemo(
-    () => [...new Set(rows.map((row) => row.role).filter((role) => role && role !== '—'))]
-      .sort((a, b) => a.localeCompare(b)),
-    [rows],
-  )
+  const roleNames = useMemo(() => {
+    const names = new Set(
+      (rolesQuery.data || [])
+        .filter((role) => role.active !== false)
+        .map((role) => String(role.name || '').trim())
+        .filter(Boolean),
+    )
+    rows.forEach((row) => {
+      if (row.role && row.role !== '—') names.add(row.role)
+    })
+    return [...names].sort((a, b) => a.localeCompare(b))
+  }, [rolesQuery.data, rows])
 
   const renderEmpty = (key) => {
     const config = EMPTY_SECTIONS[key]
