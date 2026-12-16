@@ -80,6 +80,35 @@ class GeneralActivityRepositoryTest {
     }
 
     @Test
+    void canonicalActivityTypeFilterMatchesSpacingVariants() {
+        insert("5", "FarmerEngagement", "2026-09-29T05:00:00.000+0000",
+                "WEST 1", "CHHINDWARA", "Seoni North", "1WZ064",
+                "", "0.0", "2");
+
+        List<GeneralActivity> rows = repository.findAll(
+                ActivitySpecifications.filtered(
+                        LocalDate.of(2026, 9, 29), LocalDate.of(2026, 9, 29),
+                        null, null, null, null, List.of("Farmer Engagement")));
+
+        assertThat(rows).extracting(GeneralActivity::getActivityValue)
+                .containsExactlyInAnyOrder("Farmer Engagement", "FarmerEngagement");
+    }
+
+    @Test
+    void othersTypeFilterMatchesBlankStoredValues() {
+        insert("6", "", "2026-09-29T06:00:00.000+0000",
+                "WEST 1", "CHHINDWARA", "Seoni North", "1WZ064",
+                "", "0.0", "1");
+
+        List<GeneralActivity> rows = repository.findAll(
+                ActivitySpecifications.filtered(
+                        LocalDate.of(2026, 9, 29), LocalDate.of(2026, 9, 29),
+                        null, null, null, null, List.of("Others")));
+
+        assertThat(rows).extracting(GeneralActivity::getId).containsExactly("6");
+    }
+
+    @Test
     void metaQueriesReturnLatestDateAndDistinctOptions() {
         assertThat(repository.findLatestActivityDate()).isEqualTo("2026-09-29");
         assertThat(repository.findDistinctActivityValues())

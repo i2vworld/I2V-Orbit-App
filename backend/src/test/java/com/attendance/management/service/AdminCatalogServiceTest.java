@@ -26,6 +26,7 @@ import static org.mockito.Mockito.when;
 
 class AdminCatalogServiceTest {
 
+    private final BrandRepository brandRepository = mock(BrandRepository.class);
     private final GeoUnitRepository geoUnitRepository = mock(GeoUnitRepository.class);
     private final GeoSquadRepository geoSquadRepository = mock(GeoSquadRepository.class);
     private final GeoTerritoryRepository geoTerritoryRepository = mock(GeoTerritoryRepository.class);
@@ -34,7 +35,7 @@ class AdminCatalogServiceTest {
 
     private AdminCatalogService service() {
         return new AdminCatalogService(
-                mock(BrandRepository.class),
+                brandRepository,
                 mock(LookupCategoryRepository.class),
                 mock(LookupItemRepository.class),
                 geoUnitRepository,
@@ -71,6 +72,18 @@ class AdminCatalogServiceTest {
         assertThat(AdminCatalogService.parseActive("0")).isFalse();
         assertThat(AdminCatalogService.parseActive(null)).isFalse();
         assertThat(AdminCatalogService.parseActive("yes")).isFalse();
+    }
+
+    @Test
+    void activeProductCategoriesAreParsedDeduplicatedAndSorted() {
+        when(brandRepository.findActiveProductCategoryNames()).thenReturn(List.of(
+                "{\"en\":\"SEED TREATMENT\",\"fr\":\"SEED TREATMENT\"}",
+                "INSECTICIDES",
+                "{\"en\":\"INSECTICIDES\"}",
+                "  HERBICIDES  "));
+
+        assertThat(service().productCategories())
+                .containsExactly("HERBICIDES", "INSECTICIDES", "SEED TREATMENT");
     }
 
     @Test

@@ -526,6 +526,10 @@ export const adminApi = {
     return request('/admin/brands', { signal })
   },
 
+  productCategories(signal) {
+    return request('/admin/product-categories', { signal })
+  },
+
   lookupCategories(signal) {
     return request('/admin/lookup-categories', { signal })
   },

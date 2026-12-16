@@ -35,6 +35,10 @@ function matches(row, search) {
 
 export default function AdminProductsPanel() {
   const query = useApiQuery((signal) => adminApi.brands(signal), [])
+  const categoriesQuery = useApiQuery(
+    (signal) => adminApi.productCategories(signal),
+    [],
+  )
   const [search, setSearch] = useState(EMPTY_SEARCH)
   const [page, setPage] = useState(0)
   const [pageSize, setPageSize] = useState(100)
@@ -42,13 +46,15 @@ export default function AdminProductsPanel() {
 
   const rows = useMemo(() => query.data || [], [query.data])
 
-  const categories = useMemo(
-    () =>
-      [...new Set(rows.map((row) => row.category).filter(Boolean))].sort((a, b) =>
-        a.localeCompare(b),
-      ),
-    [rows],
-  )
+  const categories = useMemo(() => {
+    const names = new Set(categoriesQuery.data || [])
+    rows.forEach((row) => {
+      if (row.category) names.add(row.category)
+    })
+    return [...names]
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b))
+  }, [categoriesQuery.data, rows])
 
   const filtered = useMemo(
     () => rows.filter((row) => matches(row, search)),
