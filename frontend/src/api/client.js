@@ -558,8 +558,27 @@ export const adminApi = {
     return request('/admin/modules', { signal })
   },
 
+  modulesForTenant(tenantId, signal) {
+    return request(`/admin/modules${buildQuery({ tenantId })}`, { signal })
+  },
+
   features(signal) {
     return request('/admin/features', { signal })
+  },
+
+  tenants(signal) {
+    return request('/admin/tenants', { signal })
+  },
+
+  roleFeatures(roleId, signal) {
+    return request(`/admin/roles/${encodeURIComponent(roleId)}/features`, { signal })
+  },
+
+  saveRoleFeatures(roleId, featureIds, moduleId = null) {
+    return request(`/admin/roles/${encodeURIComponent(roleId)}/features`, {
+      method: 'PUT',
+      body: { featureIds, moduleId },
+    })
   },
 
   createBrand(payload) {

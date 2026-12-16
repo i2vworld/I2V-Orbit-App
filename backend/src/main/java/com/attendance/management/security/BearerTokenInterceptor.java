@@ -21,6 +21,7 @@ import java.util.Locale;
 public class BearerTokenInterceptor implements HandlerInterceptor {
 
     private static final String LOGIN_PATH = "/api/auth/login";
+    private static final String MOBILE_LOGIN_PATH = "/api/auth/mobile/login";
     private static final String SSO_EXCHANGE_PATH = "/api/auth/sso/exchange";
 
     private final JwtService jwtService;
@@ -49,6 +50,7 @@ public class BearerTokenInterceptor implements HandlerInterceptor {
             Object handler) throws IOException {
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())
                 || LOGIN_PATH.equals(request.getRequestURI())
+                || MOBILE_LOGIN_PATH.equals(request.getRequestURI())
                 || SSO_EXCHANGE_PATH.equals(request.getRequestURI())) {
             return true;
         }

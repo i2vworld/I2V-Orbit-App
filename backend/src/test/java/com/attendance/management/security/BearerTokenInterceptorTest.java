@@ -61,6 +61,15 @@ class BearerTokenInterceptorTest {
     }
 
     @Test
+    void mobileLoginIsPublic() throws Exception {
+        MockHttpServletRequest request =
+                new MockHttpServletRequest("POST", "/api/auth/mobile/login");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        assertThat(interceptor.preHandle(request, response, new Object())).isTrue();
+    }
+
+    @Test
     void missingTokenIsRejected() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/attendance/meta");
         MockHttpServletResponse response = new MockHttpServletResponse();

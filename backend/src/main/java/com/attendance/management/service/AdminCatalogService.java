@@ -153,6 +153,11 @@ public class AdminCatalogService {
 
     /** Roles from dbo.Role with the number of users currently assigned. */
     public List<RoleDto> roles() {
+        return roles(null);
+    }
+
+    /** Roles filtered by the native active flag when requested. */
+    public List<RoleDto> roles(Boolean activeOnly) {
         Map<String, Long> counts = userDetailsRepository.findAll().stream()
                 .map(UserDetails::getRoleName)
                 .filter(value -> value != null && !value.isBlank())
@@ -161,6 +166,7 @@ public class AdminCatalogService {
                         Collectors.counting()));
 
         List<RoleDto> rows = appRoleRepository.findAll().stream()
+                .filter(row -> activeOnly == null || parseActive(row.getActive()) == activeOnly)
                 .map(row -> new RoleDto(
                         row.getId(),
                         textOrNull(row.getRoleId()),
@@ -170,14 +176,48 @@ public class AdminCatalogService {
                         row.getRoleName() == null
                                 ? 0
                                 : counts.getOrDefault(
-                                        row.getRoleName().trim().toLowerCase(Locale.ROOT), 0L)))
+                                        row.getRoleName().trim().toLowerCase(Locale.ROOT), 0L),
+                        textOrNull(row.getTenantId()),
+                        textOrNull(row.getTenantName())))
                 .toList();
         return sortedByName(rows, RoleDto::name);
     }
 
+    /** One role by its business RoleId. */
+    public RoleDto role(String roleId) {
+        String id = textOrNull(roleId);
+        if (id == null) {
+            throw new com.attendance.management.exception.ResourceNotFoundException(
+                    "Role not found.");
+        }
+        return roles().stream()
+                .filter(row -> id.equalsIgnoreCase(textOrNull(row.roleId())))
+                .findFirst()
+                .orElseThrow(() -> new com.attendance.management.exception.ResourceNotFoundException(
+                        "Role not found."));
+    }
+
     /** Module registry, ordered by ModuleId like the source admin screen. */
     public List<CatalogRowDto> modules() {
+        return modules(null, null);
+    }
+
+    /** Module registry, optionally filtered to one tenant. */
+    public List<CatalogRowDto> modules(String tenantId) {
+        return modules(null, tenantId);
+    }
+
+    /** Module registry, filtered by a free-text search and/or tenant. */
+    public List<CatalogRowDto> modules(String search, String tenantId) {
+        String needle = textOrNull(search);
+        String tenant = textOrNull(tenantId);
+        String lowerNeedle = needle == null ? null : needle.toLowerCase(Locale.ROOT);
         return appModuleRepository.findAll().stream()
+                .filter(row -> tenant == null
+                        || tenant.equalsIgnoreCase(textOrNull(row.getTenantId())))
+                .filter(row -> lowerNeedle == null
+                        || containsIgnoreCase(row.getModuleName(), lowerNeedle)
+                        || containsIgnoreCase(row.getModuleId(), lowerNeedle))
                 .sorted(Comparator.comparing(
                         row -> row.getModuleId() == null ? "" : row.getModuleId()))
                 .map(row -> new CatalogRowDto(
@@ -185,13 +225,40 @@ public class AdminCatalogService {
                         null,
                         textOrNull(row.getModuleName()),
                         textOrNull(row.getModuleId()),
-                        parseActive(row.getActive())))
+                        parseActive(row.getActive()),
+                        null,
+                        null,
+                        null,
+                        textOrNull(row.getTenantId()),
+                        textOrNull(row.getTenantName())))
                 .toList();
     }
 
     /** Features per module, ordered by ModuleId then FeatureId. */
     public List<CatalogRowDto> features() {
+        return features(null, null, null);
+    }
+
+    /** Features filtered by tenant and feature/module/alias text. */
+    public List<CatalogRowDto> features(String search, String tenantId) {
+        return features(search, tenantId, null);
+    }
+
+    /** Features filtered by tenant, module and feature/module/alias text. */
+    public List<CatalogRowDto> features(String search, String tenantId, String moduleId) {
+        String needle = textOrNull(search);
+        String tenant = textOrNull(tenantId);
+        String module = textOrNull(moduleId);
+        String lowerNeedle = needle == null ? null : needle.toLowerCase(Locale.ROOT);
         return featureRepository.findAll().stream()
+                .filter(row -> tenant == null
+                        || tenant.equalsIgnoreCase(textOrNull(row.getTenantId())))
+                .filter(row -> module == null
+                        || module.equalsIgnoreCase(textOrNull(row.getModuleId())))
+                .filter(row -> lowerNeedle == null
+                        || containsIgnoreCase(row.getFeatureName(), lowerNeedle)
+                        || containsIgnoreCase(row.getAliasFeatureId(), lowerNeedle)
+                        || containsIgnoreCase(row.getModuleName(), lowerNeedle))
                 .sorted(Comparator
                         .comparing((Feature row) -> row.getModuleId() == null ? "" : row.getModuleId())
                         .thenComparing(row -> row.getFeatureId() == null ? "" : row.getFeatureId()))
@@ -200,8 +267,17 @@ public class AdminCatalogService {
                         textOrNull(row.getModuleName()),
                         textOrNull(row.getFeatureName()),
                         textOrNull(row.getAliasFeatureId()),
-                        parseActive(row.getActive())))
+                        parseActive(row.getActive()),
+                        null,
+                        null,
+                        null,
+                        textOrNull(row.getTenantId()),
+                        textOrNull(row.getTenantName())))
                 .toList();
+    }
+
+    private static boolean containsIgnoreCase(String value, String lowerNeedle) {
+        return value != null && value.toLowerCase(Locale.ROOT).contains(lowerNeedle);
     }
 
     public List<CatalogRowDto> lookupCategories() {

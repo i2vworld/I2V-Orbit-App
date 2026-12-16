@@ -2,6 +2,7 @@ package com.attendance.management.service;
 
 import com.attendance.management.dto.LoginRequest;
 import com.attendance.management.dto.LoginUserDto;
+import com.attendance.management.dto.UserProfileDto;
 import com.attendance.management.exception.InvalidCredentialsException;
 import com.attendance.management.security.JwtService;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -26,6 +27,58 @@ public class AuthenticationService {
 
     @Transactional(readOnly = true)
     public LoginUserDto login(LoginRequest request) {
+        return authenticate(request, true);
+    }
+
+    @Transactional(readOnly = true)
+    public LoginUserDto loginMobile(LoginRequest request) {
+        return authenticate(request, false);
+    }
+
+    @Transactional(readOnly = true)
+    public UserProfileDto profile(String username) {
+        String normalized = clean(username);
+        if (normalized.isEmpty()) {
+            throw new InvalidCredentialsException();
+        }
+
+        ProfileAccount account = jdbc.query("""
+                SELECT TOP 1 _id, UserName, FirstName, LastName, RoleName, RoleId,
+                             TenantId, TenantName, IsActive, IsSuperUser
+                FROM dbo.UserDetails
+                WHERE LOWER(LTRIM(RTRIM(UserName))) = LOWER(?)
+                """, rs -> rs.next()
+                ? new ProfileAccount(
+                        rs.getString("_id"),
+                        rs.getString("UserName"),
+                        rs.getString("FirstName"),
+                        rs.getString("LastName"),
+                        rs.getString("RoleName"),
+                        rs.getString("RoleId"),
+                        rs.getString("TenantId"),
+                        rs.getString("TenantName"),
+                        rs.getString("IsActive"),
+                        rs.getString("IsSuperUser"))
+                : null,
+                normalized);
+
+        if (account == null || !isActive(account.active())) {
+            throw new InvalidCredentialsException();
+        }
+
+        return new UserProfileDto(
+                account.id(),
+                clean(account.username()),
+                displayName(account.firstName(), account.lastName(), account.username()),
+                clean(account.role()),
+                clean(account.roleId()),
+                clean(account.tenantId()),
+                clean(account.tenantName()),
+                true,
+                isActive(account.superUser()));
+    }
+
+    private LoginUserDto authenticate(LoginRequest request, boolean requireAdministrator) {
         if (jwtService.isEnforcementEnabled()) {
             jwtService.ensureConfigured();
         }
@@ -54,7 +107,7 @@ public class AuthenticationService {
 
         if (account == null
                 || !isActive(account.active())
-                || !isAdministrator(account.role())
+                || (requireAdministrator && !isAdministrator(account.role()))
                 || !passwordMatches(request.password(), account.password())) {
             throw new InvalidCredentialsException();
         }
@@ -125,5 +178,18 @@ public class AuthenticationService {
             String role,
             String active,
             String password) {
+    }
+
+    private record ProfileAccount(
+            String id,
+            String username,
+            String firstName,
+            String lastName,
+            String role,
+            String roleId,
+            String tenantId,
+            String tenantName,
+            String active,
+            String superUser) {
     }
 }

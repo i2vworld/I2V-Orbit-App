@@ -1,0 +1,32 @@
+{
+  "full_app": {
+    "mae": 3.042,
+    "rmse": 20.888,
+    "pct_gt24": 2.17
+  },
+  "header": {
+    "mae": 18.247,
+    "rmse": 55.916,
+    "pct_gt24": 10.15
+  },
+  "photo_first": {
+    "mae": 1.68,
+    "rmse": 13.579,
+    "pct_gt24": 1.52
+  },
+  "photo_second": {
+    "mae": 1.79,
+    "rmse": 15.515,
+    "pct_gt24": 1.57
+  },
+  "photo_third_visible": {
+    "mae": 1.411,
+    "rmse": 11.645,
+    "pct_gt24": 0.85
+  },
+  "save": {
+    "mae": 2.595,
+    "rmse": 18.294,
+    "pct_gt24": 2.16
+  }
+}

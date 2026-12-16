@@ -77,6 +77,88 @@ class AuthenticationServiceTest {
     }
 
     @Test
+    void activeNonAdminUserCanSignInFromMobile() throws Exception {
+        JdbcTemplate jdbc = mock(JdbcTemplate.class);
+        ResultSet row = mock(ResultSet.class);
+        when(row.next()).thenReturn(true);
+        when(row.getString("_id")).thenReturn("user-2");
+        when(row.getString("UserName")).thenReturn("I00412");
+        when(row.getString("FirstName")).thenReturn("Field");
+        when(row.getString("LastName")).thenReturn("Officer");
+        when(row.getString("RoleName")).thenReturn("Field Officer");
+        when(row.getString("IsActive")).thenReturn("1");
+        when(row.getString("Password")).thenReturn("correct-password");
+
+        when(jdbc.query(anyString(), any(ResultSetExtractor.class), any(Object[].class)))
+                .thenAnswer(invocation -> {
+                    ResultSetExtractor<?> extractor = invocation.getArgument(1);
+                    return extractor.extractData(row);
+                });
+
+        JwtService jwtService = new JwtService(new ObjectMapper(), SECRET, 3_600_000L, true);
+        AuthenticationService service = new AuthenticationService(jdbc, jwtService);
+
+        LoginUserDto result = service.loginMobile(new LoginRequest("I00412", "correct-password"));
+
+        assertThat(result.username()).isEqualTo("I00412");
+        assertThat(result.role()).isEqualTo("Field Officer");
+        assertThat(result.accessToken()).isNotBlank();
+    }
+
+    @Test
+    void inactiveUserCannotSignInFromMobile() throws Exception {
+        JdbcTemplate jdbc = mock(JdbcTemplate.class);
+        ResultSet row = mock(ResultSet.class);
+        when(row.next()).thenReturn(true);
+        when(row.getString("_id")).thenReturn("user-3");
+        when(row.getString("UserName")).thenReturn("I00500");
+        when(row.getString("RoleName")).thenReturn("Field Officer");
+        when(row.getString("IsActive")).thenReturn("0");
+        when(row.getString("Password")).thenReturn("correct-password");
+
+        when(jdbc.query(anyString(), any(ResultSetExtractor.class), any(Object[].class)))
+                .thenAnswer(invocation -> {
+                    ResultSetExtractor<?> extractor = invocation.getArgument(1);
+                    return extractor.extractData(row);
+                });
+
+        JwtService jwtService = new JwtService(new ObjectMapper(), SECRET, 3_600_000L, true);
+        AuthenticationService service = new AuthenticationService(jdbc, jwtService);
+
+        assertThatThrownBy(() -> service.loginMobile(new LoginRequest("I00500", "correct-password")))
+                .isInstanceOf(InvalidCredentialsException.class);
+    }
+
+    @Test
+    void profileReturnsActiveUser() throws Exception {
+        JdbcTemplate jdbc = mock(JdbcTemplate.class);
+        ResultSet row = mock(ResultSet.class);
+        when(row.next()).thenReturn(true);
+        when(row.getString("_id")).thenReturn("user-4");
+        when(row.getString("UserName")).thenReturn("I00555");
+        when(row.getString("FirstName")).thenReturn("Mobile");
+        when(row.getString("LastName")).thenReturn("User");
+        when(row.getString("RoleName")).thenReturn("Supervisor");
+        when(row.getString("IsActive")).thenReturn("1");
+
+        when(jdbc.query(anyString(), any(ResultSetExtractor.class), any(Object[].class)))
+                .thenAnswer(invocation -> {
+                    ResultSetExtractor<?> extractor = invocation.getArgument(1);
+                    return extractor.extractData(row);
+                });
+
+        JwtService jwtService = new JwtService(new ObjectMapper(), SECRET, 3_600_000L, true);
+        AuthenticationService service = new AuthenticationService(jdbc, jwtService);
+
+        var profile = service.profile("i00555");
+
+        assertThat(profile.id()).isEqualTo("user-4");
+        assertThat(profile.username()).isEqualTo("I00555");
+        assertThat(profile.displayName()).isEqualTo("Mobile User");
+        assertThat(profile.role()).isEqualTo("Supervisor");
+    }
+
+    @Test
     void wrongPasswordIsRejected() throws Exception {
         JdbcTemplate jdbc = mock(JdbcTemplate.class);
         ResultSet row = mock(ResultSet.class);

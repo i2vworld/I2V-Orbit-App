@@ -43,6 +43,14 @@ public class Feature {
     @Column(name = "IsActive", length = 1_073_741_823)
     private String active;
 
+    @JdbcTypeCode(SqlTypes.NVARCHAR)
+    @Column(name = "TenantId", length = 1_073_741_823)
+    private String tenantId;
+
+    @JdbcTypeCode(SqlTypes.NVARCHAR)
+    @Column(name = "TenantName", length = 1_073_741_823)
+    private String tenantName;
+
     protected Feature() {
         // Required by JPA.
     }
@@ -73,5 +81,13 @@ public class Feature {
 
     public String getActive() {
         return active;
+    }
+
+    public String getTenantId() {
+        return tenantId;
+    }
+
+    public String getTenantName() {
+        return tenantName;
     }
 }

@@ -3,6 +3,7 @@ package com.attendance.management.service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -12,6 +13,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * the first user after a quiet period is not the one paying for the heap
  * scans. The work runs on a virtual thread so it never blocks the scheduler.
  */
+@ConditionalOnProperty(prefix = "app.warmup", name = "enabled", havingValue = "true", matchIfMissing = true)
 @Component
 public class SnapshotRefreshJob {
 

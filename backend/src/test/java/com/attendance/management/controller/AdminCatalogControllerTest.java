@@ -2,6 +2,7 @@ package com.attendance.management.controller;
 
 import com.attendance.management.dto.BrandDto;
 import com.attendance.management.dto.CatalogRowDto;
+import com.attendance.management.dto.RoleDto;
 import com.attendance.management.service.AdminCatalogService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -113,6 +114,48 @@ class AdminCatalogControllerTest {
                 .andExpect(jsonPath("$[0].userId").value("I00387"))
                 .andExpect(jsonPath("$[0].roleName").value("Head Office"))
                 .andExpect(jsonPath("$[0].password").doesNotExist());
+    }
+
+    @Test
+    void rolesCanBeFilteredToActiveOnlyAndFetchedIndividually() throws Exception {
+        RoleDto role = new RoleDto("r1", "RL000020", "Head Office", "COUNTRY",
+                true, 12, "TE000001", "DIBBLE TECH PVT LTD");
+        when(adminCatalogService.roles(true)).thenReturn(List.of(role));
+        when(adminCatalogService.role("RL000020")).thenReturn(role);
+
+        mockMvc.perform(get("/api/admin/roles").param("active", "true"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].roleId").value("RL000020"))
+                .andExpect(jsonPath("$[0].active").value(true));
+
+        mockMvc.perform(get("/api/admin/roles/RL000020"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Head Office"));
+    }
+
+    @Test
+    void moduleAndFeatureFiltersUseTheBackendQueryParameters() throws Exception {
+        when(adminCatalogService.modules("Mobile", "TE000001"))
+                .thenReturn(List.of(new CatalogRowDto(
+                        "m1", null, "Mobile", "MO0001", true,
+                        null, null, null, "TE000001", "DIBBLE TECH PVT LTD")));
+        when(adminCatalogService.features("attendance", "TE000001", "MO0001"))
+                .thenReturn(List.of(new CatalogRowDto(
+                        "f1", "Mobile", "Attendance", "ATTENDANCE", true,
+                        null, null, null, "TE000001", "DIBBLE TECH PVT LTD")));
+
+        mockMvc.perform(get("/api/admin/modules")
+                        .param("search", "Mobile")
+                        .param("tenantId", "TE000001"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].code").value("MO0001"));
+
+        mockMvc.perform(get("/api/admin/features")
+                        .param("search", "attendance")
+                        .param("tenantId", "TE000001")
+                        .param("moduleId", "MO0001"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].code").value("ATTENDANCE"));
     }
 
     @Test

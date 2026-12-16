@@ -5,6 +5,10 @@ backend/hs_err_pid*
 backend/replay_pid*
 backend/.snapshots/
 
+# GroundOps local runtime data (uploads, user photos and SSO master key)
+backend/uploads/
+backend/data/
+
 # Node / Vite
 frontend/node_modules/
 frontend/dist/

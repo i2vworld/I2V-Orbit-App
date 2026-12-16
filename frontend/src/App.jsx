@@ -17,7 +17,7 @@ import LoginPage from './pages/LoginPage'
 import ModulePlaceholderPage from './pages/ModulePlaceholderPage'
 import SsoCallbackPage from './pages/SsoCallbackPage'
 import ActivitiesPage from './pages/ActivitiesPage'
-import AdminPage from './pages/AdminPage'
+import AdminDashboardPage from './pages/AdminDashboardPage'
 import MapPage from './pages/MapPage'
 import NightHaltPage from './pages/NightHaltPage'
 import NotFoundPage from './pages/NotFoundPage'
@@ -85,6 +85,11 @@ export default function App() {
       <Route path="auth/callback" element={<SsoCallbackPage />} />
 
       <Route element={<RequireAuth />}>
+        <Route element={<RequireAdmin />}>
+          <Route path="admin" element={<AdminDashboardPage />} />
+          <Route path="admin/*" element={<AdminDashboardPage />} />
+        </Route>
+
         <Route element={<AuthenticatedShell />}>
           <Route index element={<HomePage />} />
 
@@ -114,9 +119,6 @@ export default function App() {
             <Route path="demo" element={<DemoPage />} />
           </Route>
           <Route path="map" element={<MapPage />} />
-          <Route element={<RequireAdmin />}>
-            <Route path="admin" element={<AdminPage />} />
-          </Route>
 
           <Route path="*" element={<NotFoundPage />} />
         </Route>

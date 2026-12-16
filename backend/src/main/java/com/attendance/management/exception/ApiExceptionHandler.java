@@ -32,6 +32,21 @@ public class ApiExceptionHandler {
         return response(HttpStatus.UNAUTHORIZED, "Sign-in failed", ex.getMessage());
     }
 
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ProblemDetail> handleResourceNotFound(ResourceNotFoundException ex) {
+        return response(HttpStatus.NOT_FOUND, "Not found", ex.getMessage());
+    }
+
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity<ProblemDetail> handleForbidden(ForbiddenException ex) {
+        return response(HttpStatus.FORBIDDEN, "Forbidden", ex.getMessage());
+    }
+
+    @ExceptionHandler(AttendanceConflictException.class)
+    public ResponseEntity<ProblemDetail> handleAttendanceConflict(AttendanceConflictException ex) {
+        return response(HttpStatus.CONFLICT, "Attendance conflict", ex.getMessage());
+    }
+
     @ExceptionHandler(AuthenticationConfigurationException.class)
     public ResponseEntity<ProblemDetail> handleAuthenticationConfiguration(
             AuthenticationConfigurationException ex) {

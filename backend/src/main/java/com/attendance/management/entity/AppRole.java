@@ -35,6 +35,14 @@ public class AppRole {
     @Column(name = "IsActive", length = 1_073_741_823)
     private String active;
 
+    @JdbcTypeCode(SqlTypes.NVARCHAR)
+    @Column(name = "TenantId", length = 1_073_741_823)
+    private String tenantId;
+
+    @JdbcTypeCode(SqlTypes.NVARCHAR)
+    @Column(name = "TenantName", length = 1_073_741_823)
+    private String tenantName;
+
     protected AppRole() {
         // Required by JPA.
     }
@@ -57,5 +65,13 @@ public class AppRole {
 
     public String getActive() {
         return active;
+    }
+
+    public String getTenantId() {
+        return tenantId;
+    }
+
+    public String getTenantName() {
+        return tenantName;
     }
 }

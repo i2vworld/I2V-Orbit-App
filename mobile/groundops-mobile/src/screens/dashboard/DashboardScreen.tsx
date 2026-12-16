@@ -1,0 +1,339 @@
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useEffect, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import AttendanceCard from '../../components/attendance/AttendanceCard';
+import AttendanceConfirmationModal, {
+  type AttendanceActionMode,
+} from '../../components/attendance/AttendanceConfirmationModal';
+import AddActivityButton from '../../components/dashboard/AddActivityButton';
+import DashboardFeatureGrid from '../../components/dashboard/DashboardFeatureGrid';
+import DashboardFooter from '../../components/dashboard/DashboardFooter';
+import DashboardHeader from '../../components/dashboard/DashboardHeader';
+import ProfileDrawer from '../../components/navigation/ProfileDrawer';
+import {
+  FARMER_ENGAGEMENT_CATEGORY_CODE,
+  FARMER_ENGAGEMENT_CATEGORY_ID,
+} from '../../constants/farmerEngagementActivities';
+import { fonts } from '../../constants/theme';
+import { useAttendanceDashboard } from '../../hooks/useAttendanceDashboard';
+import { useAuth } from '../../hooks/useAuth';
+import { grantedDashboardFeatures, isFeatureGranted } from '../../features/featureRegistry';
+import { useToast } from '../../contexts/ToastContext';
+import { readPendingExpensePrompt } from '../../services/storage/pendingExpensePromptStorage';
+import type { AppStackParamList } from '../../navigation/AppNavigator';
+
+type Props = NativeStackScreenProps<AppStackParamList, 'Home'>;
+
+export default function DashboardScreen({ navigation }: Props) {
+  const { session, signOut, permissions } = useAuth();
+  const { showSuccess, showError } = useToast();
+  const {
+    attendance,
+    hasPermission,
+    loading,
+    error,
+    refresh,
+    checkIn,
+    checkOut,
+    errorMessage,
+  } = useAttendanceDashboard();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [modalMode, setModalMode] = useState<AttendanceActionMode | null>(null);
+  const [modalError, setModalError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  const restoredPendingFor = useRef<string | null>(null);
+
+  useEffect(() => {
+    const username = session?.username;
+    if (!username || !permissions) {
+      return;
+    }
+    if (restoredPendingFor.current === username) {
+      return;
+    }
+    restoredPendingFor.current = username;
+    let active = true;
+    void readPendingExpensePrompt(username)
+      .then((pending) => {
+        if (!active || !pending || !isFeatureGranted(permissions, 'FT0028')) {
+          return;
+        }
+        navigation.navigate('ActivityItems', {
+          categoryId: FARMER_ENGAGEMENT_CATEGORY_ID,
+          categoryCode: FARMER_ENGAGEMENT_CATEGORY_CODE,
+          categoryName: pending.activityCategory,
+          resetKey: Date.now(),
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [navigation, permissions, session?.username]);
+
+  const openModal = (mode: AttendanceActionMode) => {
+    setModalError(null);
+    setModalMode(mode);
+  };
+
+  const closeModal = () => {
+    if (submitting) {
+      return;
+    }
+    setModalMode(null);
+    setModalError(null);
+  };
+
+  const confirmAction = async () => {
+    if (!modalMode || submitting) {
+      return;
+    }
+    setSubmitting(true);
+    setModalError(null);
+    try {
+      if (modalMode === 'start') {
+        await checkIn();
+        showSuccess('Started work successfully!');
+      } else {
+        await checkOut();
+        showSuccess('Ended work successfully!');
+      }
+      setModalMode(null);
+    } catch (actionError) {
+      const message = errorMessage(actionError);
+      setModalError(message);
+      setModalMode(null);
+      showError(message, modalMode === 'start' ? 'Unable to start work' : 'Unable to end work');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const showCloudInfo = () => {
+    Alert.alert(
+      'Cloud upload unavailable',
+      'This build reads attendance directly from the local GroundOps server. There is no separate upload queue.',
+    );
+  };
+
+  const showProfile = () => {
+    if (!session) {
+      return;
+    }
+    Alert.alert(
+      'Profile',
+      `${session.displayName}\n${session.role}\n${session.username}`,
+      [
+        { text: 'Close', style: 'cancel' },
+        {
+          text: 'Sign out',
+          style: 'destructive',
+          onPress: () => {
+            void signOut();
+          },
+        },
+      ],
+    );
+  };
+
+  const renderAttendance = () => {
+    if (loading) {
+      return (
+        <View style={styles.centerState} testID="attendance-loading">
+          <ActivityIndicator size="small" color="#E00000" />
+          <Text allowFontScaling={false} style={styles.stateText}>
+            Loading attendance...
+          </Text>
+        </View>
+      );
+    }
+    if (hasPermission === false) {
+      return (
+        <View style={styles.centerState} testID="attendance-not-enabled">
+          <Text allowFontScaling={false} style={styles.stateText}>
+            Attendance is not enabled for this account.
+          </Text>
+        </View>
+      );
+    }
+    if (attendance) {
+      return (
+        <AttendanceCard
+          attendance={attendance}
+          onStart={() => openModal('start')}
+          onEnd={() => openModal('end')}
+        />
+      );
+    }
+    return (
+      <View style={styles.centerState}>
+        <Text allowFontScaling={false} style={styles.stateText}>
+          Attendance could not be loaded.
+        </Text>
+        <Pressable
+          onPress={() => {
+            void refresh();
+          }}
+          style={styles.retry}
+          accessibilityRole="button"
+          accessibilityLabel="Retry attendance"
+        >
+          <Text style={styles.retryText}>Retry</Text>
+        </Pressable>
+      </View>
+    );
+  };
+
+  return (
+    <SafeAreaView
+      style={[styles.safeArea, Platform.OS === 'web' ? styles.webSafeArea : null]}
+      edges={['top', 'left', 'right']}
+      testID="dashboard-screen"
+    >
+      <View style={styles.screen}>
+        <DashboardHeader
+          onCloudPress={showCloudInfo}
+          onProfilePress={() => setDrawerOpen(true)}
+        />
+
+        <View style={styles.body}>
+          {error ? (
+            <View style={styles.errorBanner} accessibilityRole="alert">
+              <Text allowFontScaling={false} style={styles.errorText}>
+                {error}
+              </Text>
+              <Pressable
+                onPress={() => {
+                  void refresh();
+                }}
+                accessibilityRole="button"
+                accessibilityLabel="Retry attendance"
+              >
+                <Text style={styles.errorRetry}>Retry</Text>
+              </Pressable>
+            </View>
+          ) : null}
+
+          {renderAttendance()}
+          {isFeatureGranted(permissions, 'FT0028') ? (
+            <AddActivityButton onPress={() => navigation.navigate('AddActivity')} />
+          ) : null}
+          <View style={styles.spacer} />
+          <DashboardFeatureGrid
+            features={grantedDashboardFeatures(permissions)}
+            onPress={(feature) => navigation.navigate(feature.route)}
+          />
+        </View>
+
+        <DashboardFooter
+          username={session?.username ?? ''}
+          onHistoryPress={() => navigation.navigate('AttendanceHistory')}
+        />
+      </View>
+
+      <ProfileDrawer
+        visible={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        onNavigate={(route) => navigation.navigate(route)}
+      />
+
+      <AttendanceConfirmationModal
+        visible={modalMode !== null}
+        mode={modalMode ?? 'start'}
+        submitting={submitting}
+        error={modalError}
+        onCancel={closeModal}
+        onConfirm={() => {
+          void confirmAction();
+        }}
+      />
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+  },
+  screen: {
+    flex: 1,
+    backgroundColor: '#F8F9FB',
+  },
+  webSafeArea: {
+    paddingTop: 42,
+  },
+  body: {
+    flex: 1,
+    minHeight: 0,
+  },
+  spacer: {
+    flex: 1,
+    minHeight: 18,
+  },
+  centerState: {
+    minHeight: 140,
+    marginHorizontal: 14,
+    marginTop: 14,
+    paddingHorizontal: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#E3E4E6',
+    backgroundColor: '#FFFFFF',
+  },
+  stateText: {
+    color: '#757A80',
+    fontFamily: fonts.regular,
+    fontSize: 13,
+    textAlign: 'center',
+  },
+  errorBanner: {
+    marginHorizontal: 14,
+    marginTop: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderRadius: 8,
+    backgroundColor: '#FDECEE',
+    borderWidth: 1,
+    borderColor: '#F0B8BD',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  errorText: {
+    flex: 1,
+    color: '#B4232E',
+    fontFamily: fonts.regular,
+    fontSize: 11.5,
+    lineHeight: 16,
+  },
+  errorRetry: {
+    color: '#B4232E',
+    fontFamily: fonts.bold,
+    fontSize: 11.5,
+  },
+  retry: {
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 6,
+    backgroundColor: '#F1F1F3',
+  },
+  retryText: {
+    color: '#26292D',
+    fontFamily: fonts.bold,
+    fontSize: 12,
+  },
+});

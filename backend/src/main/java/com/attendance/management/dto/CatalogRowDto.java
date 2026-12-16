@@ -4,7 +4,8 @@ package com.attendance.management.dto;
  * One generic catalog row for the Admin lookup and geo tables.
  * parent = the parent label (country/unit/squad/territory or lookup category),
  * code = the short code / item id. country/unit/squad are populated for FOT
- * rows so the FOT table can show the complete hierarchy.
+ * rows so the FOT table can show the complete hierarchy. tenantId/tenantName
+ * are populated for tenant-scoped Module and Feature rows.
  */
 public record CatalogRowDto(
         String id,
@@ -14,10 +15,23 @@ public record CatalogRowDto(
         boolean active,
         String country,
         String unit,
-        String squad
+        String squad,
+        String tenantId,
+        String tenantName
 ) {
 
+    public CatalogRowDto(String id,
+                         String parent,
+                         String name,
+                         String code,
+                         boolean active,
+                         String country,
+                         String unit,
+                         String squad) {
+        this(id, parent, name, code, active, country, unit, squad, null, null);
+    }
+
     public CatalogRowDto(String id, String parent, String name, String code, boolean active) {
-        this(id, parent, name, code, active, null, null, null);
+        this(id, parent, name, code, active, null, null, null, null, null);
     }
 }

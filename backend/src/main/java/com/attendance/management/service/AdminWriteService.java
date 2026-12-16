@@ -50,8 +50,7 @@ public class AdminWriteService {
 
         if (isBlank(id)) {
             String key = newRowId();
-            String brandId = nextId("SELECT MAX(TRY_CAST(SUBSTRING(BrandId, 3, 10) AS INT)) FROM dbo.Brand",
-                    "BR%04d");
+            String brandId = nextId("Brand", "BrandId", "BR", "BR%04d");
             jdbc.update("""
                     INSERT INTO dbo.Brand
                     (_id, BrandId, BrandName, ProductCategoryName, ProductSegment, IsActive,
@@ -90,7 +89,7 @@ public class AdminWriteService {
                 String parentId = lookup("SELECT TOP 1 L1Id FROM dbo.L2 WHERE L1Name = ? AND L1Id <> ''", parent);
                 if (create) {
                     String key = newRowId();
-                    String rowId = nextId("SELECT MAX(TRY_CAST(SUBSTRING(L2Id, 3, 10) AS INT)) FROM dbo.L2", "L2%04d");
+                    String rowId = nextId("L2", "L2Id", "L2", "L2%04d");
                     jdbc.update("""
                             INSERT INTO dbo.L2 (_id, L1Id, L1Name, L2Id, L2Name, ShortCode, IsActive,
                                                 CreatedBy, CreatedDate)
@@ -108,7 +107,7 @@ public class AdminWriteService {
                 String parentId = lookup("SELECT TOP 1 L2Id FROM dbo.L2 WHERE L2Name = ?", parent);
                 if (create) {
                     String key = newRowId();
-                    String rowId = nextId("SELECT MAX(TRY_CAST(SUBSTRING(L3Id, 3, 10) AS INT)) FROM dbo.L3", "L3%05d");
+                    String rowId = nextId("L3", "L3Id", "L3", "L3%05d");
                     jdbc.update("""
                             INSERT INTO dbo.L3 (_id, L2Id, L2Name, L3Id, L3Name, L3ErpCode, IsActive,
                                                 CreatedBy, CreatedDate)
@@ -126,7 +125,7 @@ public class AdminWriteService {
                 String parentId = lookup("SELECT TOP 1 L3Id FROM dbo.L3 WHERE L3Name = ?", parent);
                 if (create) {
                     String key = newRowId();
-                    String rowId = nextId("SELECT MAX(TRY_CAST(SUBSTRING(L4Id, 3, 10) AS INT)) FROM dbo.L4", "L4%05d");
+                    String rowId = nextId("L4", "L4Id", "L4", "L4%05d");
                     jdbc.update("""
                             INSERT INTO dbo.L4 (_id, L3Id, L3Name, L4Id, L4Name, L4ErpCode, IsActive,
                                                 CreatedBy, CreatedDate)
@@ -144,7 +143,7 @@ public class AdminWriteService {
                 String parentId = lookup("SELECT TOP 1 L4Id FROM dbo.L4 WHERE L4Name = ?", parent);
                 if (create) {
                     String key = newRowId();
-                    String rowId = nextId("SELECT MAX(TRY_CAST(SUBSTRING(L5Id, 3, 10) AS INT)) FROM dbo.L5", "L5%04d");
+                    String rowId = nextId("L5", "L5Id", "L5", "L5%04d");
                     jdbc.update("""
                             INSERT INTO dbo.L5 (_id, L4Id, L4Name, L5Id, L5Name, L5ErpCode, IsActive,
                                                 CreatedBy, CreatedDate)
@@ -174,9 +173,7 @@ public class AdminWriteService {
 
         if (isBlank(id)) {
             String key = newRowId();
-            String rowId = nextId(
-                    "SELECT MAX(TRY_CAST(SUBSTRING(LookupCategoryId, 3, 10) AS INT)) FROM dbo.LookupCategory",
-                    "LC%04d");
+            String rowId = nextId("LookupCategory", "LookupCategoryId", "LC", "LC%04d");
             jdbc.update("""
                     INSERT INTO dbo.LookupCategory
                     (_id, LookupCategoryId, LookupCategoryName, IsActive, CreatedBy, CreatedDate)
@@ -228,52 +225,79 @@ public class AdminWriteService {
     public void saveModule(String id, CatalogRowDto input) {
         String name = requireText(input.name(), "Please enter Module Name", 200);
         String active = input.active() ? "1" : "0";
+        TenantRef tenant = resolveModuleTenant(id, input);
 
         if (isBlank(id)) {
             String key = newRowId();
-            String rowId = nextId(
-                    "SELECT MAX(TRY_CAST(SUBSTRING(ModuleId, 3, 10) AS INT)) FROM dbo.Module", "MO%04d");
+            String rowId = nextId("Module", "ModuleId", "MO", "MO%04d");
             jdbc.update("""
-                    INSERT INTO dbo.Module (_id, ModuleId, ModuleName, IsActive, CreatedBy, CreatedDate)
-                    VALUES (?, ?, ?, ?, 'Admin', ?)
-                    """, key, rowId, name, active, nowIso());
+                    INSERT INTO dbo.Module
+                    (_id, ModuleId, ModuleName, IsActive, TenantId, TenantName, CreatedBy, CreatedDate)
+                    VALUES (?, ?, ?, ?, ?, ?, 'Admin', ?)
+                    """, key, rowId, name, active,
+                    tenant.tenantId(), tenant.tenantName(), nowIso());
             return;
         }
 
         requireUpdated(jdbc.update("""
                 UPDATE dbo.Module SET ModuleName = ?, IsActive = ?,
+                                      TenantId = ?, TenantName = ?,
                                       UpdatedBy = 'Admin', UpdatedDate = ?
                 WHERE _id = ?
-                """, name, active, nowIso(), id), "Module");
+                """, name, active, tenant.tenantId(), tenant.tenantName(), nowIso(), id), "Module");
     }
 
     @Transactional
     public void saveFeature(String id, CatalogRowDto input) {
         String parent = requireText(input.parent(), "Please select a Module", 200);
         String name = requireText(input.name(), "Please enter Feature Name", 200);
-        String code = requireText(input.code(), "Please enter Alias Feature Id", 200);
+        String code = optionalText(input.code(), 200);
+        if (code.isEmpty()) {
+            code = generatedFeatureAlias(name);
+        }
         String active = input.active() ? "1" : "0";
-        String moduleId = lookup("SELECT TOP 1 ModuleId FROM dbo.Module WHERE ModuleName = ?", parent);
+
+        List<ModuleRef> modules = modulesByName(parent, input.tenantId());
+        if (modules.isEmpty()) {
+            throw new InvalidFilterException("Please select a Module");
+        }
+        if (modules.size() > 1) {
+            throw new InvalidFilterException(
+                    "Multiple modules match this name. Select a tenant.");
+        }
+        ModuleRef module = modules.get(0);
+        TenantRef tenant = resolveFeatureTenant(id, module, input);
 
         if (isBlank(id)) {
             String key = newRowId();
-            String rowId = nextId(
-                    "SELECT MAX(TRY_CAST(SUBSTRING(FeatureId, 3, 10) AS INT)) FROM dbo.Feature", "FT%04d");
+            String rowId = nextId("Feature", "FeatureId", "FT", "FT%04d");
             jdbc.update("""
                     INSERT INTO dbo.Feature
                     (_id, ModuleId, ModuleName, FeatureId, FeatureName, AliasFeatureId, IsActive,
-                     CreatedBy, CreatedDate)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, 'Admin', ?)
-                    """, key, moduleId, parent, rowId, name, code, active, nowIso());
+                     TenantId, TenantName, CreatedBy, CreatedDate)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Admin', ?)
+                    """, key, module.moduleId(), parent, rowId, name, code, active,
+                    tenant.tenantId(), tenant.tenantName(), nowIso());
             return;
+        }
+
+        FeatureTenant existing = loadFeatureTenant(id);
+        if (existing != null
+                && !isBlank(existing.tenantId())
+                && !isBlank(tenant.tenantId())
+                && !existing.tenantId().trim().equalsIgnoreCase(tenant.tenantId().trim())) {
+            throw new InvalidFilterException(
+                    "Moving a feature between tenants is not supported.");
         }
 
         requireUpdated(jdbc.update("""
                 UPDATE dbo.Feature SET ModuleId = ?, ModuleName = ?, FeatureName = ?,
                                        AliasFeatureId = ?, IsActive = ?,
+                                       TenantId = ?, TenantName = ?,
                                        UpdatedBy = 'Admin', UpdatedDate = ?
                 WHERE _id = ?
-                """, moduleId, parent, name, code, active, nowIso(), id), "Feature");
+                """, module.moduleId(), parent, name, code, active,
+                tenant.tenantId(), tenant.tenantName(), nowIso(), id), "Feature");
     }
 
     /* ------------------------------------------------------------------ */
@@ -285,33 +309,34 @@ public class AdminWriteService {
         String name = requireText(input.name(), "Please enter Role Name", 200);
         String geoLevel = optionalText(input.geoLevel(), 100);
         String active = input.active() ? "1" : "0";
+        TenantRef tenant = resolveRoleTenant(id, input);
 
         if (isBlank(id)) {
             String key = newRowId();
-            String rowId = nextId(
-                    "SELECT MAX(TRY_CAST(SUBSTRING(RoleId, 3, 10) AS INT)) FROM dbo.Role", "RL%06d");
+            String rowId = nextId("Role", "RoleId", "RL", "RL%06d");
             jdbc.update("""
                     INSERT INTO dbo.Role
                     (_id, RoleId, RoleName, HighestSalesAreaLevelAccessField, IsActive,
-                     CreatedBy, CreatedDate)
-                    VALUES (?, ?, ?, ?, ?, 'Admin', ?)
-                    """, key, rowId, name, geoLevel, active, nowIso());
+                     TenantId, TenantName, CreatedBy, CreatedDate)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, 'Admin', ?)
+                    """, key, rowId, name, geoLevel, active,
+                    tenant.tenantId(), tenant.tenantName(), nowIso());
             return;
         }
 
-        String previousName = jdbc.query(
-                "SELECT RoleName FROM dbo.Role WHERE _id = ?",
-                rs -> rs.next() ? rs.getString(1) : null,
-                id);
-        if (previousName == null) {
+        RoleTenant previous = loadRoleTenant(id);
+        if (previous == null) {
             throw new InvalidFilterException("Role not found.");
         }
+        String previousName = previous.roleName();
 
         requireUpdated(jdbc.update("""
                 UPDATE dbo.Role SET RoleName = ?, HighestSalesAreaLevelAccessField = ?,
-                                    IsActive = ?, UpdatedBy = 'Admin', UpdatedDate = ?
+                                    IsActive = ?, TenantId = ?, TenantName = ?,
+                                    UpdatedBy = 'Admin', UpdatedDate = ?
                 WHERE _id = ?
-                """, name, geoLevel, active, nowIso(), id), "Role");
+                """, name, geoLevel, active,
+                tenant.tenantId(), tenant.tenantName(), nowIso(), id), "Role");
 
         // Keep the denormalised copy on the users in sync when renaming.
         if (!previousName.equals(name)) {
@@ -578,6 +603,208 @@ public class AdminWriteService {
     }
 
     /* ------------------------------------------------------------------ */
+    /* Tenant resolution                                                   */
+    /* ------------------------------------------------------------------ */
+
+    private TenantRef resolveModuleTenant(String id, CatalogRowDto input) {
+        String requested = trim(input.tenantId());
+        if (!isBlank(id)) {
+            TenantRef current = loadModuleTenant(id);
+            if (current == null) {
+                throw new InvalidFilterException("Module not found.");
+            }
+            if (!requested.isEmpty()
+                    && !isBlank(current.tenantId())
+                    && !requested.equalsIgnoreCase(current.tenantId().trim())) {
+                throw new InvalidFilterException(
+                        "Moving a module between tenants is not supported.");
+            }
+            if (!isBlank(current.tenantId())) {
+                return current;
+            }
+            String targetId = requested.isEmpty() ? defaultTenantId() : requested;
+            if (targetId.isEmpty()) {
+                throw new InvalidFilterException("Select a tenant.");
+            }
+            return validateTenant(targetId);
+        }
+
+        String targetId = requested.isEmpty() ? defaultTenantId() : requested;
+        if (targetId.isEmpty()) {
+            throw new InvalidFilterException("Select a tenant.");
+        }
+        return validateTenant(targetId);
+    }
+
+    private TenantRef resolveFeatureTenant(String id, ModuleRef module, CatalogRowDto input) {
+        String moduleTenantId = trim(module.tenantId());
+        String requested = trim(input.tenantId());
+        if (!moduleTenantId.isEmpty()
+                && !requested.isEmpty()
+                && !moduleTenantId.equalsIgnoreCase(requested)) {
+            throw new InvalidFilterException(
+                    "The selected module does not belong to the selected tenant.");
+        }
+        String targetId = !moduleTenantId.isEmpty()
+                ? moduleTenantId
+                : (!requested.isEmpty() ? requested : defaultTenantId());
+        if (targetId.isEmpty()) {
+            throw new InvalidFilterException("Select a tenant.");
+        }
+        if (!moduleTenantId.isEmpty() && !isBlank(module.tenantName())) {
+            return new TenantRef(moduleTenantId, module.tenantName().trim());
+        }
+        return validateTenant(targetId);
+    }
+
+    private TenantRef resolveRoleTenant(String id, RoleDto input) {
+        String requested = trim(input.tenantId());
+        if (!isBlank(id)) {
+            RoleTenant current = loadRoleTenant(id);
+            if (current == null) {
+                throw new InvalidFilterException("Role not found.");
+            }
+            if (!requested.isEmpty()
+                    && !isBlank(current.tenantId())
+                    && !requested.equalsIgnoreCase(current.tenantId().trim())) {
+                throw new InvalidFilterException(
+                        "Moving a role between tenants is not supported.");
+            }
+            if (!isBlank(current.tenantId())) {
+                return new TenantRef(current.tenantId().trim(),
+                        current.tenantName() == null ? "" : current.tenantName().trim());
+            }
+            String targetId = requested.isEmpty() ? defaultTenantId() : requested;
+            if (targetId.isEmpty()) {
+                throw new InvalidFilterException("Select a tenant.");
+            }
+            return validateTenant(targetId);
+        }
+
+        String targetId = requested.isEmpty() ? defaultTenantId() : requested;
+        if (targetId.isEmpty()) {
+            throw new InvalidFilterException("Select a tenant.");
+        }
+        return validateTenant(targetId);
+    }
+
+    private List<ModuleRef> modulesByName(String moduleName, String tenantId) {
+        String requestedTenant = trim(tenantId);
+        if (requestedTenant.isEmpty()) {
+            return jdbc.query("""
+                    SELECT ModuleId, ModuleName, TenantId, TenantName
+                    FROM dbo.Module
+                    WHERE ModuleName = ?
+                    ORDER BY ModuleId
+                    """, (rs, rowNum) -> moduleRef(rs), moduleName);
+        }
+        return jdbc.query("""
+                SELECT ModuleId, ModuleName, TenantId, TenantName
+                FROM dbo.Module
+                WHERE ModuleName = ? AND TenantId = ?
+                ORDER BY ModuleId
+                """, (rs, rowNum) -> moduleRef(rs), moduleName, requestedTenant);
+    }
+
+    private ModuleRef moduleRef(java.sql.ResultSet rs) throws java.sql.SQLException {
+        return new ModuleRef(
+                rs.getString("ModuleId"),
+                rs.getString("ModuleName"),
+                rs.getString("TenantId"),
+                rs.getString("TenantName"));
+    }
+
+    private TenantRef loadModuleTenant(String id) {
+        List<TenantRef> rows = jdbc.query("""
+                SELECT TenantId, TenantName FROM dbo.Module WHERE _id = ?
+                """, (rs, rowNum) -> new TenantRef(
+                rs.getString("TenantId"), rs.getString("TenantName")), id);
+        return rows.isEmpty() ? null : rows.get(0);
+    }
+
+    private FeatureTenant loadFeatureTenant(String id) {
+        List<FeatureTenant> rows = jdbc.query("""
+                SELECT TenantId, TenantName FROM dbo.Feature WHERE _id = ?
+                """, (rs, rowNum) -> new FeatureTenant(
+                rs.getString("TenantId"), rs.getString("TenantName")), id);
+        return rows.isEmpty() ? null : rows.get(0);
+    }
+
+    private RoleTenant loadRoleTenant(String id) {
+        List<RoleTenant> rows = jdbc.query("""
+                SELECT RoleName, TenantId, TenantName FROM dbo.Role WHERE _id = ?
+                """, (rs, rowNum) -> new RoleTenant(
+                rs.getString("RoleName"),
+                rs.getString("TenantId"),
+                rs.getString("TenantName")), id);
+        return rows.isEmpty() ? null : rows.get(0);
+    }
+
+    private String defaultTenantId() {
+        TenantRef used = singleTenant("""
+                SELECT TenantId, TenantName FROM dbo.Module
+                WHERE TenantId IS NOT NULL AND LTRIM(RTRIM(TenantId)) <> ''
+                """);
+        if (used != null) {
+            return used.tenantId();
+        }
+        used = singleTenant("""
+                SELECT TenantId, TenantName FROM dbo.Role
+                WHERE TenantId IS NOT NULL AND LTRIM(RTRIM(TenantId)) <> ''
+                """);
+        if (used != null) {
+            return used.tenantId();
+        }
+        used = singleTenant("SELECT TenantId, TenantName FROM dbo.Tenants");
+        return used == null ? "" : used.tenantId();
+    }
+
+    private TenantRef singleTenant(String sql) {
+        Map<String, String> byId = new java.util.LinkedHashMap<>();
+        jdbc.query(sql, rs -> {
+            String id = rs.getString("TenantId");
+            if (!isBlank(id)) {
+                byId.putIfAbsent(id.trim(), trim(rs.getString("TenantName")));
+            }
+        });
+        return byId.size() == 1
+                ? new TenantRef(byId.keySet().iterator().next(),
+                        byId.values().iterator().next())
+                : null;
+    }
+
+    private TenantRef validateTenant(String tenantId) {
+        String id = trim(tenantId);
+        List<TenantRef> rows = jdbc.query("""
+                SELECT TenantId, TenantName FROM dbo.Tenants WHERE TenantId = ?
+                """, (rs, rowNum) -> new TenantRef(
+                rs.getString("TenantId"), rs.getString("TenantName")), id);
+        if (rows.isEmpty()) {
+            throw new InvalidFilterException("Tenant not found.");
+        }
+        return rows.get(0);
+    }
+
+    private static String trim(String value) {
+        return value == null ? "" : value.trim();
+    }
+
+    private record TenantRef(String tenantId, String tenantName) {
+    }
+
+    private record ModuleRef(String moduleId,
+                             String moduleName,
+                             String tenantId,
+                             String tenantName) {
+    }
+
+    private record FeatureTenant(String tenantId, String tenantName) {
+    }
+
+    private record RoleTenant(String roleName, String tenantId, String tenantName) {
+    }
+
+    /* ------------------------------------------------------------------ */
     /* Helpers                                                             */
     /* ------------------------------------------------------------------ */
 
@@ -612,10 +839,26 @@ public class AdminWriteService {
         }
     }
 
-    private String nextId(String maxSql, String format) {
-        Integer max = jdbc.queryForObject(maxSql, Integer.class);
-        int next = (max == null ? 0 : max) + 1;
-        return String.format(format, next);
+    private String nextId(String table, String column, String prefix, String format) {
+        List<String> ids = jdbc.query(
+                "SELECT " + column + " FROM dbo." + table,
+                (rs, rowNum) -> rs.getString(1));
+        int max = 0;
+        for (String raw : ids) {
+            if (raw == null) {
+                continue;
+            }
+            String value = raw.trim();
+            if (!value.startsWith(prefix) || value.length() <= prefix.length()) {
+                continue;
+            }
+            try {
+                max = Math.max(max, Integer.parseInt(value.substring(prefix.length())));
+            } catch (NumberFormatException ignored) {
+                // Legacy non-numeric ids are ignored for allocation.
+            }
+        }
+        return String.format(format, max + 1);
     }
 
     private static String newRowId() {
@@ -652,6 +895,12 @@ public class AdminWriteService {
         }
         String escaped = value.replace("\\", "\\\\").replace("\"", "\\\"");
         return "{\"en\":\"" + escaped + "\"}";
+    }
+
+    static String generatedFeatureAlias(String featureName) {
+        return featureName == null
+                ? ""
+                : featureName.trim().toUpperCase(Locale.ROOT).replaceAll("\\s+", "");
     }
 
     private static String requireText(String value, String message, int maxLength) {
