@@ -2,6 +2,8 @@ package com.attendance.management.controller;
 
 import com.attendance.management.dto.LeaveDto;
 import com.attendance.management.dto.LeaveFilterOptionsDto;
+import com.attendance.management.dto.LeaveNotificationDto;
+import com.attendance.management.dto.LeaveNotificationResponseDto;
 import com.attendance.management.dto.LeavePageResponse;
 import com.attendance.management.dto.LeaveStatsDto;
 import com.attendance.management.service.LeaveService;
@@ -60,6 +62,23 @@ class LeaveControllerTest {
                 .andExpect(jsonPath("$.content[0].statusLabel").value("Supervisor Approved"))
                 .andExpect(jsonPath("$.stats.total").value(1))
                 .andExpect(jsonPath("$.options.units[0]").value("South"));
+    }
+
+    @Test
+    void notificationsReturnPendingLeaveAlerts() throws Exception {
+        when(leaveService.notifications()).thenReturn(new LeaveNotificationResponseDto(
+                1,
+                List.of(new LeaveNotificationDto(
+                        "id-1-0", "id-1", "leave", "Leave approval required",
+                        "Alice", "U1", LocalDate.of(2026, 9, 28),
+                        "2026-09-28T04:00:00.000Z", "Not approved", true))));
+
+        mockMvc.perform(get("/api/attendance/leaves/notifications"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.count").value(1))
+                .andExpect(jsonPath("$.items[0].typeLabel")
+                        .value("Leave approval required"))
+                .andExpect(jsonPath("$.items[0].requester").value("Alice"));
     }
 
     @Test

@@ -9,8 +9,8 @@ import {
 } from 'lucide-react'
 import AnimatedNumber from '../AnimatedNumber'
 import { downloadReport, decimalCell, intCell, moneyCell, textCell } from '../../utils/exportExcel'
-import { formatNumber } from '../../utils/format'
 import { formatInr, formatMonthKey } from '../../data/activities'
+import { formatNumber } from '../../utils/format'
 import { MultiSelect } from './ActivityFilters'
 
 /** Rounds a scale up to clean, evenly spaced ticks (0, 5K, 10K …). */
@@ -36,15 +36,22 @@ function formatAxis(value) {
   return String(Math.round(number))
 }
 
-function KpiCard({ label, value, tone }) {
+function KpiCard({
+  label,
+  value,
+  tone,
+  format = formatNumber,
+  round = true,
+  fallback = '—',
+}) {
   return (
     <div className={`act-kpi is-${tone}`}>
       <span className="act-kpi-label">{label}</span>
       <strong className="act-kpi-value">
-        {typeof value === 'number' ? (
-          <AnimatedNumber value={value} format={formatNumber} />
+        {typeof value === 'number' && Number.isFinite(value) ? (
+          <AnimatedNumber value={value} format={format} round={round} duration={680} />
         ) : (
-          value
+          fallback
         )}
       </strong>
     </div>
@@ -110,9 +117,9 @@ function MonthChart({ months, kpis }) {
   const activitiesActive = kpis.activities > 0
 
   const series = [
-    { key: 'activities', label: 'Activities', color: '#2f6fed' },
-    { key: 'reach', label: 'Reach', color: '#e07b39' },
-    { key: 'expense', label: 'Expense', color: '#2c7258' },
+    { key: 'activities', label: 'Activities', color: 'var(--i2v-charcoal)' },
+    { key: 'reach', label: 'Reach', color: 'var(--i2v-red)' },
+    { key: 'expense', label: 'Expense', color: 'var(--i2v-gray-500)' },
   ]
 
   const band = months.length > 0 ? plotWidth / months.length : plotWidth
@@ -170,8 +177,8 @@ function MonthChart({ months, kpis }) {
               dx="0"
               dy="4"
               stdDeviation="5"
-              floodColor="#10382a"
-              floodOpacity="0.22"
+              floodColor="#202124"
+              floodOpacity="0.16"
             />
           </filter>
           <filter id="act-pill-shadow" x="-60%" y="-60%" width="220%" height="220%">
@@ -179,8 +186,8 @@ function MonthChart({ months, kpis }) {
               dx="0"
               dy="2"
               stdDeviation="3"
-              floodColor="#10382a"
-              floodOpacity="0.16"
+              floodColor="#202124"
+              floodOpacity="0.12"
             />
           </filter>
         </defs>
@@ -420,10 +427,12 @@ export default function ActivityAnalysis({
           tone="green"
         />
         <KpiCard label="Reach" value={kpis.reach} tone="blue" />
-        <KpiCard label="Expense" value={formatInr(kpis.expense)} tone="orange" />
+        <KpiCard label="Expense" value={kpis.expense} format={formatInr} tone="orange" />
         <KpiCard
           label="Cost / Reach"
-          value={kpis.reach > 0 ? `₹${kpis.costPerReach.toFixed(1)}` : '—'}
+          value={kpis.reach > 0 ? kpis.costPerReach : null}
+          format={(number) => `₹${Number(number).toFixed(1)}`}
+          round={false}
           tone="purple"
         />
         <KpiCard label="Brands" value={kpis.brands} tone="teal" />

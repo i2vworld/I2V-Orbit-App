@@ -23,6 +23,7 @@ import ErrorState from '../components/ErrorState'
 import SpendInsights from '../components/map/SpendInsights'
 import { activitiesApi } from '../api/client'
 import { useApiQuery } from '../hooks/useApiQuery'
+import { usePresence } from '../hooks/usePresence'
 import { formatDate, formatNumber } from '../utils/format'
 import { formatInr, resolveRange } from '../data/activities'
 import '../styles-activities.css'
@@ -264,6 +265,7 @@ export default function MapPage() {
   const [layersOpen, setLayersOpen] = useState(false)
   const [insightsOpen, setInsightsOpen] = useState(false)
   const [fitSignal, setFitSignal] = useState(0)
+  const layersPresence = usePresence(layersOpen, 150)
 
   const metaQuery = useApiQuery((signal) => activitiesApi.meta(signal), [])
   const meta = metaQuery.data
@@ -434,12 +436,12 @@ export default function MapPage() {
         <span className="mapv-kpi">
           <IndianRupee size={15} />
           <span>Expense</span>
-          <strong><AnimatedNumber value={kpis.expense ?? 0} format={formatInr} duration={650} /></strong>
+          <strong><AnimatedNumber value={kpis.expense ?? 0} format={formatInr} duration={680} /></strong>
         </span>
         <span className="mapv-kpi">
           <Users size={15} />
           <span>Reach</span>
-          <strong><AnimatedNumber value={kpis.reach ?? 0} format={formatNumber} duration={650} /></strong>
+          <strong><AnimatedNumber value={kpis.reach ?? 0} format={formatNumber} duration={680} /></strong>
         </span>
         <span className="mapv-kpi">
           <Sprout size={15} />
@@ -448,7 +450,7 @@ export default function MapPage() {
             <AnimatedNumber
               value={kpis.costPerFarmer ?? 0}
               format={formatDecimalInr}
-              duration={650}
+              duration={680}
               round={false}
             />
           </strong>
@@ -501,8 +503,12 @@ export default function MapPage() {
                 <Crosshair size={18} />
               </button>
 
-              {layersOpen && (
-                <div className="mapv-layers-panel" role="dialog" aria-label="Map layers">
+              {layersPresence.mounted && (
+                <div
+                  className={`mapv-layers-panel ${layersPresence.closing ? 'is-closing' : ''}`}
+                  role="dialog"
+                  aria-label="Map layers"
+                >
                   <span className="mapv-layers-title">Base map</span>
                   <button
                     type="button"
@@ -545,9 +551,9 @@ export default function MapPage() {
               </header>
 
               <div className="mapv-insights-totals">
-                <span><small>Expense</small><strong><AnimatedNumber value={kpis.expense ?? 0} format={formatInr} duration={650} /></strong></span>
-                <span><small>Reach</small><strong><AnimatedNumber value={kpis.reach ?? 0} format={formatNumber} duration={650} /></strong></span>
-                <span><small>Cost / farmer</small><strong><AnimatedNumber value={kpis.costPerFarmer ?? 0} format={formatDecimalInr} duration={650} round={false} /></strong></span>
+                <span><small>Expense</small><strong><AnimatedNumber value={kpis.expense ?? 0} format={formatInr} duration={680} /></strong></span>
+                <span><small>Reach</small><strong><AnimatedNumber value={kpis.reach ?? 0} format={formatNumber} duration={680} /></strong></span>
+                <span><small>Cost / farmer</small><strong><AnimatedNumber value={kpis.costPerFarmer ?? 0} format={formatDecimalInr} duration={680} round={false} /></strong></span>
               </div>
 
               <section>

@@ -1,0 +1,108 @@
+/* ==========================================================================
+   I2V Orbit — content-fit tables
+   Sparse tables size themselves to their real content (capped to the page
+   width) so columns stay close together instead of being stretched apart by
+   large empty middle gaps. Dense tables still expand naturally.
+   ========================================================================== */
+
+/* ---------- Admin catalog tables (Modules, Lookups, Features, Products, Geo) ---------- */
+
+.app-shell .admin-page .catalog-panel {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.app-shell .admin-page .catalog-panel .catalog-body {
+  width: 100%;
+  max-width: 100%;
+  align-items: flex-start;
+}
+
+.app-shell .admin-page .catalog-panel .catalog-main {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.app-shell .admin-page .catalog-panel .catalog-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.app-shell .admin-page .catalog-panel .catalog-table {
+  width: auto;
+  min-width: 0;
+  table-layout: auto;
+}
+
+/* ---------- Admin Roles table ---------- */
+
+.app-shell .admin-page .admin-roles-panel {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.app-shell .admin-page .admin-roles-panel .admin-roles-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.app-shell .admin-page .admin-roles-panel .admin-roles-compact-table {
+  width: auto;
+  min-width: 620px;
+  table-layout: auto;
+}
+
+.app-shell .admin-page .admin-roles-panel .admin-roles-compact-table thead th {
+  width: auto !important;
+  white-space: nowrap;
+}
+
+.app-shell .admin-page .admin-roles-panel .admin-roles-search-row input {
+  width: 130px;
+  min-width: 130px;
+}
+
+/* ---------- HO Supplies (Request Supplies table) ---------- */
+
+.app-shell .supplies-table-card {
+  width: fit-content;
+  min-width: min(100%, 900px);
+  max-width: 100%;
+}
+
+.app-shell .supplies-table-card .supplies-table-wrap {
+  width: 100%;
+  max-width: 100%;
+}
+
+.app-shell .supplies-table-card .supplies-table {
+  width: 100%;
+  min-width: 0;
+  table-layout: auto;
+}
+
+/* ---------- Small screens: keep cards full width and allow table scroll ---------- */
+
+@media (max-width: 900px) {
+  .app-shell .admin-page .catalog-panel,
+  .app-shell .admin-page .admin-roles-panel,
+  .app-shell .supplies-table-card {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .app-shell .admin-page .catalog-panel .catalog-body {
+    align-items: stretch;
+  }
+
+  .app-shell .admin-page .catalog-panel .catalog-main {
+    width: 100%;
+  }
+
+  .app-shell .supplies-table-card .supplies-table {
+    min-width: 780px;
+  }
+}

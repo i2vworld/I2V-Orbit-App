@@ -2,15 +2,21 @@ package com.attendance.management.service;
 
 import com.attendance.management.dto.LeaveDto;
 import com.attendance.management.dto.LeaveFilterOptionsDto;
+import com.attendance.management.dto.LeaveNotificationDto;
+import com.attendance.management.dto.LeaveNotificationResponseDto;
 import com.attendance.management.dto.LeavePageResponse;
 import com.attendance.management.dto.LeaveStatsDto;
 import com.attendance.management.entity.LeaveRecord;
 import com.attendance.management.exception.InvalidFilterException;
 import com.attendance.management.repository.LeaveRepository;
+import com.attendance.management.security.WorkspaceAccess;
+import com.attendance.management.security.WorkspaceAccessContext;
+import com.attendance.management.security.WorkspaceRole;
 import com.attendance.management.security.WorkspaceScopeFilter;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -63,7 +69,14 @@ public class LeaveService {
             int page,
             int size) {
 
-        WorkspaceScopeFilter.activateCurrent();
+        WorkspaceAccess access = WorkspaceAccessContext.current();
+        if (access.role() == WorkspaceRole.OPERATIONS_MANAGER) {
+            // Operations Managers approve field leave across squads; the
+            // directory does not map them to individual field teams.
+            WorkspaceScopeFilter.deactivateCurrent();
+        } else {
+            WorkspaceScopeFilter.activateCurrent();
+        }
         int safePage = Math.max(page, 0);
         int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
         if (startDate != null && endDate != null && endDate.isBefore(startDate)) {
@@ -127,6 +140,103 @@ public class LeaveService {
                 totalPages == 0 || safePage >= totalPages - 1,
                 stats,
                 buildOptions(all));
+    }
+
+    /**
+     * Pending leave alerts routed to the right approver:
+     * Supervisors see their team's new requests, Operations Managers see field
+     * officer requests waiting for supervisor approval and supervisor-approved
+     * requests waiting for OM approval, and Admin sees all new requests.
+     */
+    public LeaveNotificationResponseDto notifications() {
+        WorkspaceAccess access = WorkspaceAccessContext.current();
+        WorkspaceRole role = access.role();
+        if (role != WorkspaceRole.ADMIN
+                && role != WorkspaceRole.OPERATIONS_MANAGER
+                && role != WorkspaceRole.SUPERVISOR) {
+            return new LeaveNotificationResponseDto(0, List.of());
+        }
+
+        WorkspaceScopeFilter.deactivateCurrent();
+        List<LeaveRecord> relevant = repository.findAll().stream()
+                .filter(record -> {
+                    int status = parseStatus(record.getStatusCode());
+                    return switch (role) {
+                        case ADMIN -> status == 0;
+                        case OPERATIONS_MANAGER -> isFieldOfficerRole(record.getRoleName())
+                                && (status == 0 || status == 1);
+                        case SUPERVISOR -> status == 0 && access.canView(record.getUserId());
+                        default -> false;
+                    };
+                })
+                .sorted(Comparator
+                        .comparing(this::notificationTimeOrFallback, Comparator.reverseOrder())
+                        .thenComparing(record -> String.valueOf(record.getId()),
+                                Comparator.reverseOrder()))
+                .toList();
+
+        List<LeaveNotificationDto> items = relevant.stream()
+                .limit(20)
+                .map(this::toNotification)
+                .toList();
+        return new LeaveNotificationResponseDto(relevant.size(), items);
+    }
+
+    private Instant notificationTimeOrFallback(LeaveRecord record) {
+        Instant created = NotificationTime.parse(record.getCreatedDate());
+        if (created != null) {
+            return created;
+        }
+        LocalDate fromDate = parseLegacyDate(record.getFromDate());
+        return fromDate != null
+                ? fromDate.atStartOfDay(NotificationTime.DISPLAY_ZONE).toInstant()
+                : Instant.EPOCH;
+    }
+
+    private LeaveNotificationDto toNotification(LeaveRecord leave) {
+        int status = parseStatus(leave.getStatusCode());
+        String label = status == 1
+                ? "Leave OM approval required"
+                : "Leave approval required";
+        Instant created = NotificationTime.parse(leave.getCreatedDate());
+        // Show and sort by when the request was raised, not the future leave
+        // start date. Fall back to the leave start date for legacy rows.
+        LocalDate displayDate = created != null
+                ? NotificationTime.date(created)
+                : parseLegacyDate(leave.getFromDate());
+        String sortAt = created != null
+                ? NotificationTime.format(created)
+                : (displayDate != null
+                        ? NotificationTime.format(displayDate.atStartOfDay(NotificationTime.DISPLAY_ZONE).toInstant())
+                        : null);
+        String employeeName = blankToNull(leave.getEmployeeName());
+        String userId = blankToNull(leave.getUserId());
+        String id = leave.getId() == null ? "" : leave.getId();
+        return new LeaveNotificationDto(
+                id + "-" + status,
+                blankToNull(leave.getId()),
+                "leave",
+                label,
+                employeeName != null ? employeeName : (userId != null ? userId : "Employee"),
+                userId,
+                displayDate,
+                sortAt,
+                statusLabel(status),
+                true);
+    }
+
+    private boolean isFieldOfficerRole(String roleName) {
+        String normalized = blankToNull(roleName);
+        if (normalized == null) {
+            return false;
+        }
+        normalized = normalized.toLowerCase(Locale.ROOT);
+        return normalized.equals("field officer")
+                || normalized.contains("field officer")
+                || normalized.equals("fo")
+                || normalized.equals("fo cp")
+                || normalized.equals("t2t")
+                || normalized.contains("field of");
     }
 
     private LeaveStatsDto buildStats(List<LeaveDto> rows) {

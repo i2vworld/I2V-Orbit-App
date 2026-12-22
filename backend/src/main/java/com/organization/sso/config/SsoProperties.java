@@ -587,7 +587,7 @@ public class SsoProperties {
     public static class Mail {
 
         private String from = "no-reply@i2vworld.com";
-        private String passwordResetSubject = "Reset your organization password";
+        private String passwordResetSubject = "Reset your I2V Orbit password";
 
         public String getFrom() {
             return from;

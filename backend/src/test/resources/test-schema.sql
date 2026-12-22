@@ -64,6 +64,7 @@ CREATE TABLE dbo.Leaves (
     ApprovedBy VARCHAR(50),
     ApprovedFirstName VARCHAR(100),
     LeaveStatus VARCHAR(10),
+    CreatedDate VARCHAR(50),
     ApprovedDate VARCHAR(50),
     Remarks VARCHAR(500),
     ApprovalRemarks VARCHAR(500)

@@ -124,8 +124,7 @@ export default function SummaryStrip({
               <AnimatedNumber
                 value={presentPercent}
                 format={formatPercent}
-                duration={650}
-                round={false}
+                duration={700}
               />
             </strong>
           )}
@@ -154,7 +153,7 @@ export default function SummaryStrip({
                     <AnimatedNumber
                       value={metric.value ?? 0}
                       format={formatNumber}
-                      duration={650}
+                      duration={680}
                     />
                   </strong>
                 )}

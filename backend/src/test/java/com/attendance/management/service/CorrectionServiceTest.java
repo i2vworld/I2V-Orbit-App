@@ -48,6 +48,7 @@ class CorrectionServiceTest {
         when(ticket.getRequesterId()).thenReturn("1WZ149");
         when(ticket.getReason()).thenReturn("My phone was not working");
         when(ticket.getCorrectionDate()).thenReturn("2026-09-27T00:00:00.000");
+        when(ticket.getCreatedDate()).thenReturn("2026-09-28T09:30:00.000+0000");
         when(ticket.getApprovedByName()).thenReturn("Pradeep");
         when(ticket.getApprovedById()).thenReturn("1WZ138");
         when(ticket.getStatus()).thenReturn("Completed");
@@ -76,6 +77,8 @@ class CorrectionServiceTest {
 
         CorrectionDto row = response.content().getFirst();
         assertThat(row.correctionDate()).isEqualTo(LocalDate.of(2026, 9, 27));
+        assertThat(row.createdDate()).isEqualTo(LocalDate.of(2026, 9, 28));
+        assertThat(row.sortAt()).isEqualTo("2026-09-28T09:30:00.000Z");
         assertThat(row.requesterName()).isEqualTo("Aman Jaiswal");
         assertThat(row.approvedByName()).isEqualTo("Pradeep");
         assertThat(row.status()).isEqualTo("Completed");

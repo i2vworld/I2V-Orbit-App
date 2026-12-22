@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import {
   ArrowUpRight,
   CalendarDays,
@@ -99,7 +100,15 @@ function rangeLabelOf(range) {
 /* Shared bits                                                         */
 /* ------------------------------------------------------------------ */
 
-function KpiCard({ label, value, note, primary, loading }) {
+function KpiCard({
+  label,
+  value,
+  note,
+  primary,
+  loading,
+  format = formatNumber,
+  round = true,
+}) {
   return (
     <article className={`demo-kpi ${primary ? 'is-primary' : ''}`}>
       <span className="demo-kpi-label">{label}</span>
@@ -107,8 +116,8 @@ function KpiCard({ label, value, note, primary, loading }) {
         <span className="skeleton skeleton-value" />
       ) : (
         <strong>
-          {typeof value === 'number' ? (
-            <AnimatedNumber value={value} format={formatNumber} />
+          {typeof value === 'number' && Number.isFinite(value) ? (
+            <AnimatedNumber value={value} format={format} round={round} duration={680} />
           ) : (
             value
           )}
@@ -376,8 +385,14 @@ function DemoCardGrid({ rows }) {
 /* ------------------------------------------------------------------ */
 
 export default function DemoPage() {
-  const [subTab, setSubTab] = useState('demos')
-  const [view, setView] = useState('summary')
+  const [searchParams] = useSearchParams()
+  const location = useLocation()
+  const requestedTab = searchParams.get('tab')
+  const requestedView = searchParams.get('view')
+  const [subTab, setSubTab] = useState(() =>
+    ['demos', 'growers', 'crops'].includes(requestedTab) ? requestedTab : 'demos',
+  )
+  const [view, setView] = useState(() => (requestedView === 'demos' ? 'demos' : 'summary'))
   const [source, setSource] = useState('')
   const [preset, setPreset] = useState('mtd')
   const [filters, setFilters] = useState(EMPTY_FILTERS)
@@ -387,6 +402,11 @@ export default function DemoPage() {
   const [exporting, setExporting] = useState(false)
   const [fullscreen, setFullscreen] = useState(false)
   const pageRef = useRef(null)
+
+  useEffect(() => {
+    if (['demos', 'growers', 'crops'].includes(requestedTab)) setSubTab(requestedTab)
+    if (requestedView === 'demos' || requestedView === 'summary') setView(requestedView)
+  }, [requestedTab, requestedView, location.key])
 
   const metaQuery = useApiQuery((signal) => activitiesApi.meta(signal), [])
   const meta = metaQuery.data
@@ -830,7 +850,9 @@ export default function DemoPage() {
             />
             <KpiCard
               label="Efficacy"
-              value={`${kpis.goodPercent}%`}
+              value={kpis.goodPercent}
+              format={(number) => `${number}%`}
+              round={false}
               note={`rated good · ${formatNumber(kpis.rated)} rated`}
               loading={loading && !data}
             />

@@ -1,424 +1,589 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useOutletContext } from 'react-router-dom'
 import {
-  Activity,
-  ArrowRight,
-  CalendarCheck2,
+  CalendarDays,
   CheckCircle2,
-  ClipboardList,
+  ClipboardCheck,
   Clock3,
-  Database,
-  Fingerprint,
-  LockKeyhole,
-  Map,
-  Package,
-  PlayCircle,
-  Receipt,
-  ShieldCheck,
+  RefreshCw,
   Users,
 } from 'lucide-react'
-import { Link } from 'react-router-dom'
-import AnimatedNumber from '../components/AnimatedNumber'
-import ErrorState from '../components/ErrorState'
-import { isAdminRole, canViewFieldModules } from '../auth/roles'
-import { activitiesApi, attendanceApi } from '../api/client'
+import {
+  activitiesApi,
+  attendanceApi,
+  clearApiGetCache,
+  dashboardApi,
+  expensesApi,
+  supplyRequestsApi,
+} from '../api/client'
+import { canViewFieldModules, isManagerRole } from '../auth/roles'
 import { useAuth } from '../context/AuthContext'
 import { useMeta } from '../context/MetaContext'
+import { useToast } from '../context/ToastContext'
 import { useApiQuery } from '../hooks/useApiQuery'
-import { formatDate, formatNumber, formatPercent } from '../utils/format'
+import {
+  addIsoDays,
+  formatCurrency,
+  formatDate,
+  formatLocalIsoDate,
+  formatNumber,
+  formatShortDate,
+  startOfWeek,
+} from '../utils/format'
+import AttendanceBreakdown from '../components/dashboard/AttendanceBreakdown'
+import AttendanceTrendChart from '../components/dashboard/AttendanceTrendChart'
+import FieldOpsSummaryCard from '../components/dashboard/FieldOpsSummaryCard'
+import KpiCard from '../components/dashboard/KpiCard'
+import PendingApprovalsCard from '../components/dashboard/PendingApprovalsCard'
+import RecentActivitiesCard from '../components/dashboard/RecentActivitiesCard'
 
-const LIVE_MODULES = [
-  {
-    title: 'Attendance',
-    description: 'Daily records, hierarchy drill-down, employee filters and exports.',
-    to: '/attendance',
-    icon: Fingerprint,
-    tone: 'teal',
-  },
-  {
-    title: 'Activities',
-    description: 'Field activity feed with database photos, reach and analysis.',
-    to: '/activities',
-    icon: Activity,
-    tone: 'blue',
-  },
-  {
-    title: 'Demo',
-    description: 'Demo coverage, efficacy and product performance by territory.',
-    to: '/demo',
-    icon: PlayCircle,
-    tone: 'rose',
-  },
-  {
-    title: 'Maps',
-    description: 'Geographic activity map with spend, reach and territory filters.',
-    to: '/map',
-    icon: Map,
-    tone: 'amber',
-  },
-  {
-    title: 'Expense',
-    description: 'Tracked field spend, approval pipeline and top claimant analysis.',
-    to: '/expense',
-    icon: Receipt,
-    tone: 'rose',
-  },
-  {
-    title: 'Admin',
-    description: 'User directory, roles, products, geo, lookups and saved changes.',
-    to: '/admin',
-    icon: ShieldCheck,
-    tone: 'violet',
-  },
-]
+const INDIA_TIME_ZONE = 'Asia/Kolkata'
 
-const PLANNED_MODULES = [
-  { title: 'HO Supplies', to: '/hr-supplies', icon: Package },
-]
+function getIndiaNowParts(date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: INDIA_TIME_ZONE,
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(date)
+  return Object.fromEntries(parts.map((part) => [part.type, part.value]))
+}
 
-function StatCard({ icon: Icon, label, value, note, tone, loading, isRange = false }) {
-  return (
-    <article className={`home-stat-card tone-${tone}`}>
-      <span className="home-stat-icon"><Icon size={18} /></span>
-      <span className="home-stat-label">{label}</span>
-      {loading ? (
-        <span className="skeleton skeleton-value" aria-label={`Loading ${label}`} />
-      ) : (
-        <strong className={isRange ? 'is-date-range' : undefined}>
-          {typeof value === 'number' ? (
-            <AnimatedNumber value={value} format={formatNumber} />
-          ) : (
-            value || '-'
-          )}
-        </strong>
-      )}
-      <span className="home-stat-note">{note}</span>
-    </article>
-  )
+function greetingForHour(hour) {
+  const numericHour = Number(hour)
+  if (numericHour < 12) return 'Good morning'
+  if (numericHour < 17) return 'Good afternoon'
+  return 'Good evening'
+}
+
+function formatProfileName(value) {
+  const raw = String(value || '').replace(/\s+/g, ' ').trim()
+  if (!raw) return ''
+  const words = raw.split(' ').map((word) => {
+    if (!word) return ''
+    if (word === word.toUpperCase() || word === word.toLowerCase()) {
+      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+    }
+    return word.charAt(0).toUpperCase() + word.slice(1)
+  }).filter(Boolean)
+  const formatted = words.join(' ')
+  if (!formatted) return ''
+  const first = words[0]
+  // Long full names make the welcome heading unwieldy; use the first real
+  // name when available, while keeping initial-based names complete.
+  if (formatted.length > 22 && first.length >= 2 && /^[A-Za-z][A-Za-z'’-]*$/.test(first)) {
+    return first
+  }
+  return formatted
+}
+
+function formatIndiaTime(date) {
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: INDIA_TIME_ZONE,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(date)
 }
 
 export default function HomePage() {
   const { user } = useAuth()
-  const canViewAdmin = isAdminRole(user?.role)
+  const toast = useToast()
+  const outlet = useOutletContext() || {}
+  const {
+    focusDate: contextFocusDate,
+    focusReady = true,
+    activityMeta,
+    activityMetaLoading = false,
+    activityMetaError = null,
+    reloadActivityMeta,
+  } = outlet
+  const {
+    meta,
+    loading: metaLoading,
+    error: metaError,
+    reload: reloadMeta,
+  } = useMeta()
+
   const canViewFieldData = canViewFieldModules(user?.role)
-  const canViewAttendance = true
-  const { meta, loading: metaLoading, error: metaError, reload: reloadMeta } = useMeta()
-  const activityMetaQuery = useApiQuery(
-    (signal) => activitiesApi.meta(signal),
-    [],
-    { enabled: canViewFieldData },
-  )
-  const activityMeta = activityMetaQuery.data
+  const canReviewLeaves = isManagerRole(user?.role)
+  const currentUsername = String(user?.username || '').trim()
+  const currentUsernameKey = currentUsername.toLowerCase()
+  const fallbackDate = formatLocalIsoDate()
+  const focusDate = contextFocusDate || fallbackDate
+  const focusEnabled = Boolean(focusReady && focusDate)
 
-  const summaryQuery = useApiQuery(
-    (signal) => attendanceApi.summary({}, signal),
-    [],
-    { enabled: canViewAttendance },
+  const [activityPage, setActivityPage] = useState(0)
+  const [fieldPeriod, setFieldPeriod] = useState('today')
+  const [lastUpdated, setLastUpdated] = useState(() => new Date())
+  const [refreshing, setRefreshing] = useState(false)
+  const refreshSawLoadingRef = useRef(false)
+  const initialLoadedRef = useRef(false)
+
+  const trendStart = addIsoDays(focusDate, -55)
+
+  const trendQuery = useApiQuery(
+    (signal) =>
+      dashboardApi.attendanceTrend(
+        { startDate: trendStart, endDate: focusDate },
+        signal,
+      ),
+    [trendStart, focusDate],
+    { enabled: focusEnabled, globalLoading: false },
   )
-  const summary = summaryQuery.data
-  const presentPercent = summary?.presentPercent || 0
-  const visibleModules = LIVE_MODULES.filter((module) => {
-    if (module.to === '/admin') return canViewAdmin
-    if (
-      module.to === '/expense' ||
-      module.to === '/activities' ||
-      module.to === '/demo'
-    ) {
-      return canViewFieldData
+
+  const approvedLeavesQuery = useApiQuery(
+    (signal) =>
+      attendanceApi.leaves(
+        {
+          status: 3,
+          startDate: focusDate,
+          endDate: focusDate,
+          page: 0,
+          size: 1,
+        },
+        signal,
+      ),
+    [focusDate],
+    { enabled: focusEnabled, globalLoading: false },
+  )
+
+  const recentActivitiesQuery = useApiQuery(
+    (signal) => activitiesApi.list({ page: activityPage, size: 5 }, signal),
+    [activityPage],
+    { enabled: canViewFieldData, globalLoading: false },
+  )
+
+  const pendingApprovalsQuery = useApiQuery(
+    async (signal) => {
+      const leaveRequest = canReviewLeaves
+        ? attendanceApi.leaves({ status: 0, page: 0, size: 2 }, signal)
+        : Promise.resolve(null)
+      const claimScope = canReviewLeaves ? {} : { userId: currentUsername }
+      const submittedClaims = canViewFieldData
+        ? expensesApi.claims({ status: 'submitted', ...claimScope, page: 0, size: 2 }, signal)
+        : Promise.resolve(null)
+      const opsClaims = canViewFieldData
+        ? expensesApi.claims({ status: 'ops', ...claimScope, page: 0, size: 2 }, signal)
+        : Promise.resolve(null)
+      const suppliesRequest = currentUsername
+        ? supplyRequestsApi.list({}, signal)
+        : Promise.resolve([])
+
+      const [leaveData, submittedData, opsData, suppliesData] = await Promise.all([
+        leaveRequest,
+        submittedClaims,
+        opsClaims,
+        suppliesRequest,
+      ])
+
+      const leaveCount = canReviewLeaves
+        ? Number(leaveData?.stats?.notApprovedCount) || 0
+        : 0
+      const expenseCount = canViewFieldData
+        ? (Number(submittedData?.totalElements) || 0) +
+          (Number(opsData?.totalElements) || 0)
+        : 0
+      const suppliesRows = Array.isArray(suppliesData) ? suppliesData : []
+      // Notifications only show supply requests submitted by the signed-in employee.
+      const ownSupplies = suppliesRows.filter(
+        (row) =>
+          currentUsernameKey &&
+          String(row.requestedBy || '').trim().toLowerCase() === currentUsernameKey,
+      )
+      const pendingSupplies = ownSupplies.filter(
+        (row) => String(row.status || '').trim().toLowerCase() === 'pending',
+      )
+      const suppliesCount = pendingSupplies.length
+
+      const items = []
+
+      if (canReviewLeaves) {
+        ;(leaveData?.content || []).forEach((row) => {
+          const days = Number(row.leaveDays) || 0
+          const metaText = [
+            row.purpose || null,
+            days > 0 ? `${formatNumber(days)} day${days === 1 ? '' : 's'}` : null,
+          ]
+            .filter(Boolean)
+            .join(' · ')
+          items.push({
+            id: `leave-${row.id}`,
+            typeKey: 'leave',
+            typeLabel: 'Leave Request',
+            requester: row.employeeName || row.userId || 'Employee',
+            date: row.fromDate || null,
+            statusLabel: row.statusLabel || 'Not approved',
+            to: '/attendance/leaves',
+            meta: metaText || 'Leave request',
+          })
+        })
+      }
+
+      if (canViewFieldData) {
+        ;[...(submittedData?.content || []), ...(opsData?.content || [])].forEach((claim) => {
+          const amount = Number(claim.amount) || 0
+          const metaText = [
+            claim.activity || claim.type || null,
+            amount > 0 ? formatCurrency(amount) : null,
+          ]
+            .filter(Boolean)
+            .join(' · ')
+          items.push({
+            id: `expense-${claim.id}`,
+            typeKey: 'expense',
+            typeLabel: 'Expense Claim',
+            requester: claim.name || claim.userId || 'Employee',
+            date: claim.date || null,
+            statusLabel: claim.status || 'Pending approval',
+            to: '/expense?view=expense-review',
+            meta: metaText || 'Expense claim',
+          })
+        })
+      }
+
+      pendingSupplies.forEach((row) => {
+        const metaText = [
+          row.suppliesType || null,
+          Number(row.totalQty) > 0 ? `Qty ${formatNumber(row.totalQty)}` : null,
+        ]
+          .filter(Boolean)
+          .join(' · ')
+        items.push({
+          id: `supplies-${row.id}`,
+          typeKey: 'supplies',
+          typeLabel: 'HO Supplies',
+          requester: row.requestedBy || 'Employee',
+          date: row.requestDate || null,
+          statusLabel: row.status || 'Pending',
+          to: '/hr-supplies',
+          meta: metaText || 'Supply request',
+        })
+      })
+
+      items.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+
+      return {
+        items,
+        count: leaveCount + expenseCount + suppliesCount,
+        categories: [
+          { key: 'leave', label: 'Leave Requests', count: leaveCount },
+          { key: 'expense', label: 'Expense Claims', count: expenseCount },
+          { key: 'supplies', label: 'HO Supplies', count: suppliesCount },
+        ],
+      }
+    },
+    [canReviewLeaves, canViewFieldData, currentUsername, currentUsernameKey],
+    { enabled: true, globalLoading: false },
+  )
+
+  const fieldOpsRange = useMemo(() => {
+    if (!focusDate) return { startDate: '', endDate: '' }
+    if (fieldPeriod === 'today') return { startDate: focusDate, endDate: focusDate }
+    if (fieldPeriod === 'week') {
+      return { startDate: startOfWeek(focusDate), endDate: focusDate }
     }
-    return true
-  })
+    return { startDate: `${focusDate.slice(0, 7)}-01`, endDate: focusDate }
+  }, [fieldPeriod, focusDate])
 
-  if (!canViewAttendance) {
-    return (
-      <div className="home-overview">
-        <section className="home-hero-v2">
-          <div className="home-hero-copy">
-            <span className="home-kicker"><span /> GroundOps workspace</span>
-            <h1>
-              Welcome to
-              <br />
-              <em>GroundOps.</em>
-            </h1>
-            <p>
-              You are signed in with your employee account. Choose a workspace module
-              available to you from the sidebar.
-            </p>
-            <div className="home-hero-actions">
-              {canViewFieldData ? (
-                <Link to="/activities" className="home-primary-link">
-                  Explore activities <ArrowRight size={17} />
-                </Link>
-              ) : (
-                <Link to="/attendance" className="home-primary-link">
-                  Open attendance <ArrowRight size={17} />
-                </Link>
-              )}
-              {canViewFieldData ? (
-                <Link to="/expense" className="home-secondary-link">
-                  Open expense
-                </Link>
-              ) : (
-                <Link to="/hr-supplies" className="home-secondary-link">
-                  Open HO supplies
-                </Link>
-              )}
-            </div>
-          </div>
+  const fieldOpsQuery = useApiQuery(
+    (signal) => dashboardApi.fieldOps(fieldOpsRange, signal),
+    [fieldOpsRange.startDate, fieldOpsRange.endDate],
+    { enabled: focusEnabled, globalLoading: false },
+  )
 
-          <div className="home-snapshot-card" aria-label="Workspace access">
-            <div className="home-snapshot-heading">
-              <div>
-                <span className="home-section-kicker">Workspace access</span>
-                <h2>Signed in successfully</h2>
-              </div>
-              <span className="home-live-badge"><i /> Active</span>
-            </div>
-            <div className="home-snapshot-main">
-              <div className="home-snapshot-copy">
-                <strong>Your account is active</strong>
-                <p>
-                  Attendance is restricted to GroundOps administrators. Modules available
-                  to your account are shown in the sidebar.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
+  const anyLoading = Boolean(
+    metaLoading ||
+      activityMetaLoading ||
+      trendQuery.loading ||
+      approvedLeavesQuery.loading ||
+      recentActivitiesQuery.loading ||
+      pendingApprovalsQuery.loading ||
+      fieldOpsQuery.loading,
+  )
 
-        <section id="workspace-modules" className="home-section-block">
-          <div className="home-section-heading">
-            <div>
-              <span className="home-section-kicker">Available now</span>
-              <h2>Explore your workspace</h2>
-            </div>
-            <span className="home-section-note">Connected to GroundOps Azure SQL</span>
-          </div>
-          <div className="home-module-grid">
-            {visibleModules.map((module) => {
-              const Icon = module.icon
-              return (
-                <Link className={`home-module-card tone-${module.tone}`} to={module.to} key={module.to}>
-                  <div className="home-module-top">
-                    <span className="home-module-icon"><Icon size={19} /></span>
-                    <span className="home-module-status"><i /> Live</span>
-                  </div>
-                  <h3>{module.title}</h3>
-                  <p>{module.description}</p>
-                  <span className="home-module-link">Open module <ArrowRight size={15} /></span>
-                </Link>
-              )
-            })}
-          </div>
-        </section>
+  const trendPoints = trendQuery.data || []
+  const focusPoint = useMemo(
+    () => trendPoints.find((point) => point.date === focusDate) || null,
+    [focusDate, trendPoints],
+  )
 
-        <section className="home-pending-panel">
-          <div className="home-section-heading">
-            <div>
-              <span className="home-section-kicker">On the roadmap</span>
-              <h2>More modules coming next</h2>
-            </div>
-            <span className="home-pending-count">{PLANNED_MODULES.length} planned</span>
-          </div>
-          <div className="home-pending-grid">
-            {PLANNED_MODULES.map((module) => {
-              const Icon = module.icon
-              return (
-                <Link className="home-pending-card" to={module.to} key={module.to}>
-                  <span className="home-pending-icon"><Icon size={17} /></span>
-                  <span><strong>{module.title}</strong><small>Coming soon</small></span>
-                  <ArrowRight size={15} />
-                </Link>
-              )
-            })}
-          </div>
-        </section>
-      </div>
+  const fieldSuccessRate = useMemo(() => {
+    if (!Array.isArray(trendQuery.data)) return null
+    const points = trendQuery.data.filter(
+      (point) =>
+        point.date >= fieldOpsRange.startDate &&
+        point.date <= fieldOpsRange.endDate &&
+        point.recordCount > 0,
     )
+    const records = points.reduce((sum, point) => sum + point.recordCount, 0)
+    const present = points.reduce((sum, point) => sum + point.presentCount, 0)
+    return records > 0 ? Math.round((present * 1000) / records) / 10 : null
+  }, [fieldOpsRange.endDate, fieldOpsRange.startDate, trendQuery.data])
+
+  const pendingData = pendingApprovalsQuery.data
+  const pendingCount = pendingData?.count || 0
+
+  useEffect(() => {
+    if (initialLoadedRef.current) return
+    if (!focusEnabled || anyLoading) return
+    initialLoadedRef.current = true
+    setLastUpdated(new Date())
+  }, [anyLoading, focusEnabled])
+
+  useEffect(() => {
+    if (!refreshing) {
+      refreshSawLoadingRef.current = false
+      return
+    }
+    if (anyLoading) {
+      refreshSawLoadingRef.current = true
+      return
+    }
+    if (!refreshSawLoadingRef.current) return
+    refreshSawLoadingRef.current = false
+    setRefreshing(false)
+    setLastUpdated(new Date())
+
+    const failed = Boolean(
+      trendQuery.error ||
+        pendingApprovalsQuery.error ||
+        fieldOpsQuery.error ||
+        recentActivitiesQuery.error ||
+        (metaError && !meta) ||
+        (canViewFieldData && activityMetaError && !activityMeta),
+    )
+    if (failed) {
+      toast.error('Some dashboard data could not be refreshed. Please try again.')
+    } else {
+      toast.success('Dashboard refreshed with the latest live data.')
+    }
+  }, [
+    activityMeta,
+    activityMetaError,
+    anyLoading,
+    canViewFieldData,
+    fieldOpsQuery.error,
+    meta,
+    metaError,
+    pendingApprovalsQuery.error,
+    recentActivitiesQuery.error,
+    refreshing,
+    toast,
+    trendQuery.error,
+  ])
+
+  const handleRefresh = () => {
+    if (refreshing) return
+    clearApiGetCache()
+    refreshSawLoadingRef.current = false
+    setRefreshing(true)
+    reloadMeta()
+    if (reloadActivityMeta) reloadActivityMeta()
+    trendQuery.reload()
+    approvedLeavesQuery.reload()
+    recentActivitiesQuery.reload()
+    pendingApprovalsQuery.reload()
+    fieldOpsQuery.reload()
   }
 
+  const nowParts = getIndiaNowParts()
+  const greeting = greetingForHour(nowParts.hour)
+  const currentUsernameValue = String(user?.username || '').trim()
+  const rawDisplayName = String(user?.displayName || '').trim()
+  const profileName =
+    rawDisplayName && rawDisplayName.toLowerCase() !== currentUsernameValue.toLowerCase()
+      ? formatProfileName(rawDisplayName)
+      : ''
+  const profileRole = String(user?.role || '').trim()
+  const greetingName = profileName || profileRole || 'there'
+  const currentDateLabel = `${nowParts.weekday}, ${nowParts.day} ${nowParts.month} ${nowParts.year}`
+  const lastUpdatedLabel = formatIndiaTime(lastUpdated)
+  const lastUpdatedTitle = lastUpdated.toLocaleString()
+
+  const totalEmployees = meta?.employeeCount
+  const totalEmployeesLoading = metaLoading && !meta
+  const totalEmployeesError = Boolean(metaError && !meta)
+
+  const presentLoading = trendQuery.loading || !focusEnabled
+  const presentError = Boolean(trendQuery.error)
+  let presentNote = 'No attendance records for this date'
+  if (presentError) {
+    presentNote = 'Unable to load attendance'
+  } else if (focusPoint) {
+    presentNote = `${focusPoint.presentPercent}% attendance rate · ${formatShortDate(focusDate)}`
+  }
+
+  const activitiesLoading =
+    canViewFieldData && activityMetaLoading && !activityMeta
+  const activitiesError = Boolean(
+    canViewFieldData && activityMetaError && !activityMeta,
+  )
+  const latestActivityDayCount = recentActivitiesQuery.data?.totalElements
+  let activitiesNote = 'Total recorded field activities'
+  if (!canViewFieldData) {
+    activitiesNote = 'Role access required'
+  } else if (activitiesError) {
+    activitiesNote = 'Activity data unavailable'
+  } else if (latestActivityDayCount !== undefined && latestActivityDayCount !== null) {
+    activitiesNote = `${formatNumber(latestActivityDayCount)} logged on latest activity day`
+  }
+
+  const pendingLoading = pendingApprovalsQuery.loading
+  const pendingError = Boolean(pendingApprovalsQuery.error)
+  const pendingNote = pendingError
+    ? 'Unable to load approvals'
+    : pendingCount > 0
+      ? 'Requires attention'
+      : 'All caught up'
+
+  const breakdownLoading =
+    trendQuery.loading || (approvedLeavesQuery.loading && !approvedLeavesQuery.error)
+
   return (
-    <div className="home-overview">
-      <section className="home-hero-v2">
-        <div className="home-hero-copy">
-          <span className="home-kicker"><span /> GroundOps workspace</span>
-          <h1>
-            Your operations,
-            <br />
-            <em>in focus.</em>
-          </h1>
-          <p>
-            {canViewFieldData
-              ? 'Attendance, field activity, demos, expenses and administration—one connected workspace powered by your existing GroundOps data.'
-              : 'Attendance, maps and administration—one connected workspace powered by your existing GroundOps data.'}
-          </p>
-          <div className="home-hero-actions">
-            <a href="#workspace-modules" className="home-primary-link">
-              Explore workspace <ArrowRight size={17} />
-            </a>
-            <Link to="/attendance" className="home-secondary-link">
-              Open attendance
-            </Link>
-          </div>
-          {meta?.latestDate ? (
-            <div className="home-latest-date">
-              <CalendarCheck2 size={15} />
-              Latest attendance: <strong>{formatDate(meta.latestDate)}</strong>
-            </div>
-          ) : null}
+    <div className="dash-page">
+      <section className="dash-welcome" aria-labelledby="dash-welcome-title">
+        <div className="dash-welcome-copy">
+          <h1 id="dash-welcome-title">{greeting}, {greetingName}</h1>
         </div>
-
-        <div className="home-snapshot-card" aria-label="Latest attendance snapshot">
-          <div className="home-snapshot-heading">
-            <div>
-              <span className="home-section-kicker">Attendance snapshot</span>
-              <h2>{meta?.latestDate ? formatDate(meta.latestDate) : 'Latest recorded day'}</h2>
-            </div>
-            <span className="home-live-badge"><i /> Live data</span>
-          </div>
-
-          {metaError && !meta ? (
-            <ErrorState error={metaError} onRetry={reloadMeta} compact title="Database unavailable" />
-          ) : (
-            <>
-              <div className="home-snapshot-main">
-                <div
-                  className="home-rate-ring"
-                  style={{ '--home-rate': `${summary?.presentPercent || 0}%` }}
-                >
-                  <div>
-                    {summaryQuery.loading && !summary ? '—' : formatPercent(presentPercent)}
-                    <small>present</small>
-                  </div>
-                </div>
-                <div className="home-snapshot-copy">
-                  <strong>
-                    {summaryQuery.loading && !summary
-                      ? 'Loading attendance summary…'
-                      : `${formatNumber(summary?.presentCount)} present records`}
-                  </strong>
-                  <p>
-                    {summaryQuery.loading && !summary
-                      ? 'Reading the latest day from Azure SQL.'
-                      : `${formatNumber(summary?.employeeCount)} unique employees · ${formatNumber(summary?.recordCount)} records`}
-                  </p>
-                  {summary && !summaryQuery.loading ? (
-                    <div className="home-snapshot-tags">
-                      <span><CheckCircle2 size={13} /> {formatNumber(summary.presentCount)} present</span>
-                      <span><Clock3 size={13} /> {formatNumber(summary.inProgressCount)} in progress</span>
-                    </div>
-                  ) : null}
-                </div>
-              </div>
-
-              <div className="home-snapshot-foot">
-                <span><Users size={14} /> {formatNumber(summary?.employeeCount)} employees</span>
-                <span><ClipboardList size={14} /> {formatNumber(summary?.recordCount)} records</span>
-                <span><ShieldCheck size={14} /> Attendance view</span>
-              </div>
-            </>
-          )}
+        <div className="dash-welcome-meta">
+          <span className="dash-date-pill">
+            <CalendarDays size={15} aria-hidden="true" />
+            {currentDateLabel}
+          </span>
+          <span className="dash-live-status">
+            <i aria-hidden="true" />
+            Live data
+          </span>
+          <span className="dash-updated" title={lastUpdatedTitle}>
+            Last updated {lastUpdatedLabel} IST
+          </span>
+          <button
+            type="button"
+            className="button button-secondary dash-refresh-button"
+            onClick={handleRefresh}
+            disabled={refreshing}
+          >
+            <RefreshCw
+              size={15}
+              className={refreshing ? 'is-spinning' : undefined}
+              aria-hidden="true"
+            />
+            {refreshing ? 'Refreshing…' : 'Refresh'}
+          </button>
         </div>
       </section>
 
-      <section className="home-stat-grid" aria-label="Workspace data summary">
-        <StatCard
-          icon={Database}
-          label="Attendance records"
-          value={meta?.recordCount}
-          note="Stored employee-day records"
-          tone="teal"
-          loading={metaLoading && !meta}
-        />
-        <StatCard
+      <section className="dash-kpi-grid" aria-label="Operational summary">
+        <KpiCard
+          label="Total Employees"
+          value={totalEmployees}
           icon={Users}
-          label="Employees"
-          value={meta?.employeeCount}
-          note="Distinct employee IDs"
-          tone="blue"
-          loading={metaLoading && !meta}
+          tone="red"
+          loading={totalEmployeesLoading}
+          error={totalEmployeesError}
+          format={formatNumber}
         />
-        {canViewFieldData ? (
-          <StatCard
-            icon={Activity}
-            label="Field activities"
-            value={activityMeta?.totalRecords}
-            note="Activities with source photos"
-            tone="violet"
-            loading={activityMetaQuery.loading && !activityMeta}
-          />
-        ) : null}
-        <StatCard
-          icon={CalendarCheck2}
-          label="Attendance coverage"
-          value={meta ? `${formatDate(meta.minDate)} – ${formatDate(meta.latestDate)}` : '—'}
-          note="Earliest to latest recorded day"
+        <KpiCard
+          label="Present Today"
+          value={
+            presentLoading || presentError
+              ? null
+              : focusPoint
+                ? focusPoint.presentCount
+                : 0
+          }
+          icon={CheckCircle2}
+          tone="green"
+          loading={presentLoading}
+          error={presentError}
+          format={formatNumber}
+        />
+        <KpiCard
+          label="Activities Completed"
+          value={canViewFieldData ? activityMeta?.totalRecords ?? null : null}
+          icon={ClipboardCheck}
+          tone="neutral"
+          loading={activitiesLoading}
+          restricted={!canViewFieldData}
+          error={activitiesError}
+          format={formatNumber}
+        />
+        <KpiCard
+          label="Pending Approvals"
+          value={pendingData ? pendingCount : null}
+          icon={Clock3}
           tone="amber"
-          loading={metaLoading && !meta}
-          isRange
+          loading={pendingLoading}
+          error={pendingError}
+          format={formatNumber}
         />
       </section>
 
-      <section id="workspace-modules" className="home-section-block">
-        <div className="home-section-heading">
-          <div>
-            <span className="home-section-kicker">Available now</span>
-            <h2>Explore your workspace</h2>
-          </div>
-          <span className="home-section-note">Connected to GroundOps Azure SQL</span>
+      <div className="dash-grid">
+        <div className="dash-span-8">
+          <AttendanceTrendChart
+            dailyPoints={trendPoints}
+            loading={trendQuery.loading}
+            error={trendQuery.error}
+            onRetry={trendQuery.reload}
+            focusDate={focusDate}
+          />
         </div>
-        <div className="home-module-grid">
-          {visibleModules.map((module) => {
-            const Icon = module.icon
-            return (
-              <Link className={`home-module-card tone-${module.tone}`} to={module.to} key={module.to}>
-                <div className="home-module-top">
-                  <span className="home-module-icon"><Icon size={19} /></span>
-                  <span className="home-module-status"><i /> Live</span>
-                </div>
-                <h3>{module.title}</h3>
-                <p>{module.description}</p>
-                <span className="home-module-link">Open module <ArrowRight size={15} /></span>
-              </Link>
-            )
-          })}
-        </div>
-      </section>
 
-      <section className="home-pending-panel">
-        <div className="home-section-heading">
-          <div>
-            <span className="home-section-kicker">On the roadmap</span>
-            <h2>More modules coming next</h2>
-          </div>
-          <span className="home-pending-count">{PLANNED_MODULES.length} planned</span>
+        <div className="dash-span-4">
+          <AttendanceBreakdown
+            point={focusPoint}
+            onLeaveCount={approvedLeavesQuery.data?.totalElements ?? 0}
+            loading={breakdownLoading}
+            error={trendQuery.error}
+            onRetry={() => {
+              trendQuery.reload()
+              approvedLeavesQuery.reload()
+            }}
+            leaveError={approvedLeavesQuery.error}
+            focusDate={focusDate}
+          />
         </div>
-        <div className="home-pending-grid">
-          {PLANNED_MODULES.map((module) => {
-            const Icon = module.icon
-            return (
-              <Link className="home-pending-card" to={module.to} key={module.to}>
-                <span className="home-pending-icon"><Icon size={17} /></span>
-                <span><strong>{module.title}</strong><small>Coming soon</small></span>
-                <ArrowRight size={15} />
-              </Link>
-            )
-          })}
-        </div>
-      </section>
 
-      <section className="home-data-note">
-        <span className="home-data-icon"><LockKeyhole size={18} /></span>
-        <div>
-          <span className="home-section-kicker">Data &amp; access</span>
-          <p>
-            {canViewFieldData
-              ? 'Attendance and activity records are viewed from the source database. Admin forms save user, role and catalog changes directly to Azure SQL.'
-              : 'Attendance records are viewed from the source database. Admin forms save user, role and catalog changes directly to Azure SQL.'}
-          </p>
+        <div className="dash-span-12">
+          <RecentActivitiesCard
+            query={recentActivitiesQuery}
+            page={activityPage}
+            onPageChange={setActivityPage}
+            canView={canViewFieldData}
+            activityMeta={activityMeta}
+          />
         </div>
-        {canViewAdmin ? (
-          <Link to="/admin">Open Admin <ArrowRight size={15} /></Link>
-        ) : null}
-      </section>
+
+        <div className="dash-span-7">
+          <PendingApprovalsCard
+            combined={pendingData}
+            loading={pendingLoading}
+            error={pendingApprovalsQuery.error}
+            onRetry={pendingApprovalsQuery.reload}
+          />
+        </div>
+
+        <div className="dash-span-5">
+          <FieldOpsSummaryCard
+            period={fieldPeriod}
+            onPeriodChange={setFieldPeriod}
+            data={fieldOpsQuery.data}
+            loading={fieldOpsQuery.loading}
+            error={fieldOpsQuery.error}
+            onRetry={fieldOpsQuery.reload}
+            successRate={fieldSuccessRate}
+            successRateLoading={trendQuery.loading && fieldSuccessRate === null}
+            successRateError={Boolean(trendQuery.error)}
+            focusDate={focusDate}
+          />
+        </div>
+      </div>
     </div>
   )
 }

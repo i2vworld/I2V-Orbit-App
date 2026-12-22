@@ -1,0 +1,450 @@
+﻿/* ==========================================================================
+   I2V Orbit â€” Premium loading screen
+   Full-screen white workspace loader with subtle corner orbit accents,
+   existing I2V logo asset + Orbit wordmark, indeterminate progress and
+   understated footer. Loaded last so it cleanly supersedes legacy overlay CSS.
+   ========================================================================== */
+
+.global-loading-overlay {
+  --loading-red: var(--i2v-red, #e31837);
+  --loading-red-deep: #c4000f;
+  --loading-charcoal: #242424;
+  --loading-text: #626262;
+  --loading-pink: #fce8eb;
+
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr;
+  align-items: stretch;
+  width: 100%;
+  max-width: 100vw;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #ffffff;
+  color: var(--loading-charcoal);
+  font-family:
+    'Inter Variable',
+    'Inter',
+    'Manrope Variable',
+    'Manrope',
+    'Segoe UI',
+    sans-serif;
+  line-height: 1.4;
+  color-scheme: light;
+  isolation: isolate;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  -webkit-font-smoothing: antialiased;
+  animation: globalLoadingFade 220ms ease both;
+}
+
+/* ---------- Corner orbit artwork ---------- */
+
+.global-loading-decor {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.global-loading-corner {
+  position: absolute;
+  display: block;
+  width: clamp(160px, 29vw, 520px);
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+}
+
+.global-loading-corner-top {
+  top: 0;
+  left: 0;
+}
+
+.global-loading-corner-bottom {
+  right: 0;
+  bottom: 0;
+  transform: rotate(180deg);
+}
+
+.global-loading-corner-lines {
+  transform-origin: 18px 18px;
+  animation: globalLoadingCornerDrift 16s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* ---------- Centre content ---------- */
+
+.global-loading-main {
+  position: relative;
+  z-index: 1;
+  grid-area: 1 / 1;
+  align-self: center;
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: clamp(28px, 5vh, 56px) 20px;
+  overflow-x: clip;
+  text-align: center;
+}
+
+.global-loading-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  animation: globalLoadingBrandIn 760ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.global-loading-lockup {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0.03em 0.42em 0.18em 0.06em;
+  font-family:
+    'Inter Variable',
+    'Inter',
+    'Manrope Variable',
+    'Manrope',
+    'Segoe UI',
+    sans-serif;
+  font-size: clamp(54px, 6.6vw, 104px);
+  line-height: 0.82;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.global-loading-mark {
+  display: block;
+  flex: 0 0 auto;
+  width: auto;
+  height: 1.52em;
+  margin: 0;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.global-loading-orbit-word {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 auto;
+  margin-left: 0.015em;
+}
+
+.global-loading-wordmark {
+  position: relative;
+  z-index: 2;
+  display: block;
+  color: var(--loading-red);
+  font-family: inherit;
+  font-size: 1em;
+  font-weight: 700;
+  line-height: 0.86;
+  letter-spacing: -0.055em;
+}
+
+.global-loading-orbit-accent {
+  position: absolute;
+  top: -0.82em;
+  left: -0.62em;
+  z-index: 1;
+  display: block;
+  width: 4.4em;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.global-loading-orbit-accent-inner {
+  transform-origin: 55% 48%;
+  animation: globalLoadingOrbitSway 7.5s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.global-loading-tagline {
+  margin: clamp(11px, 1.9vh, 20px) 0 0;
+  color: var(--loading-text);
+  font-size: clamp(13px, 1.05vw, 16px);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.45;
+  text-align: center;
+  animation: globalLoadingRise 600ms cubic-bezier(0.2, 0.7, 0.2, 1) 100ms both;
+}
+
+.global-loading-progress-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(14px, 2.1vh, 22px);
+  width: 100%;
+  margin-top: clamp(26px, 4.4vh, 44px);
+}
+
+.global-loading-text {
+  margin: 0;
+  color: var(--loading-text);
+  font-size: clamp(21px, 2.35vw, 34px);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+  animation: globalLoadingRise 600ms cubic-bezier(0.2, 0.7, 0.2, 1) 190ms both;
+}
+
+.global-loading-progress {
+  position: relative;
+  width: min(100%, clamp(260px, 38vw, 620px));
+  height: clamp(11px, 0.76vw, 12px);
+  overflow: hidden;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    #f7c9d0 0%,
+    #fbdfe4 52%,
+    #fdf0f2 100%
+  );
+  box-shadow: inset 0 0 0 1px rgba(227, 24, 55, 0.035);
+  animation: globalLoadingProgressIn 620ms cubic-bezier(0.2, 0.7, 0.2, 1) 270ms both;
+}
+
+.global-loading-progress-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 44%;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    var(--loading-red-deep) 0%,
+    var(--loading-red) 45%,
+    #ff4255 100%
+  );
+  box-shadow: 0 0 10px rgba(227, 24, 55, 0.22);
+  animation: globalLoadingProgressSlide 1.55s cubic-bezier(0.45, 0.05, 0.55, 0.95) -0.62s infinite;
+  will-change: transform;
+}
+
+/* ---------- Footer ---------- */
+
+.global-loading-footer {
+  position: relative;
+  z-index: 1;
+  grid-area: 1 / 1;
+  align-self: end;
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 1.4vw, 18px);
+  width: 100%;
+  padding: 0 24px clamp(28px, 8.5vh, 84px);
+  color: var(--loading-text);
+  font-size: clamp(12px, 1.1vw, 16px);
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  line-height: 1.4;
+  animation: globalLoadingFooterIn 660ms ease 340ms both;
+}
+
+.global-loading-footer-line {
+  display: block;
+  flex: 0 1 clamp(44px, 9vw, 154px);
+  min-width: 32px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(36, 36, 36, 0), rgba(36, 36, 36, 0.24));
+}
+
+.global-loading-footer-line:last-child {
+  transform: scaleX(-1);
+}
+
+.global-loading-footer-text {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.global-loading-footer-text strong {
+  margin-left: 0.25em;
+  color: var(--loading-red);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes globalLoadingFade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes globalLoadingBrandIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes globalLoadingRise {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes globalLoadingProgressIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scaleX(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scaleX(1);
+  }
+}
+
+@keyframes globalLoadingFooterIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes globalLoadingProgressSlide {
+  0% {
+    transform: translateX(-115%);
+  }
+
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+@keyframes globalLoadingOrbitSway {
+  from {
+    transform: rotate(-1.1deg) translateY(0);
+  }
+
+  to {
+    transform: rotate(1.1deg) translateY(-1px);
+  }
+}
+
+@keyframes globalLoadingCornerDrift {
+  from {
+    transform: rotate(0deg) translate(0, 0);
+  }
+
+  to {
+    transform: rotate(0.75deg) translate(2px, 1px);
+  }
+}
+
+/* ---------- Responsive ---------- */
+
+@media (min-width: 561px) and (max-width: 1024px) and (min-height: 621px) {
+  .global-loading-lockup {
+    font-size: clamp(66px, 9vw, 92px);
+  }
+}
+
+@media (max-width: 560px) {
+  .global-loading-main {
+    padding: 28px 20px;
+  }
+
+  .global-loading-progress {
+    width: min(100%, 300px);
+  }
+
+  .global-loading-footer {
+    gap: 12px;
+    padding: 0 20px 26px;
+  }
+}
+
+@media (max-width: 360px) {
+  .global-loading-lockup {
+    font-size: 48px;
+  }
+}
+
+@media (max-height: 620px) and (orientation: landscape) {
+  .global-loading-main {
+    padding-top: 22px;
+    padding-bottom: 14px;
+  }
+
+  .global-loading-progress-group {
+    margin-top: 20px;
+  }
+
+  .global-loading-footer {
+    padding-bottom: 16px;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .global-loading-overlay,
+  .global-loading-brand,
+  .global-loading-tagline,
+  .global-loading-text,
+  .global-loading-progress,
+  .global-loading-progress-fill,
+  .global-loading-footer,
+  .global-loading-orbit-accent-inner,
+  .global-loading-corner-lines {
+    animation: none !important;
+  }
+
+  .global-loading-brand,
+  .global-loading-tagline,
+  .global-loading-text,
+  .global-loading-progress,
+  .global-loading-footer {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .global-loading-progress-fill {
+    transform: none !important;
+  }
+}
+

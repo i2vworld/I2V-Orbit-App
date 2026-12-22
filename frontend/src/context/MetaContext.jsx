@@ -17,6 +17,9 @@ export function MetaProvider({ children }) {
     route === '/attendance/night-halt'
   const query = useApiQuery((signal) => attendanceApi.meta(signal), [], {
     enabled: needsMeta,
+    // Let pages render their own loading states instead of holding the whole
+    // shell behind a full-screen overlay while the legacy heap is scanned.
+    globalLoading: false,
   })
 
   return (

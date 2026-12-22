@@ -1,0 +1,928 @@
+﻿excelSheet,foId,foName,excelSupervisorId,validSupervisorIds,invalidSupervisors,dbExists,dbActive,dbRole,dbExistingSupervisorId,territory,area,reason
+Tagged Correctly,I00759,BINIGERI SESHI REDDY,I00968,I00968,,yes,yes,Field Officer,,ADONI,Devankonda,
+Tagged Correctly,I00780,JANGALA SIVAKUMAR,I00968,I00968,,yes,yes,Field Officer,,ADONI,Chippagiri,
+Tagged Correctly,I00794,MANADASU ARJUNA,I00968,I00968,,yes,yes,Field Officer,,ADONI,Kowthalam,
+Tagged Correctly,I00831,SAMMAGANTI RAMESH,I00968,I00968,,yes,yes,Field Officer,,ADONI,Pattikonda,
+Tagged Correctly,I00956,Ramesh,I00968,I00968,,yes,yes,Field Officer,,ADONI,Gulyam,
+Tagged Correctly,I01033,Sukumar,I00968,I00968,,yes,yes,Field Officer,,ADONI,Adoni,
+Tagged Correctly,1WZ469,Narayan Dnyaneshwar Ugale,1WZ286,1WZ286,,yes,yes,Field Officer,,Ahmednagar,KOKANA,
+Tagged Correctly,1WZ660,Angad Vishnu,1WZ286,1WZ286,,yes,yes,Field Officer,,Ahmednagar,Pathrdi,
+Tagged Correctly,1WZ701,Ajay Datatray,1WZ286,1WZ286,,yes,yes,Field Officer,,Ahmednagar,Ghodegaon,
+Tagged Correctly,1WZ702,Siddhant Jayram,1WZ286,1WZ286,,yes,yes,Field Officer,,Ahmednagar,Jeur,
+Tagged Correctly,1WZ738,Tejas Bhanudas,1WZ286,1WZ286,,yes,yes,Field Officer,,Ahmednagar,NAGAR - PARNER,
+Tagged Correctly,1WZ741,Sachin Babasaheb,1WZ286,1WZ286,,yes,yes,Field Officer,,Ahmednagar,PRAVARASANGAM (MH),
+Tagged Correctly,1WZ742,Gopinath Mahadev,1WZ286,1WZ286,,yes,yes,Field Officer,,Ahmednagar,RAHURI,
+Tagged Correctly,1WZ755,Suyash,1WZ286,1WZ286,,yes,yes,Field Officer,,Ahmednagar,Tisgaon,
+Tagged Correctly,1WZ769,Mahesh Shambhaji,1WZ286,1WZ286,,yes,yes,Field Officer,,Ahmednagar,RAHURI,
+Tagged Correctly,1WZ012,Vijaykumar Dattatray,1WZ084,1WZ084,,yes,yes,Field Officer,,Akluj,Akluj-1,
+Tagged Correctly,1WZ357,Asif Gani Shekh,1WZ084,1WZ084,,yes,yes,Field Officer,,Akluj,KURDUVADI,
+Tagged Correctly,1WZ385,Pankaj Rohidas Oval,1WZ084,1WZ084,,yes,yes,Field Officer,,Akluj,NATEPUTE,
+Tagged Correctly,1WZ603,Tushar Jalindar,1WZ084,1WZ084,,yes,yes,Field Officer,1WZ084,Akluj,TEMBHURNI,
+Tagged Correctly,1WZ612,Samir Raghu,1WZ084,1WZ084,,yes,yes,Field Officer,1WZ084,Akluj,Akluj-1,
+Tagged Correctly,1WZ312,Vaibhav Prabhakar Gawande,1WZ344,1WZ344,,yes,yes,Field Officer,,Akola,AKOT,
+Tagged Correctly,1WZ461,Kundan Ramdas Ingle,1WZ344,1WZ344,,yes,yes,Field Officer,,Akola,BARSHITAKLI,
+Tagged Correctly,1WZ770,Bhushan Bhaskar,1WZ344,1WZ344,,yes,yes,Field Officer,,Akola,AKOLA (MH),
+Tagged Correctly,1WZ772,Pavan Digambar,1WZ344,1WZ344,,yes,yes,Field Officer,,Akola,BARSHITAKLI,
+Tagged Correctly,I00778,GURIVIGALLA PUTTALAIAH,I00803,I00803,,yes,yes,Field Officer,,ALLAGADDA,Allagadda,
+Tagged Correctly,I00804,PORUMAMILLA SANKAR,I00803,I00803,,yes,yes,Field Officer,,ALLAGADDA,Banganpalli,
+Tagged Correctly,I00969,Venkata Ramana,I00803,I00803,,yes,yes,Field Officer,,ALLAGADDA,Koyalakunta2,
+Tagged Correctly,I00999,Chandra Sekhar Reddy,I00803,I00803,,yes,yes,Field Officer,,ALLAGADDA,Rudravaram,
+Tagged Correctly,1WZ170,Bhupendra Pravin Patil,1WZ158,1WZ158,,yes,yes,Field Officer,,Amalner,ERANDOL,
+Tagged Correctly,1WZ204,Ashish Kailas Patil,1WZ158,1WZ158,,yes,yes,Field Officer,,Amalner,PAROLA (MAH),
+Tagged Correctly,1WZ222,Koli Tushar Devidas,1WZ158,1WZ158,,yes,yes,Field Officer,,Amalner,CHOPDA,
+Tagged Correctly,I00787,KUMMARI MADHU,I00795,I00795,,yes,yes,Field Officer,,ANANTAPUR,Tadipatri,
+Tagged Correctly,I00816,THUPAKULA KULLAYAPPA,I00795,I00795,,yes,yes,Field Officer,,ANANTAPUR,A Kondapuram,
+Tagged Correctly,I00882,BODIBANDA VIJAYA KANTH REDDY,I00795,I00795,,yes,yes,Field Officer,,ANANTAPUR,Garladinne,
+Tagged Correctly,I00894,VELPULA GANGADHARA,I00795,I00795,,yes,yes,Field Officer,,ANANTAPUR,Gooty,
+Tagged Correctly,I00962,Ramesh,I00795,I00795,,yes,yes,Field Officer,,ANANTAPUR,Narpala,
+Tagged Correctly,I01042,Sandeepraj,I00795,I00795,,yes,yes,Field Officer,,ANANTAPUR,A Kondapuram,
+Tagged Correctly,I01050,ADARSH,I00795,I00795,,no,,,,ANANTAPUR,Anantapur,
+Tagged Correctly,1WZ061,SACHIN CHAMPALAL RAJPUT,1WZ223,1WZ223,,yes,yes,Field Officer,,Aurangabad,VAIJAPUR,
+Tagged Correctly,1WZ300,Ajay Baburao Divate,1WZ223,1WZ223,,yes,yes,Field Officer,,Aurangabad,KARMAD(MH),
+Tagged Correctly,1WZ322,Kartik Dnyandev Sonawane,1WZ223,1WZ223,,yes,yes,Field Officer,,Aurangabad,PAITHAN,
+Tagged Correctly,1WZ053,AMIT RAHANGDALE,1WZ060,1WZ060,,yes,yes,Field Officer,,Balaghat,Wara Shivani,
+Tagged Correctly,1WZ186,Tukaram Baghel,1WZ060,1WZ060,,yes,yes,Field Officer,,Balaghat,Damoh,
+Tagged Correctly,1WZ534,Krishna Kumar,1WZ060,1WZ060,,yes,yes,Field Officer,,Balaghat,Katani,
+Tagged Correctly,1WZ587,Kamlesh,1WZ060,1WZ060,,yes,yes,Field Officer,,Balaghat,LANJI (MP),
+Tagged Correctly,1WZ656,Punaram,1WZ060,1WZ060,,yes,yes,Field Officer,,Balaghat,Baihar,
+Tagged Correctly,1WZ019,SANTOSH JAMDAR WAVAGE,1WZ016,1WZ016,,yes,yes,Field Officer,,Baramati,BARAMATI,
+Tagged Correctly,1WZ042,SAURABH VINAYAK GHANWAT,1WZ016,1WZ016,,yes,yes,Field Officer,,Baramati,BARAMATI,
+Tagged Correctly,1WZ082,RAHUL GANPAT HIVARKAR,1WZ016,1WZ016,,yes,yes,Field Officer,,Baramati,Nimgav Ketki,
+Tagged Correctly,1WZ107,Sumit Vilas Patil,1WZ016,1WZ016,,yes,yes,Field Officer,,Baramati,INDAPUR,
+Tagged Correctly,1WZ111,Amar Dilip Pawar,1WZ016,1WZ016,,yes,yes,Field Officer,,Baramati,BAWDA,
+Tagged Correctly,1WZ153,ABHIJIT SHIVAJIRAO RAJESHIRKE,1WZ016,1WZ016,,yes,yes,Field Officer,,Baramati,Lasurne,
+Tagged Correctly,1WZ397,Atharv Sanjivan Deokar,1WZ016,1WZ016,,yes,yes,Field Officer,,Baramati,Supa,
+Tagged Correctly,1WZ233,Amit kumar,1WZ315,1WZ315,,yes,yes,Field Officer,,Bareli,PIPARIYA,
+Tagged Correctly,1WZ317,Sunderam Shukla,1WZ315,1WZ315,,yes,yes,Field Officer,,Bareli,PIPARIYA,
+Tagged Correctly,1WZ423,Sandeep Kumar Mishra,1WZ315,1WZ315,,yes,yes,Field Officer,,Bareli,BANKHEDI(MP),
+Tagged Correctly,1WZ509,Yash,1WZ315,1WZ315,,yes,yes,Field Officer,,Bareli,PIPARIYA,
+Tagged Correctly,1WZ716,Shivraj Singh,1WZ315,1WZ315,,yes,yes,Field Officer,,Bareli,PIPARIYA,
+Tagged Correctly,1WZ718,Piyush Kumar,1WZ315,1WZ315,,yes,yes,Field Officer,,Bareli,Deori,
+Tagged Correctly,1WZ773,GOPAL,1WZ315,1WZ315,,yes,yes,Field Officer,,Bareli,Bareli,
+Tagged Correctly,1WZ774,ARUN,1WZ315,1WZ315,,yes,yes,Field Officer,,Bareli,Bareli,
+Tagged Correctly,1WZ360,Shubham Tirole,1WZ319,1WZ319,,yes,yes,Field Officer,,Barwani,ANJAD,
+Tagged Correctly,1WZ555,Rajesh,1WZ319,1WZ319,,yes,yes,Field Officer,,Barwani,Kukshi,
+Tagged Correctly,1WZ649,Mohit,1WZ319,1WZ319,,yes,yes,Field Officer,,Barwani,RAJPUR (MP),
+Tagged Correctly,1WZ050,PRAMOD DATTATRAYA MEHETRE,1WZ303,1WZ303,,yes,yes,Field Officer,1WZ303,Beed,BEED,
+Tagged Correctly,1WZ156,VISHNU DNYANESHWAR SAKHARE,1WZ303,1WZ303,,yes,yes,Field Officer,1WZ303,Beed,GEORAI,
+Tagged Correctly,I00610,C YERRISWAMY,I00605,I00605,,yes,yes,Field Officer,,BELLARY,Kurugodu,
+Tagged Correctly,I00615,G CHANDRA SHEKHARA GOUDA,I00605,I00605,,yes,yes,Field Officer,,BELLARY,Siruguppa,
+Tagged Correctly,I00627,MAHESH,I00605,I00605,,yes,yes,Field Officer,,BELLARY,Bellary,
+Tagged Correctly,I00632,MUNDALAMANE SADARUDDIN HUSENI,I00605,I00605,,yes,yes,Field Officer,,BELLARY,Devi nagar,
+Tagged Correctly,I00647,SRINIVASA K,I00605,I00605,,yes,yes,Field Officer,,BELLARY,Bellary,
+Tagged Correctly,I00648,T MANJUNATHA,I00605,I00605,,yes,yes,Field Officer,,BELLARY,Moka,
+Tagged Correctly,I00651,VEERABADRA GOWDA,I00605,I00605,,yes,yes,Field Officer,,BELLARY,Siruguppa,
+Tagged Correctly,I00841,GIRIRAJA H,I00605,I00605,,yes,yes,Field Officer,,BELLARY,Sirigeri cross,
+Tagged Correctly,I01017,Rudra Gouda,I00605,I00605,,yes,yes,Field Officer,,BELLARY,Bellary,
+Tagged Correctly,TestFO,TestFO,I00605,I00605,,no,,,,BELLARY,Bellary,
+Tagged Correctly,1WZ192,Satish Raghuwanshi,1WZ063,1WZ063,,yes,yes,Field Officer,,Betul East,DUNAWA (MP),
+Tagged Correctly,1WZ279,Sourabh Mozrakar,1WZ063,1WZ063,,yes,yes,Field Officer,,Betul East,PANDHURNA,
+Tagged Correctly,1WZ290,Gagan Kumar Jhade,1WZ063,1WZ063,,yes,yes,Field Officer,,Betul East,MULTAI,
+Tagged Correctly,1WZ359,Vishal Kumar Sharma,1WZ063,1WZ063,,yes,yes,Field Officer,,Betul East,AMLA,
+Tagged Correctly,1WZ388,Dipanshu Kalbhor,1WZ063,1WZ063,,yes,yes,Field Officer,,Betul East,ATHNER(MP),
+Tagged Correctly,1WZ231,Amit Digarse,1WZ116,1WZ116,,yes,yes,Field Officer,,Betul West,BETUL2,
+Tagged Correctly,1WZ337,Pavan Deshmukh,1WZ116,1WZ116,,yes,yes,Field Officer,,Betul West,BHIMPUR(MP),
+Tagged Correctly,1WZ643,Harshit,1WZ116,1WZ116,,yes,yes,Field Officer,,Betul West,Chicholi (MP),
+Tagged Correctly,1WZ644,Raunak vishwas,1WZ116,1WZ116,,yes,yes,Field Officer,,Betul West,Sahapur,
+Tagged Correctly,I00595,PUNNAM GANAPATHI,I00715,I00715,,yes,yes,Field Officer,,BHADRACHALAM,Gundala,
+Tagged Correctly,I00698,BHUKYA ANANDA RAO,I00715,I00715,,yes,yes,Field Officer,,BHADRACHALAM,Lakshimipuram,
+Tagged Correctly,I00699,BHUKYA BASU,I00715,I00715,,yes,yes,Field Officer,,BHADRACHALAM,Yellandu,
+Tagged Correctly,I00708,GUNDAMALLA JAYA RAJU,I00715,I00715,,yes,yes,Field Officer,,BHADRACHALAM,Venkatapuram,
+Tagged Correctly,1WZ047,MANOJKUMAR SHANKAR GAHANE,1WZ137,1WZ137,,yes,yes,Field Officer,,Bhandara,BHANDARA,
+Tagged Correctly,1WZ372,Nayan Anil Raut,1WZ137,1WZ137,,yes,yes,Field Officer,,Bhandara,Sakakoli,
+Tagged Correctly,1WZ373,Firoj Jagdish Meshram,1WZ137,1WZ137,,yes,yes,Field Officer,,Bhandara,ARJUNI MORGAON (MH),
+Tagged Correctly,1WZ400,Shravan Rahangdale,1WZ137,1WZ137,,yes,yes,Field Officer,,Bhandara,Gondia,
+Tagged Correctly,1WZ597,Devanshu Dinesh,1WZ137,1WZ137,,yes,yes,Field Officer,,Bhandara,Kondha Kosara,
+Tagged Correctly,1WZ067,Himmat Nagar,1WZ066,1WZ066,,yes,yes,Field Officer,,Biaora,SHAJAPUR (MP),
+Tagged Correctly,1WZ095,Shreekant Bhavasar,1WZ066,1WZ066,,yes,yes,Field Officer,,Biaora,Badot,
+Tagged Correctly,1WZ381,Narendra Kumar Yadav,1WZ066,1WZ066,,yes,yes,Field Officer,,Biaora,Biaora,
+Tagged Correctly,1WZ696,Ajay Rajput,1WZ066,1WZ066,,yes,yes,Field Officer,,Biaora,SHAJAPUR (MP),
+Tagged Correctly,1WZ730,Krishnapal,1WZ066,1WZ066,,yes,yes,Field Officer,,Biaora,Susner,
+Tagged Correctly,1WZ789,Abhishek,1WZ066,1WZ066,,yes,yes,Field Officer,,Biaora,SHAJAPUR (MP),
+Tagged Correctly,1WZ517,Ajay Jagannath,1WZ163,1WZ163,,yes,yes,Field Officer,,Buldhana,Chikhali,
+Tagged Correctly,1WZ527,Saurabh Narayan,1WZ163,1WZ163,,yes,yes,Field Officer,,Buldhana,Dhad,
+Tagged Correctly,1WZ596,SANKET BHIVAJI,1WZ163,1WZ163,,yes,yes,Field Officer,1WZ163,Buldhana,DEULGAON RAJA,
+Tagged Correctly,1WZ739,Pravin Prankrishna,1WZ044,1WZ044,,yes,yes,Field Officer,,Chandrapur,CHANDRAPUR (MH),
+Tagged Correctly,1WZ740,Ashishkumar Radheshyam,1WZ044,1WZ044,,yes,yes,Field Officer,,Chandrapur,GONDPIPARI (MH),
+Tagged Correctly,1WZ744,Darshan Bhaskar,1WZ044,1WZ044,,yes,yes,Field Officer,,Chandrapur,GADCHANDUR(MAH),
+Tagged Correctly,1WZ793,Pradip Gajanan,1WZ044,1WZ044,,yes,yes,Field Officer,,Chandrapur,CHANDRAPUR (MH),
+Tagged Correctly,1WZ088,Ranjeet Chandrawanshi,1WZ120,1WZ120,,yes,yes,Field Officer,,Chhindwara North,,
+Tagged Correctly,1WZ190,Aditya Raghuwanshi,1WZ120,1WZ120,,yes,yes,Field Officer,,Chhindwara North,AMARWARA | SINGODI (MP),
+Tagged Correctly,1WZ191,Bhuvneshwar Karade,1WZ120,1WZ120,,yes,yes,Field Officer,,Chhindwara North,AMARWARA,
+Tagged Correctly,1WZ266,Rajat Karade,1WZ120,1WZ120,,yes,yes,Field Officer,,Chhindwara North,Parasia,
+Tagged Correctly,1WZ582,Yamank,1WZ120,1WZ120,,yes,yes,Field Officer,,Chhindwara North,SINGODI (MP),
+Tagged Correctly,1WZ765,Anuj Singh,1WZ120,1WZ120,,yes,yes,Field Officer,,Chhindwara North,Harrai(MP),
+Tagged Correctly,1WZ085,RAKESH KUMAR,1WZ046,1WZ046,,yes,yes,Field Officer,,Chhindwara South,Chand2,
+Tagged Correctly,1WZ118,Lucky Raghuwanshi,1WZ046,1WZ046,,yes,yes,Field Officer,,Chhindwara South,Markhandi,
+Tagged Correctly,1WZ127,Deepak Raghuwanshi,1WZ046,1WZ046,,yes,yes,Field Officer,,Chhindwara South,CHAURAI KHAS,
+Tagged Correctly,1WZ132,Harshit,1WZ046,1WZ046,,yes,yes,Field Officer,,Chhindwara South,Kamarpani,
+Tagged Correctly,1WZ174,Abhishek Manekar,1WZ046,1WZ046,,yes,yes,Field Officer,,Chhindwara South,Sausar,
+Tagged Correctly,1WZ193,Raja Kumar Raghuwanshi,1WZ046,1WZ046,,yes,yes,Field Officer,,Chhindwara South,Panjra,
+Tagged Correctly,I00601,AYYALAPPA ASKI,I00653,I00653,,yes,yes,Field Officer,,DEVADURGA,Kakkeri,
+Tagged Correctly,I00628,MALAPPA,I00653,I00653,,yes,yes,Field Officer,,DEVADURGA,Shorapur,
+Tagged Correctly,I00654,VISHWANATH,I00653,I00653,,yes,yes,Field Officer,,DEVADURGA,Hunasigi,
+Tagged Correctly,I01036,NAVEEN,I00653,I00653,,yes,yes,Field Officer,,DEVADURGA,Devadurga,
+Tagged Correctly,I01044,Mahesh,I00653,I00653,,yes,yes,Field Officer,,DEVADURGA,Devadurga,
+Tagged Correctly,I00799,MUNGAMOORY ASWARTHANARAYANA,I00792,I00792,,yes,yes,Field Officer,,DHARMAVARAM,Kalyandurgam-2,
+Tagged Correctly,I00875,SETTIPALLI VENKATASRINIVASULU,I00792,I00792,,yes,yes,Field Officer,,DHARMAVARAM,Dharmavaram,
+Tagged Correctly,I00898,M VIJAYA SARATHI REDDY,I00792,I00792,,yes,yes,Field Officer,,DHARMAVARAM,Mudiguuba,
+Tagged Correctly,1WZ024,Pravin Dilip Nikam,1WZ201,1WZ201,,yes,yes,Field Officer,,Dindori,VANI,
+Tagged Correctly,1WZ202,Pritam Ashok Purkar,1WZ201,1WZ201,,yes,yes,Field Officer,,Dindori,Paregaon,
+Tagged Correctly,1WZ245,Rohit Dnyandev Jadhav,1WZ201,1WZ201,,yes,yes,Field Officer,,Dindori,Kadwa,
+Tagged Correctly,1WZ394,Vaibhav Sanjay Jadhav,1WZ201,1WZ201,,yes,yes,Field Officer,,Dindori,PIMPALNARE,
+Tagged Correctly,1WZ453,Chirag Kishor Patil,1WZ201,1WZ201,,yes,yes,Field Officer,,Dindori,palghar,
+Tagged Correctly,1WZ493,Rohit,1WZ201,1WZ201,,yes,yes,Field Officer,,Dindori,Mohadi,
+Tagged Correctly,1WZ645,Vikram,1WZ201,1WZ201,,yes,yes,Field Officer,,Dindori,Shahapur,
+Tagged Correctly,1WZ736,Aditya,1WZ201,1WZ201,,yes,yes,Field Officer,,Dindori,DINDORI(MH),
+Tagged Correctly,1WZ737,Darshan,1WZ201,1WZ201,,yes,yes,Field Officer,,Dindori,VANI,
+Tagged Correctly,I00783,K SURESH,I00775,,I00775: inactive,yes,yes,Field Officer,,GADWAL,Ieeja,
+Tagged Correctly,I00818,UPPARI THIMMAPPA,I00775,,I00775: inactive,yes,yes,Field Officer,,GADWAL,Mallakal,
+Tagged Correctly,I00827,C PARUSHA RAMUDU,I00775,,I00775: inactive,yes,yes,Field Officer,,GADWAL,Dharur,
+Tagged Correctly,I00990,Janardhan,I00775,,I00775: inactive,yes,yes,Field Officer,,GADWAL,Shanthi nagar,
+Tagged Correctly,I00602,B DATTATREYA SHETTY,I00616,I00616,,yes,yes,Field Officer,,GANGAVATHI,Sreeram nagar,
+Tagged Correctly,I00619,K BASAVARAJA,I00616,I00616,,yes,yes,Field Officer,,GANGAVATHI,Kampli,
+Tagged Correctly,I00626,MAHAMMAD ZUBER,I00616,I00616,,yes,yes,Field Officer,,GANGAVATHI,Kopra,
+Tagged Correctly,I00636,P SHANMUKHA GOUDA,I00616,I00616,,yes,yes,Field Officer,,GANGAVATHI,Gangavathi,
+Tagged Correctly,I00957,Basavaraj,I00616,I00616,,yes,yes,Field Officer,,GANGAVATHI,Gangavathi,
+Tagged Correctly,I00978,Sharanabasappa,I00616,I00616,,yes,yes,Field Officer,,GANGAVATHI,Kampli,
+Tagged Correctly,I01035,Ravichandra,I00616,I00616,,yes,yes,Field Officer,,GANGAVATHI,Karatigi,
+Tagged Correctly,I01048,Ramesh,I00616,I00616,,no,,,,GANGAVATHI,Sreeram nagar,
+Tagged Correctly,I00899,SHARANAGOUDA,I00640,I00640,,yes,yes,Field Officer,,GULBERG,Jawargi,
+Tagged Correctly,I00918,Prashanth,I00640,I00640,,yes,yes,Field Officer,,GULBERG,Bidar,
+Tagged Correctly,I00934,Babu gouda,I00640,I00640,,yes,yes,Field Officer,,GULBERG,Afzalpur,
+Tagged Correctly,I00967,Kiran,I00640,I00640,,yes,yes,Field Officer,,GULBERG,Gulberga,
+Tagged Correctly,1WZ565,Adarsh Pratap,1WZ336,1WZ336,,yes,yes,Field Officer,,Guna,KUMBHRAJ,
+Tagged Correctly,1WZ566,Nandraj,1WZ336,1WZ336,,yes,yes,Field Officer,,Guna,ISAGARH,
+Tagged Correctly,1WZ567,Arvind,1WZ336,1WZ336,,yes,yes,Field Officer,,Guna,PIPRAI(MP),
+Tagged Correctly,1WZ579,Nikhil,1WZ336,1WZ336,,yes,yes,Field Officer,,Guna,Maksudangarh,
+Tagged Correctly,1WZ748,Rakesh,1WZ336,1WZ336,,yes,yes,Field Officer,,Guna,BAHADARPUR(MP),
+Tagged Correctly,1WZ822,Rajneesh,1WZ336,1WZ336,,no,,,,Guna,ISAGARH,
+Tagged Correctly,I00814,T RAJAGOPAL REDDY,I00839,I00839,,yes,yes,Field Officer,,GUNTAKAL,Kanekal,
+Tagged Correctly,I01034,RUPESH VINAY TEJA,I00839,I00839,,yes,yes,Field Officer,,GUNTAKAL,Rayadurgam,
+Tagged Correctly,1WZ100,HEMANT,"1WZ138,1WZ149","1WZ138,1WZ149",,yes,yes,Field Officer,,Harda,NARSULLAGANJ,Two supervisors on this territory - both stored
+Tagged Correctly,1WZ213,Sunil,"1WZ138,1WZ149","1WZ138,1WZ149",,yes,yes,Field Officer,,Harda,KHATEGAON,Two supervisors on this territory - both stored
+Tagged Correctly,1WZ538,Vishal,"1WZ138,1WZ149","1WZ138,1WZ149",,yes,yes,Field Officer,,Harda,Rethi,Two supervisors on this territory - both stored
+Tagged Correctly,1WZ729,Narendra,"1WZ138,1WZ149","1WZ138,1WZ149",,yes,yes,Field Officer,,Harda,Sirali,Two supervisors on this territory - both stored
+Tagged Correctly,1WZ055,SANTOSH SHANKAR JADHAV,1WZ165,1WZ165,,yes,yes,Field Officer,,Hingoli,HINGOLI,
+Tagged Correctly,1WZ699,Pravin Ganesh,1WZ165,1WZ165,,yes,yes,Field Officer,,Hingoli,Wasmat,
+Tagged Correctly,1WZ819,Anant,1WZ165,1WZ165,,no,,,,Hingoli,Javla Bazar,
+Tagged Correctly,1WZ253,Ashish Malaiya,1WZ803,,1WZ803: missing,yes,yes,Field Officer,,Hosangabad,Babai,
+Tagged Correctly,1WZ524,Dinesh,1WZ803,,1WZ803: missing,yes,yes,Field Officer,,Hosangabad,Itarsi,
+Tagged Correctly,1WZ525,Shivam,1WZ803,,1WZ803: missing,yes,yes,Field Officer,,Hosangabad,HARDA,
+Tagged Correctly,1WZ526,Indal,1WZ803,,1WZ803: missing,yes,yes,Field Officer,,Hosangabad,HARDA,
+Tagged Correctly,I00607,BASAVARAJA Y,I00614,I00614,,yes,yes,Field Officer,,HOSPET,HADAGALI,
+Tagged Correctly,I00618,HANUMANTHAPPA,I00614,I00614,,yes,yes,Field Officer,,HOSPET,Hagari bommannahalli,
+Tagged Correctly,I00643,RAVI D,I00614,I00614,,yes,yes,Field Officer,,HOSPET,Kottur,
+Tagged Correctly,I00950,KOTRESHA,I00614,I00614,,yes,yes,Field Officer,,HOSPET,HADAGALI,
+Tagged Correctly,1WZ080,Sudama Verma,1WZ653,1WZ653,,yes,yes,Field Officer,,Indore,Bagdi,
+Tagged Correctly,1WZ301,Lokendra Dhakar,1WZ653,1WZ653,,yes,yes,Field Officer,,Indore,BIDWAL,
+Tagged Correctly,1WZ339,Gourav Solanki,1WZ653,1WZ653,,yes,yes,Field Officer,,Indore,DEPALPUR,
+Tagged Correctly,1WZ503,Anand,1WZ653,1WZ653,,yes,yes,Field Officer,,Indore,GAUTAMPURA,
+Tagged Correctly,1WZ763,Vinayak Sawant,1WZ305,1WZ305,,yes,yes,Field Officer,,Islampur,Islampur,
+Tagged Correctly,1WZ784,Satyajeet,1WZ305,1WZ305,,yes,yes,Field Officer,1WZ305,Islampur,SHIRALA,
+Tagged Correctly,1WZ092,Naveen Kurmi,1WZ043,1WZ043,,yes,yes,Field Officer,,Jabalpur,Majholi,
+Tagged Correctly,1WZ102,RASHID KHAN,1WZ043,1WZ043,,yes,yes,Field Officer,,Jabalpur,Sihora,
+Tagged Correctly,1WZ404,Mukesh Pandey,1WZ043,1WZ043,,yes,yes,Field Officer,,Jabalpur,Kumdam,
+Tagged Correctly,1WZ539,Bhaiyaram,1WZ043,1WZ043,,yes,yes,Field Officer,,Jabalpur,Tendukheda,
+Tagged Correctly,1WZ418,Ritesh Ishwar Chaubhe,1WZ104,1WZ104,,yes,yes,Field Officer,,Jalgaon (Pachora),Fattepur,
+Tagged Correctly,1WZ605,Tejas Subhash,1WZ104,1WZ104,,yes,yes,Field Officer,,Jalgaon (Pachora),CHALISGAON,
+Tagged Correctly,1WZ167,Saurabh Sachin Patil,1WZ045,1WZ045,,yes,yes,Field Officer,,Jalgaon East,BODWAD(MAH),
+Tagged Correctly,1WZ229,Thakursing Devidas Chaudhari,1WZ045,1WZ045,,yes,yes,Field Officer,,Jalgaon East,JALGAON,
+Tagged Correctly,1WZ255,Rishabh Champalal Mahajan,1WZ045,1WZ045,,yes,yes,Field Officer,,Jalgaon East,RAVER,
+Tagged Correctly,1WZ477,Dattatry Devidas Javanjal,1WZ130,1WZ130,,yes,yes,Field Officer,,Jalna,Badnapur,
+Tagged Correctly,I00707,GUMMADI SANJEEV,I00720,I00720,,yes,yes,Field Officer,,KARIMNAGAR,Peddapalli-1,
+Tagged Correctly,I00711,KALVA BABU,I00720,I00720,,yes,yes,Field Officer,,KARIMNAGAR,Karimnagar-1,
+Tagged Correctly,I00724,NARIGE RAMESH,I00720,I00720,,yes,yes,Field Officer,,KARIMNAGAR,Kataram,
+Tagged Correctly,I00725,PAIDIPELLI RAKESH,I00720,I00720,,yes,yes,Field Officer,,KARIMNAGAR,Jammikunta,
+Tagged Correctly,I00735,PURAM NARAYANA,I00720,I00720,,yes,yes,Field Officer,,KARIMNAGAR,Choppadandi,
+Tagged Correctly,I00821,Kolluri Srikanth,I00720,I00720,,yes,no,Field Officer,,KARIMNAGAR,Karimnagar-2,
+Tagged Correctly,I00904,ELUKUSI LINGAMURTHY,I00720,I00720,,yes,yes,Field Officer,,KARIMNAGAR,Jagityal,
+Tagged Correctly,I00930,MADA SRIKANTH REDDY,I00720,I00720,,yes,yes,Field Officer,,KARIMNAGAR,Jammikunta,
+Tagged Correctly,I00931,SAI KIRAN ADEP,I00720,I00720,,yes,yes,Field Officer,,KARIMNAGAR,Peddapalli-1,
+Tagged Correctly,I01003,VENKANNA,I00720,I00720,,yes,yes,Field Officer,,KARIMNAGAR,Vemulawada,
+Tagged Correctly,1WZ214,Sunil Singh,1WZ126,1WZ126,,yes,yes,Field Officer,,Katni,UMARIA,
+Tagged Correctly,1WZ568,Sumit,1WZ126,1WZ126,,yes,yes,Field Officer,,Katni,KHANDWA,
+Tagged Correctly,1WZ606,Sachin,1WZ126,1WZ126,,yes,yes,Field Officer,1WZ126,Katni,KHANDWA,
+Tagged Correctly,1WZ607,Shivendra Kumar,1WZ126,1WZ126,,yes,yes,Field Officer,1WZ126,Katni,KHANDWA,
+Tagged Correctly,1WZ788,Ujjawal,1WZ126,1WZ126,,yes,yes,Field Officer,,Katni,KHANDWA,
+Tagged Correctly,1WZ030,MAHENDRA MOHANRAO KHARADE,1WZ038,1WZ038,,yes,yes,Field Officer,,Kavathemahankal,VITA,
+Tagged Correctly,1WZ136,Rahul Shrikant Jadhav,1WZ038,1WZ038,,yes,yes,Field Officer,,Kavathemahankal,,
+Tagged Correctly,1WZ240,Bhimrao Ramchandra Patil,1WZ038,1WZ038,,yes,yes,Field Officer,,Kavathemahankal,JATH,
+Tagged Correctly,1WZ241,Nishikant Chandrakant Gurav,1WZ038,1WZ038,,yes,yes,Field Officer,,Kavathemahankal,KUCHI (MH),
+Tagged Correctly,1WZ795,Suraj Ramchandra,1WZ038,1WZ038,,yes,yes,Field Officer,,Kavathemahankal,KAWATE MAHAKAL,
+Tagged Correctly,1WZ823,Shubham Darayappa,1WZ038,1WZ038,,no,,,,Kavathemahankal,KAWATE MAHAKAL,
+Tagged Correctly,1WZ291,Vaibhav Prabhakar Nirmal,1WZ105,1WZ105,,yes,yes,Field Officer,,Khamgaon,SANGARAMPUR(MAH),
+Tagged Correctly,1WZ297,Shubham Anil Thorat,1WZ105,1WZ105,,yes,yes,Field Officer,,Khamgaon,MALKAPUR,
+Tagged Correctly,1WZ326,Saurav Anil Patil,1WZ105,1WZ105,,yes,yes,Field Officer,,Khamgaon,MOTALA,
+Tagged Correctly,1WZ767,Mahadev Tulashiram,1WZ105,1WZ105,,yes,yes,Field Officer,,Khamgaon,KHAMGAON,
+Tagged Correctly,I00702,BHUMA SATYAM,I00739,I00739,,yes,yes,Field Officer,,KHAMMAM,Karepalli,
+Tagged Correctly,I00722,MITTAPALLI LAKSHMAIAH,I00739,I00739,,yes,yes,Field Officer,,KHAMMAM,Kusmanchi,
+Tagged Correctly,I00727,PARA RAMASWAMY,I00739,I00739,,yes,yes,Field Officer,,KHAMMAM,Madhira,
+Tagged Correctly,I00741,SAVALLA KRISHNAIAH,I00739,I00739,,yes,yes,Field Officer,,KHAMMAM,Konijerla,
+Tagged Correctly,I00833,TELLAGORLA MADHU,I00739,I00739,,yes,yes,Field Officer,,KHAMMAM,Bonakal,
+Tagged Correctly,I00986,NAGARJUNA,I00739,I00739,,yes,yes,Field Officer,,KHAMMAM,Nelakondapalli,
+Tagged Correctly,I00995,naresh,I00739,I00739,,yes,yes,Field Officer,,KHAMMAM,THIRUMALAIPALEM,
+Tagged Correctly,1WZ181,Kunal,1WZ183,1WZ183,,yes,yes,Field Officer,,Khandwa,Burhanpur,
+Tagged Correctly,1WZ422,Kunal Bodade,1WZ183,1WZ183,,yes,yes,Field Officer,,Khandwa,Shapur,
+Tagged Correctly,1WZ537,Arvind,1WZ183,1WZ183,,yes,yes,Field Officer,1WZ183,Khandwa,Khandwa,
+Tagged Correctly,1WZ208,Jitendra,1WZ173,1WZ173,,yes,yes,Field Officer,,Khargone,KHARGONE,
+Tagged Correctly,1WZ302,Devendra Choudhary,1WZ173,1WZ173,,yes,yes,Field Officer,,Khargone,KASRAWAD,
+Tagged Correctly,1WZ371,Hariom Mandloi,1WZ173,1WZ173,,yes,yes,Field Officer,,Khargone,KHARGONE 2,
+Tagged Correctly,1WZ586,Manoj,1WZ173,1WZ173,,yes,yes,Field Officer,,Khargone,KHARGONE,
+Tagged Correctly,1WZ670,Chandan,1WZ173,1WZ173,,yes,yes,Field Officer,,Khargone,BHIKANGAON,
+Tagged Correctly,1WZ196,Virajas Vijay Thorushe,1WZ157,1WZ157,,yes,yes,Field Officer,,Kolhapur,GADHINGLAJ,
+Tagged Correctly,1WZ481,NIKHIL,1WZ157,1WZ157,,yes,yes,Field Officer,1WZ157,Kolhapur,Islampur - Kadegaon,
+Tagged Correctly,1WZ494,Saddamhusain,1WZ157,1WZ157,,yes,yes,Field Officer,,Kolhapur,Hatkangale,
+Tagged Correctly,I00762,BOYA RAMESH,I00958,I00958,,yes,yes,Field Officer,,KURNOOL,Nandikotukur,
+Tagged Correctly,I00763,BOYA SAMARA NAIDU,I00958,I00958,,yes,yes,Field Officer,,KURNOOL,Gudur,
+Tagged Correctly,I00857,SUNKARI THIRUMALESHU,I00958,I00958,,yes,yes,Field Officer,,KURNOOL,Dhone,
+Tagged Correctly,I00886,GUDIPATI RUKMANANDAREDDY,I00958,I00958,,yes,yes,Field Officer,,KURNOOL,Kodumur,
+Tagged Correctly,I00954,Gosala,I00958,I00958,,yes,yes,Field Officer,,KURNOOL,Veldurthi,
+Tagged Correctly,I01000,Sreekanth Reddy,I00958,I00958,,yes,yes,Field Officer,,KURNOOL,Athmakur,
+Tagged Correctly,I00695,ASADI SURESH,I00993,I00993,,yes,yes,Field Officer,,MANCHERIAL,Luxettipet,
+Tagged Correctly,I01006,Saraiah,I00993,I00993,,yes,yes,Field Officer,,MANCHERIAL,Chennur,
+Tagged Correctly,1WZ065,CHAITANYA SONI,1WZ068,1WZ068,,yes,yes,Field Officer,,Mandsaur,MANDSAUR,
+Tagged Correctly,1WZ169,SUNIL,1WZ068,1WZ068,,yes,yes,Field Officer,,Mandsaur,SINGOLI,
+Tagged Correctly,1WZ179,Deepak Kumar,1WZ068,1WZ068,,yes,yes,Field Officer,,Mandsaur,Suwasara,
+Tagged Correctly,1WZ200,ISHWAR,1WZ068,1WZ068,,yes,yes,Field Officer,,Mandsaur,MANASA,
+Tagged Correctly,1WZ313,Yashpal Sharma,1WZ068,1WZ068,,yes,yes,Field Officer,,Mandsaur,PIPLYA MANDI,
+Tagged Correctly,1WZ487,ASHISH,1WZ068,1WZ068,,yes,yes,Field Officer,,Mandsaur,Neemuch,
+Tagged Correctly,1WZ575,BABU,1WZ068,1WZ068,,yes,yes,Field Officer,,Mandsaur,MANDSAUR,
+Tagged Correctly,BDB003,Madeem Shiva,I00908,I00908,,yes,yes,Field Officer,,NAGARKURNOOL,Nagarkurnool,
+Tagged Correctly,I00940,GUMPU MAHESH,I00908,I00908,,yes,yes,Field Officer,,NAGARKURNOOL,Kollapur,
+Tagged Correctly,I00964,JANI BASHA,I00908,I00908,,yes,yes,Field Officer,I00908,NAGARKURNOOL,Nagarkurnool,
+Tagged Correctly,I00965,VENU GOPAL,I00908,I00908,,yes,yes,Field Officer,I00908,NAGARKURNOOL,Kalawakurthy,
+Tagged Correctly,I01037,RUDRA SHIVA TEJA REDDY,I00908,I00908,,yes,yes,Field Officer,,NAGARKURNOOL,Nagarkurnool,
+Tagged Correctly,I01045,GURU PRASAD,I00908,I00908,,yes,yes,Field Officer,,NAGARKURNOOL,Chinambawi,
+Tagged Correctly,I01051,VIJAY KUMAR,I00908,I00908,,no,,,,NAGARKURNOOL,Achampet,
+Tagged Correctly,1WZ154,SURENDRA YADAVRAO CHAUDHARY,1WZ228,1WZ228,,yes,yes,Field Officer,,Nagpur East,Kuhi,
+Tagged Correctly,1WZ389,Aryan Pandit Wadibhasme,1WZ228,1WZ228,,yes,yes,Field Officer,,Nagpur East,KANHANN(MAH),
+Tagged Correctly,1WZ415,Shahid Sharif Kureshi,1WZ228,1WZ228,,yes,yes,Field Officer,,Nagpur East,RAMTEK,
+Tagged Correctly,1WZ543,Gopala Krushna,1WZ228,1WZ228,,yes,yes,Field Officer,,Nagpur East,DHARMAPURI(MH),
+Tagged Correctly,1WZ593,Chetan Kashinath,1WZ228,1WZ228,,yes,yes,Field Officer,1WZ228,Nagpur East,PARSHIVANI(MAH),
+Tagged Correctly,1WZ678,Manish Vasant,1WZ228,1WZ228,,yes,yes,Field Officer,,Nagpur East,Nimkheda,
+Tagged Correctly,1WZ807,Kunal Mahadeo,1WZ228,1WZ228,,no,,,,Nagpur East,DHANLA(MH),
+Tagged Correctly,1WZ180,Nikhil Sureshrao Mankar,1WZ049,1WZ049,,yes,yes,Field Officer,,Nagpur West,KATOL,
+Tagged Correctly,I00736,RACHAKONDA SRINIVASU,I00961,I00961,,yes,yes,Field Officer,,NALGONDA,Nalgonda-A,
+Tagged Correctly,I01049,RAMAVATH,I00961,I00961,,no,,,,NALGONDA,Haliya,
+Tagged Correctly,1WZ211,Manika Vyankatrao Kalam,1WZ161,1WZ161,,yes,yes,Field Officer,,Nanded,Loha,
+Tagged Correctly,1WZ814,Suresh Namdevrao,1WZ161,1WZ161,,no,,,,Nanded,Tamasa,
+Tagged Correctly,I00760,BOMMALA NAGA CHARANKUMAR,I00779,I00779,,yes,yes,Field Officer,,NANDYALA,Bandi athmakur,
+Tagged Correctly,I00766,CHAKALI SATYAM,I00779,I00779,,yes,yes,Field Officer,,NANDYALA,Velugodu,
+Tagged Correctly,I00790,KURUVA SWAMY MOHAN,I00779,I00779,,yes,yes,Field Officer,,NANDYALA,Gadivemula,
+Tagged Correctly,I00801,PASULA MAHESH,I00779,I00779,,yes,yes,Field Officer,,NANDYALA,Nandyala-1,
+Tagged Correctly,I00815,THOGATA NAVEEN KUMAR,I00779,I00779,,yes,yes,Field Officer,,NANDYALA,Nandyala-2,
+Tagged Correctly,I00917,MOOGA SHIVA PULLIAH,I00779,I00779,,yes,yes,Field Officer,,NANDYALA,Paynyam,
+Tagged Correctly,1WZ189,Sanket Subhash Solat,1WZ311,1WZ311,,yes,yes,Field Officer,,Narayangaon,MANCHAR,
+Tagged Correctly,1WZ254,Dhananjay Nivrutti Godase,1WZ311,1WZ311,,yes,yes,Field Officer,,Narayangaon,RAJGURUNAGAR,
+Tagged Correctly,1WZ260,Gokul Shankar More,1WZ311,1WZ311,,yes,yes,Field Officer,,Narayangaon,OZAR,
+Tagged Correctly,1WZ264,Namdev Baburao Shirsat,1WZ311,1WZ311,,yes,yes,Field Officer,,Narayangaon,OTUR,
+Tagged Correctly,1WZ265,Suyash Chandrakant Gaikwad,1WZ311,1WZ311,,yes,yes,Field Officer,,Narayangaon,Bele,
+Tagged Correctly,1WZ277,Waghule Akash Dattatraya,1WZ311,1WZ311,,yes,yes,Field Officer,,Narayangaon,ALEPHATA,
+Tagged Correctly,1WZ323,Pratik Bhausaehb Gaykwad,1WZ311,1WZ311,,yes,yes,Field Officer,,Narayangaon,PETH,
+Tagged Correctly,1WZ821,Ganesh Rajendra,1WZ311,1WZ311,,no,,,,Narayangaon,JUNNAR,
+Tagged Correctly,1WZ474,Naveen Singh,1WZ197,1WZ197,,yes,yes,Field Officer,,Narsinghpur,RAJMARG,
+Tagged Correctly,1WZ480,HEMANT KUMAR,1WZ197,1WZ197,,yes,yes,Field Officer,,Narsinghpur,Kareli,
+Tagged Correctly,1WZ013,RAJENDRA VASANT YEOLA,1WZ790,,1WZ790: Field Officer,yes,yes,Field Officer,,Nashik F&V,Adagaon,
+Tagged Correctly,1WZ407,Abhijit Vijay Deshmukh,1WZ790,,1WZ790: Field Officer,yes,yes,Field Officer,,Nashik F&V,PANDHURLI,
+Tagged Correctly,1WZ431,Rakesh Narendra Pawar,1WZ790,,1WZ790: Field Officer,yes,yes,Field Officer,,Nashik F&V,PIMPALGAON BASWANT | yeola | Adagaon | OZHAR | PANDHURLI | SAYYADPIMPRI | GIRNARE | Makhmalabad | Sukene,
+Tagged Correctly,1WZ432,Suraj Rajendra Randive,1WZ790,,1WZ790: Field Officer,yes,yes,Field Officer,,Nashik F&V,PIMPALGAON BASWANT | yeola | Adagaon | OZHAR | PANDHURLI | SAYYADPIMPRI | GIRNARE | Makhmalabad | Sukene,
+Tagged Correctly,1WZ523,Jivan Prakash,1WZ790,,1WZ790: Field Officer,yes,yes,Field Officer,,Nashik F&V,Makhmalabad,
+Tagged Correctly,1WZ022,GANESH KISAN,1WZ483,1WZ483,,yes,yes,Field Officer,,Pandharpur,SANGOLA,
+Tagged Correctly,1WZ273,Korake Ganesh Ramesh,1WZ483,1WZ483,,yes,yes,Field Officer,,Pandharpur,KARKAMB,
+Tagged Correctly,1WZ624,Vinayak Dattatraya,1WZ483,1WZ483,,yes,yes,Field Officer,,Pandharpur,SANGOLA,
+Tagged Correctly,1WZ680,Siddheshwar Galave,1WZ483,1WZ483,,yes,yes,Field Officer,,Pandharpur,Mahud,
+Tagged Correctly,1WZ689,Balaji Laxman,1WZ483,1WZ483,,yes,yes,Field Officer,,Pandharpur,SANGOLA,
+Tagged Correctly,1WZ409,Nishant Ashokrao Jamkar,1WZ267,1WZ267,,yes,yes,Field Officer,,Paratwada,PARATWADA,
+Tagged Correctly,I00694,ANNARAPU RAVINDER REDDY,I00732,I00732,,yes,yes,Field Officer,,PARKAL,Regonda,
+Tagged Correctly,I00697,BAYYA VENKATESH,I00732,I00732,,yes,yes,Field Officer,,PARKAL,Chelpur,
+Tagged Correctly,I00721,MANDALA KIRAN,I00732,I00732,,yes,yes,Field Officer,,PARKAL,Parkal,
+Tagged Correctly,I00728,PARAMESHWAR EMBADI,I00732,I00732,,yes,yes,Field Officer,,PARKAL,Mallampally,
+Tagged Correctly,I00746,SUNKARI THIRUPATHI,I00732,I00732,,yes,yes,Field Officer,,PARKAL,Mulugu,
+Tagged Correctly,I01022,KOPPULA,I00732,I00732,,yes,yes,Field Officer,,PARKAL,Eturunagaram,
+Tagged Correctly,1WZ195,Vishal Sanjay Gaikwad,1WZ261,1WZ261,,yes,yes,Field Officer,,Pimpalgaon,SHIRWADE(WANI),
+Tagged Correctly,1WZ541,Abhishek Sanjay,1WZ261,1WZ261,,yes,yes,Field Officer,,Pimpalgaon,Pimpalgaon 2,
+Tagged Correctly,1WZ556,Mayur Bhausaheb,1WZ261,1WZ261,,yes,yes,Field Officer,,Pimpalgaon,Pimpalgaon 1,
+Tagged Correctly,1WZ714,Nikhil Bhagwant,1WZ261,1WZ261,,yes,yes,Field Officer,,Pimpalgaon,PIMPALGAON,
+Tagged Correctly,I00771,D VENKATAKRISHNAIAH,I00768,I00768,,yes,yes,Field Officer,,PRODDATUR,Velidandla,
+Tagged Correctly,I00798,MUDDAM HARI PRASAD,I00768,I00768,,yes,yes,Field Officer,,PRODDATUR,Onipenta,
+Tagged Correctly,I00883,PADIGAPATI PRAVEEN KUMAR REDDY,I00768,I00768,,yes,yes,Field Officer,,PRODDATUR,Jammalamadugu,
+Tagged Correctly,I00909,Sunil Kumar,I00768,I00768,,yes,yes,Field Officer,,PRODDATUR,Proddatur,
+Tagged Correctly,I00955,Guduru,I00768,I00768,,yes,yes,Field Officer,,PRODDATUR,Proddatur,
+Tagged Correctly,I00959,Venkata Narayana,I00768,I00768,,yes,yes,Field Officer,,PRODDATUR,Mydakur,
+Tagged Correctly,I01012,PEDDA MOULALI,I00768,I00768,,yes,yes,Field Officer,,PRODDATUR,Porumamilla,
+Tagged Correctly,I01047,Sreenivasulu,I00768,I00768,,no,,,,PRODDATUR,Proddatur,
+Tagged Correctly,1WZ128,AJITKUMAR SAHEBRAO BARWAK,1WZ129,1WZ129,,yes,yes,Field Officer,,Pune,SASWAD,
+Tagged Correctly,1WZ172,Bharat Gajanan Gayakwad,1WZ129,1WZ129,,yes,yes,Field Officer,,Pune,SHIRUR,
+Tagged Correctly,1WZ377,Avishkar Sanjay Sapkal,1WZ129,1WZ129,,yes,yes,Field Officer,,Pune,JAMBUT (MH),
+Tagged Correctly,1WZ595,Gore Sharad,1WZ129,1WZ129,,yes,yes,Field Officer,1WZ129,Pune,YAVAT,
+Tagged Correctly,1WZ675,Atharva Abhay,1WZ129,1WZ129,,yes,yes,Field Officer,,Pune,Daund,
+Tagged Correctly,1WZ800,Akshay Samadhan,1WZ129,1WZ129,,no,,,,Pune,SHIKRAPUR (MAH),
+Tagged Correctly,1WZ246,Shrikant Awadhutrao Patange,1WZ074,1WZ074,,yes,yes,Field Officer,,Pusad,UMARKHED,
+Tagged Correctly,1WZ628,Vaibhav Prakash,1WZ074,1WZ074,,yes,yes,Field Officer,,Pusad,Mahagaon,
+Tagged Correctly,I00621,KARIPELLI MALLIKARJUN,I00608,I00608,,yes,yes,Field Officer,,RAICHUR,Gabbur,
+Tagged Correctly,I00625,M SRINIVAS,I00608,I00608,,yes,yes,Field Officer,,RAICHUR,Manvi,
+Tagged Correctly,I00641,R MAHADEVAGOUDA,I00608,I00608,,yes,yes,Field Officer,,RAICHUR,Sirwar,
+Tagged Correctly,I00645,SHRIDHAR,I00608,I00608,,yes,yes,Field Officer,,RAICHUR,Gabbur,
+Tagged Correctly,I00649,U VENKATESH,I00608,I00608,,yes,yes,Field Officer,,RAICHUR,Manvi,
+Tagged Correctly,I00937,P M KRISHNAMURTHY,I00608,I00608,,yes,yes,Field Officer,,RAICHUR,Shakthinagar,
+Tagged Correctly,I01018,SANTHOSH,I00608,I00608,,yes,yes,Field Officer,,RAICHUR,Raichur,
+Tagged Correctly,1WZ293,Abhishek Patidar,1WZ486,1WZ486,,yes,yes,Field Officer,,Ratlam,JAORA,
+Tagged Correctly,1WZ296,Balveer Kharadi,1WZ486,1WZ486,,yes,yes,Field Officer,,Ratlam,SAILANA,
+Tagged Correctly,1WZ559,Vinay,1WZ486,1WZ486,,yes,yes,Field Officer,,Ratlam,RATLAM,
+Tagged Correctly,1WZ560,Tej Singh,1WZ486,1WZ486,,yes,yes,Field Officer,,Ratlam,RATLAM,
+Tagged Correctly,1WZ561,Vivek,1WZ486,1WZ486,,yes,yes,Field Officer,,Ratlam,ALOTE (MP),
+Tagged Correctly,1WZ563,Anukul,1WZ486,1WZ486,,yes,yes,Field Officer,,Ratlam,BADNAWAR,
+Tagged Correctly,1WZ700,Jitendra,1WZ486,1WZ486,,yes,yes,Field Officer,,Ratlam,Piploda,
+Tagged Correctly,1WZ031,Devendra,1WZ147,1WZ147,,yes,yes,Field Officer,,Sagar,Chatterpur -1,
+Tagged Correctly,1WZ040,SANJAY PRAJAPATI,1WZ147,1WZ147,,yes,yes,Field Officer,,Sagar,DEORI,
+Tagged Correctly,1WZ258,Pankaj Katare,1WZ147,1WZ147,,yes,yes,Field Officer,,Sagar,KHURAI,
+Tagged Correctly,1WZ272,Amit Mourya,1WZ147,1WZ147,,yes,yes,Field Officer,,Sagar,SAGAR,
+Tagged Correctly,1WZ307,Rohit Kurmi,1WZ147,1WZ147,,yes,yes,Field Officer,,Sagar,PATHARIA,
+Tagged Correctly,1WZ309,Nitesh Patel,1WZ147,1WZ147,,yes,yes,Field Officer,,Sagar,RAHALI(MP),
+Tagged Correctly,1WZ479,Kamlesh,1WZ147,1WZ147,,yes,yes,Field Officer,,Sagar,SHAHGARH,
+Tagged Correctly,1WZ515,Manoj,1WZ147,1WZ147,,yes,yes,Field Officer,,Sagar,CHHATARPUR,
+Tagged Correctly,1WZ516,Gangadhar,1WZ147,1WZ147,,yes,yes,Field Officer,,Sagar,Nawgaon,
+Tagged Correctly,1WZ134,Vishnu,1WZ282,1WZ282,,yes,yes,Field Officer,,Sanawad,Kantaphod,
+Tagged Correctly,1WZ284,Deepak Mungaliya,1WZ282,1WZ282,,yes,yes,Field Officer,,Sanawad,BEDIYA(MP),
+Tagged Correctly,1WZ725,Mohit,1WZ282,1WZ282,,yes,yes,Field Officer,,Sanawad,SANAWAD,
+Tagged Correctly,1WZ164,Sachin Shivaji Chaudhar,1WZ475,1WZ475,,yes,yes,Field Officer,,Sangamner,Sangamner -1,
+Tagged Correctly,1WZ332,Krishna Balasaheb Kakade,1WZ475,1WZ475,,yes,yes,Field Officer,,Sangamner,RAHATA (MH),
+Tagged Correctly,1WZ411,Pratik Baban Bhangare,1WZ475,1WZ475,,yes,yes,Field Officer,,Sangamner,AKOLE(MH),
+Tagged Correctly,1WZ414,Gaurav Uttam Pawar,1WZ475,1WZ475,,yes,yes,Field Officer,,Sangamner,GARGAON,
+Tagged Correctly,1WZ025,Sandesh Mohan Dudhagave,1WZ650,,1WZ650: Field Officer,yes,yes,Field Officer,,Sangli F&V,MALGAON,
+Tagged Correctly,1WZ210,Sairaj Hambirrao Mithari,1WZ650,,1WZ650: Field Officer,yes,yes,Field Officer,,Sangli F&V,PALUS,
+Tagged Correctly,1WZ661,Saurabh Sukhadev,1WZ650,,1WZ650: Field Officer,yes,yes,Field Officer,,Sangli F&V,savalaji,
+Tagged Correctly,1WZ761,Shitalkumar,1WZ650,,1WZ650: Field Officer,yes,yes,Field Officer,1WZ230,Sangli F&V,ARAG,
+Tagged Correctly,1WZ269,Narendra Dilip Pawar,1WZ028,1WZ028,,yes,yes,Field Officer,,Satana,SATANA,
+Tagged Correctly,1WZ361,Bhushan Hiraji Pawar,1WZ028,1WZ028,,yes,yes,Field Officer,,Satana,TAHARABAD (MH),
+Tagged Correctly,1WZ600,Shekhar Rajendra,1WZ028,1WZ028,,yes,yes,Field Officer,1WZ028,Satana,SATANA,
+Tagged Correctly,1WZ601,Jitendra Jibhau,1WZ028,1WZ028,,yes,yes,Field Officer,1WZ028,Satana,DEOLA,
+Tagged Correctly,1WZ602,Akshay Jagdish,1WZ028,1WZ028,,yes,yes,Field Officer,1WZ028,Satana,SATANA,
+Tagged Correctly,1WZ775,Vedant Chandrakant,1WZ028,1WZ028,,yes,yes,Field Officer,,Satana,DEOLA,
+Tagged Correctly,1WZ801,Lalit Kailas,1WZ028,1WZ028,,no,,,,Satana,MALEGAON,
+Tagged Correctly,1WZ488,Ashish,1WZ215,1WZ215,,yes,yes,Field Officer,,Satara,KOREGAON,
+Tagged Correctly,1WZ512,Vishal Dattu,1WZ215,1WZ215,,yes,yes,Field Officer,,Satara,SATARA,
+Tagged Correctly,1WZ664,Tushar ankush,1WZ215,1WZ215,,yes,yes,Field Officer,,Satara,,
+Tagged Correctly,1WZ757,Gorad Shivaji,1WZ215,1WZ215,,yes,yes,Field Officer,,Satara,SATARA,
+Tagged Correctly,1WZ808,Sahil Siddharth,1WZ215,1WZ215,,no,,,,Satara,PHALTAN,
+Tagged Correctly,1WZ809,Suryaji Sambhaji,1WZ215,1WZ215,,no,,,,Satara,SATARA,
+Tagged Correctly,I00743,SHAIK KHASIM SHAHEB,I00971,I00971,,yes,yes,Field Officer,,SATHUPALLI,V.M.Banjara,
+Tagged Correctly,I00745,SHAIK PASHA,I00971,I00971,,yes,yes,Field Officer,,SATHUPALLI,Enkoor,
+Tagged Correctly,I00748,VEMIREDDY NARSIREDDY,I00971,I00971,,yes,yes,Field Officer,,SATHUPALLI,Kallur,
+Tagged Correctly,I00991,Nagesh,I00971,I00971,,yes,yes,Field Officer,,SATHUPALLI,Jullurpadu,
+Tagged Correctly,I01031,RAMARAO,I00971,I00971,,yes,yes,Field Officer,,SATHUPALLI,Thallada,
+Tagged Correctly,1WZ292,Dharmendra Singh,1WZ075,1WZ075,,yes,yes,Field Officer,,Satna,NAGOD,
+Tagged Correctly,1WZ588,Suneel,1WZ075,1WZ075,,yes,yes,Field Officer,,Satna,SATNA (MP),
+Tagged Correctly,1WZ691,Vikash,1WZ075,1WZ075,,yes,yes,Field Officer,,Satna,REWA,
+Tagged Correctly,1WZ792,Anoop,1WZ075,1WZ075,,yes,yes,Field Officer,,Satna,SATNA (MP),
+Tagged Correctly,1WZ306,Nitin Chandrawanshi,1WZ070,1WZ070,,yes,yes,Field Officer,,Seoni North,Chhapara,
+Tagged Correctly,1WZ403,Deepak Patle,1WZ070,1WZ070,,yes,yes,Field Officer,,Seoni North,GANESHGANJ(MP),
+Tagged Correctly,1WZ698,Anand kumar,1WZ070,1WZ070,,yes,yes,Field Officer,,Seoni North,KAHANI(MP),
+Tagged Correctly,1WZ715,Shubham,1WZ070,1WZ070,,yes,yes,Field Officer,,Seoni North,GANESHGANJ(MP),
+Tagged Correctly,1WZ758,Omkar,1WZ070,1WZ070,,yes,yes,Field Officer,,Seoni North,DHANORA,
+Tagged Correctly,1WZ811,Pranjul,1WZ070,1WZ070,,no,,,,Seoni North,SUNWARA,
+Tagged Correctly,1WZ187,Shivam Kumar,1WZ072,1WZ072,,yes,yes,Field Officer,,Seoni South,Seoni 2,
+Tagged Correctly,1WZ405,Atul Baghel,1WZ072,1WZ072,,yes,yes,Field Officer,,Seoni South,KEOLARI(MP),
+Tagged Correctly,1WZ457,Shailesh Rahangdale,1WZ072,1WZ072,,yes,yes,Field Officer,,Seoni South,KANHIWADA (MP),
+Tagged Correctly,1WZ502,Neeraj verma,1WZ072,1WZ072,,yes,yes,Field Officer,,Seoni South,Palari,
+Tagged Correctly,1WZ535,Rahul,1WZ072,1WZ072,,yes,yes,Field Officer,,Seoni South,Barghat,
+Tagged Correctly,1WZ626,Praful,1WZ072,1WZ072,,yes,yes,Field Officer,,Seoni South,Bandol,
+Tagged Correctly,I00604,BANADESHWARA SWAMY HIREMATH,I00629,I00629,,yes,yes,Field Officer,,SHAHAPUR,Yadagiri,
+Tagged Correctly,I00631,MAREPPA,I00629,I00629,,yes,yes,Field Officer,,SHAHAPUR,Kembhavi,
+Tagged Correctly,I00633,N SHIVA,I00629,I00629,,yes,yes,Field Officer,,SHAHAPUR,Muddanur,
+Tagged Correctly,I00915,Bandeppa,I00629,I00629,,yes,yes,Field Officer,,SHAHAPUR,Yadagiri,
+Tagged Correctly,1WZ098,BHUPENDRA SINGH YADAV,1WZ455,1WZ455,,yes,yes,Field Officer,,Shahpura,SHAHPUR (MP),
+Tagged Correctly,1WZ194,Naveen Patel,1WZ455,1WZ455,,yes,yes,Field Officer,,Shahpura,PATAN,
+Tagged Correctly,1WZ498,Himanshu,1WZ455,1WZ455,,yes,yes,Field Officer,,Shahpura,SHAHPUR (MP),
+Tagged Correctly,1WZ532,Dhruv,1WZ375,1WZ375,,yes,yes,Field Officer,,Shivpuri,KOLARAS,
+Tagged Correctly,1WZ749,Sugreev,1WZ375,1WZ375,,yes,yes,Field Officer,,Shivpuri,SHIVPURI,
+Tagged Correctly,1WZ787,Priyansh,1WZ375,1WZ375,,yes,yes,Field Officer,,Shivpuri,BHITARWAR,
+Tagged Correctly,1WZ791,Pawan,1WZ375,1WZ375,,yes,yes,Field Officer,,Shivpuri,BHITARWAR,
+Tagged Correctly,1WZ796,Bhanu pratap singh,1WZ375,1WZ375,,no,,,,Shivpuri,DABRA,
+Tagged Correctly,1WZ110,RAJENDRA BHAIRAVNATH SHINDE,1WZ458,1WZ458,,yes,yes,Field Officer,,Shrigonda,KARJAT,
+Tagged Correctly,1WZ227,Mohan Parbat Thorat,1WZ458,1WZ458,,yes,yes,Field Officer,,Shrigonda,SHRIGONDA,
+Tagged Correctly,1WZ616,Kunal Rajendra,1WZ458,1WZ458,,yes,yes,Field Officer,,Shrigonda,RASHIN (MH),
+Tagged Correctly,1WZ778,ADESH ARJUN,1WZ458,1WZ458,,yes,yes,Field Officer,,Shrigonda,BELWANDI,
+Tagged Correctly,1WZ820,Sagar Mahadev,1WZ458,1WZ458,,no,,,,Shrigonda,MAHIJALGAON(MH),
+Tagged Correctly,1WZ021,ARUN SHANKAR CHAVAN,1WZ162,1WZ162,,yes,yes,Field Officer,,Shrirampur,KOPARGAON,
+Tagged Correctly,1WZ027,SHUBHAM RAMESH KADLAG,1WZ162,1WZ162,,yes,yes,Field Officer,,Shrirampur,LONI,
+Tagged Correctly,1WZ151,Rahul Radhakisan Kandekar,1WZ162,1WZ162,,yes,yes,Field Officer,,Shrirampur,Sangamner -2,
+Tagged Correctly,1WZ268,Laxman Vilas Shinde,1WZ162,1WZ162,,yes,yes,Field Officer,,Shrirampur,SHRIRAMPUR,
+Tagged Correctly,I00676,NUCHHU SAI KRISHNA,I00906,I00906,,yes,yes,Field Officer,,SIDDIPET,Gajwel,
+Tagged Correctly,I00922,SADDI SURENDAR,I00906,I00906,,yes,yes,Field Officer,,SIDDIPET,Siddipet,
+Tagged Correctly,I00947,Enugu Bharath Kumar,I00906,I00906,,yes,yes,Field Officer,,SIDDIPET,Kamareddy,
+Tagged Correctly,I00982,YADAGIRI,I00906,I00906,,yes,yes,Field Officer,,SIDDIPET,Thoppran,
+Tagged Correctly,I01025,MADAS,I00906,I00906,,yes,yes,Field Officer,,SIDDIPET,Vantimamidi,
+Tagged Correctly,I01040,PARDHA SARADHI,I00906,I00906,,yes,yes,Field Officer,,SIDDIPET,Siddipet,
+Tagged Correctly,1WZ058,MUNAF FAKIRA SHAIKH,1WZ059,1WZ059,,yes,yes,Field Officer,,Sillod Cp,AANDHARI,
+Tagged Correctly,1WZ393,Prashant Sheshrao Dalvi,1WZ059,1WZ059,,yes,yes,Field Officer,,Sillod Cp,KANNAD,
+Tagged Correctly,1WZ629,Sattar Sandu,1WZ059,1WZ059,,yes,yes,Field Officer,,Sillod Cp,Rajur,
+Tagged Correctly,1WZ632,Rushikesh Pramod,1WZ059,1WZ059,,yes,yes,Field Officer,,Sillod Cp,chincholi,
+Tagged Correctly,1WZ633,Rushikesh Parashram,1WZ059,1WZ059,,yes,yes,Field Officer,,Sillod Cp,KANNAD,
+Tagged Correctly,1WZ634,Akshay Sugdeo,1WZ059,1WZ059,,yes,yes,Field Officer,,Sillod Cp,Bhokardan,
+Tagged Correctly,1WZ794,Dattu Sahebrao,1WZ059,1WZ059,,yes,yes,Field Officer,,Sillod Cp,Shivana,
+Tagged Correctly,1WZ089,Yogesh Kautik More,1WZ052,1WZ052,,yes,yes,Field Officer,,Sillod Seeds,SILLOD,
+Tagged Correctly,1WZ199,Arun Keshavrao Jadhav,1WZ052,1WZ052,,yes,yes,Field Officer,,Sillod Seeds,PHULAMBRI | KHULTHABAD,
+Tagged Correctly,1WZ456,Amol Balasaheb Katare,1WZ052,1WZ052,,yes,yes,Field Officer,,Sillod Seeds,SHIVOOR (MH),
+Tagged Correctly,1WZ617,Vinayak Govindrao,1WZ052,1WZ052,,yes,yes,Field Officer,,Sillod Seeds,Pishor,
+Tagged Correctly,I00620,KAMASANI PURUSHOTHAMA,I00612,I00612,,yes,yes,Field Officer,,SINDHANUR,Turvihal,
+Tagged Correctly,I00624,M BASAVARAJA,I00612,I00612,,yes,yes,Field Officer,,SINDHANUR,Kowtal,
+Tagged Correctly,I00635,NINGAPPA,I00612,I00612,,yes,yes,Field Officer,,SINDHANUR,Mudgal,
+Tagged Correctly,I00639,PRAKASH REDDY,I00612,I00612,,yes,yes,Field Officer,,SINDHANUR,Malkapur,
+Tagged Correctly,I00848,SHARANABASAVI,I00612,I00612,,yes,yes,Field Officer,,SINDHANUR,Gandhi nagar,
+Tagged Correctly,I00960,Mallikarjun,I00612,I00612,,yes,yes,Field Officer,,SINDHANUR,Shindhanur,
+Tagged Correctly,I00973,BASAVANA,I00612,I00612,,yes,yes,Field Officer,,SINDHANUR,Shindhanur,
+Tagged Correctly,1WZ620,Tejas Sanjay,1WZ790,,1WZ790: Field Officer,yes,yes,Field Officer,,Sinnar,SINNAR,
+Tagged Correctly,1WZ799,Shrinath Parmeshwar,1WZ790,,1WZ790: Field Officer,no,,,,Sinnar,SINNAR,
+Tagged Correctly,1WZ026,Balaji Laxman,1WZ017,,1WZ017: Field Officer,yes,yes,Field Officer,,Solapur,Gaudgaonv,
+Tagged Correctly,1WZ029,RAHUL KAILAS AWARE,1WZ017,,1WZ017: Field Officer,yes,yes,Field Officer,,Solapur,MOHOL,
+Tagged Correctly,1WZ599,Kamlakar,1WZ017,,1WZ017: Field Officer,yes,yes,Field Officer,,Solapur,Solapur,
+Tagged Correctly,1WZ621,Firoj,1WZ017,,1WZ017: Field Officer,yes,yes,Field Officer,,Solapur,Kamati,
+Tagged Correctly,I00712,KEESARA RAMESH BABU,I00730,I00730,,yes,yes,Field Officer,,SURYAPET,Kodad,
+Tagged Correctly,I00729,PARANGI MADHU BABU,I00730,I00730,,yes,yes,Field Officer,,SURYAPET,Miryalguda-2,
+Tagged Correctly,I00744,SHAIK MAHABOOB PHASHA,I00730,I00730,,yes,yes,Field Officer,,SURYAPET,Miryalguda-1,
+Tagged Correctly,1WZ221,VIKASH,1WZ143,1WZ143,,yes,yes,Field Officer,,Ujjain,KHACHROD,
+Tagged Correctly,1WZ243,SUNEEL,1WZ143,1WZ143,,yes,yes,Field Officer,1WZ143,Ujjain,SAVER,
+Tagged Correctly,1WZ484,RITESH,1WZ143,1WZ143,,yes,yes,Field Officer,,Ujjain,Dewas,
+Tagged Correctly,1WZ519,Ashwani,1WZ143,1WZ143,,yes,yes,Field Officer,,Ujjain,BADMAGAR,
+Tagged Correctly,1WZ520,Preetam,1WZ143,1WZ143,,yes,yes,Field Officer,,Ujjain,Nagada,
+Tagged Correctly,1WZ677,Bhagwan singh,1WZ143,1WZ143,,yes,yes,Field Officer,,Ujjain,UJJAIN,
+Tagged Correctly,1WZ681,SOURABH,1WZ143,1WZ143,,yes,yes,Field Officer,,Ujjain,TARANA,
+Tagged Correctly,1WZ760,Narendra,1WZ143,1WZ143,,yes,yes,Field Officer,,Ujjain,TARANA,
+Tagged Correctly,1WZ106,Raj,1WZ178,1WZ178,,yes,yes,Field Officer,,Vidisha,GANJBASODA,
+Tagged Correctly,1WZ250,Lokendra Singh Rajpoot,1WZ178,1WZ178,,yes,yes,Field Officer,,Vidisha,RAISEN,
+Tagged Correctly,1WZ753,VISHAL,1WZ178,1WZ178,,yes,yes,Field Officer,,Vidisha,SIRONJ,
+Tagged Correctly,1WZ754,ANKIT,1WZ178,1WZ178,,yes,yes,Field Officer,,Vidisha,VIDISHA,
+Tagged Correctly,1WZ780,VEERENDRA,1WZ178,1WZ178,,yes,no,Field Officer,,Vidisha,LATERI,
+Tagged Correctly,I00665,D MADHUSUDHAN REDDY,I00949,,I00949: Field Officer,yes,yes,Field Officer,,VIKARABAD,Vikarabad,
+Tagged Correctly,I00680,PARVEDA SRIKANTH,I00949,,I00949: Field Officer,yes,yes,Field Officer,,VIKARABAD,Chevella,
+Tagged Correctly,I01039,PRASAD,I00949,,I00949: Field Officer,yes,yes,Field Officer,,VIKARABAD,Shadnagar,
+Tagged Correctly,I00692,AAKULA JAGAN BAABU,I01046,,I01046: missing,yes,yes,Field Officer,,WARANGAL,Warangal,
+Tagged Correctly,I00734,PUNNAM RAVIKUMAR,I01046,,I01046: missing,yes,yes,Field Officer,,WARANGAL,Narsampet,
+Tagged Correctly,I00946,Boda Sharath Babu,I01046,,I01046: missing,yes,yes,Field Officer,,WARANGAL,Kesamudram,
+Tagged Correctly,I01029,SHAIK,I01046,,I01046: missing,yes,yes,Field Officer,,WARANGAL,Mahabubabad,
+Tagged Correctly,I01043,GANESH,I01046,,I01046: missing,yes,yes,Field Officer,,WARANGAL,Warangal,
+Tagged Correctly,1WZ610,Vaibhav bhagvantrao,1WZ370,,1WZ370: Field Officer,yes,yes,Field Officer,1WZ379,Washim,WASHIM,
+Tagged Correctly,1WZ735,Anant Dnyandeo,1WZ370,,1WZ370: Field Officer,yes,yes,Field Officer,,Washim,Mangrulpir,
+Tagged Correctly,1WZ033,DHANANJAY ANANTRAO BHOYAR,"1WZ376,1WZ578","1WZ376,1WZ578",,yes,yes,Field Officer,,Yavatmal,YAVATMAL,Two supervisors on this territory - both stored
+Tagged Correctly,1WZ546,chaitanya sanjay,"1WZ376,1WZ578","1WZ376,1WZ578",,yes,yes,Field Officer,,Yavatmal,YAVATMAL,Two supervisors on this territory - both stored
+Tagged Correctly,1WZ571,Sachin Walmikrao,"1WZ376,1WZ578","1WZ376,1WZ578",,yes,yes,Field Officer,,Yavatmal,YAVATMAL,Two supervisors on this territory - both stored
+Tagged Correctly,1WZ625,Somesh Baburao Dhage,"1WZ376,1WZ578","1WZ376,1WZ578",,yes,yes,Field Officer,,Yavatmal,Ner,Two supervisors on this territory - both stored
+Tagged Correctly,1WZ745,Rakesh Vitthal,"1WZ376,1WZ578","1WZ376,1WZ578",,yes,yes,Field Officer,,Yavatmal,BORI-PATAN(MH),Two supervisors on this territory - both stored
+Tagged Correctly,I00752,AKKAMMAGARI NAGENDRA,I00789,I00789,,yes,yes,Field Officer,,YEMMIGANUR,Kosgi,
+Tagged Correctly,I00761,BOYA ERANNA,I00789,I00789,,yes,yes,Field Officer,,YEMMIGANUR,Yemmiganur-1,
+Tagged Correctly,I00776,GUJJULA GUNTEPPA,I00789,I00789,,yes,yes,Field Officer,,YEMMIGANUR,Pedda kadvuru,
+Tagged Correctly,I00785,KALLAPARI VEERESH,I00789,I00789,,yes,yes,Field Officer,,YEMMIGANUR,Gonigondla,
+Tagged Correctly,I00812,SYED ALTHAF ALI,I00789,I00789,,yes,yes,Field Officer,,YEMMIGANUR,Madhavaram,
+Tagged Correctly,I00953,Kuruva,I00789,I00789,,yes,yes,Field Officer,,YEMMIGANUR,Yemmiganur-1,
+Tagged Correctly,1WZ609,Daulat Pandurang,1WZ036,1WZ036,,yes,yes,Field Officer,1WZ011,Yeola,Lasalgaon,
+Tagged Correctly,1WZ720,Sudarshan Ramrao,1WZ036,1WZ036,,yes,yes,Field Officer,,Yeola,Yeola,
+Not Tagged,BDB004,Vara Lakshmi Kedati,,,,yes,yes,Field Officer,,,,No territory assigned to this FO
+Not Tagged,BDB005,Varada Venkatesh,,,,yes,yes,Field Officer,,,,No territory assigned to this FO
+Not Tagged,BDB006,T RISHI PRIYA,,,,yes,yes,Field Officer,,,,No territory assigned to this FO
+Not Tagged,BDB007,Nossam Charitha,,,,yes,yes,Field Officer,,,,No territory assigned to this FO
+Not Tagged,BDB008,Gantepogu Rajeev,,,,yes,yes,Field Officer,,,,No territory assigned to this FO
+Not Tagged,1WZ816,Deepak Reddy,,,,no,,,,Adilabad,BOATH,No supervisor mapped to this territory
+Not Tagged,1WZ544,Rushesh Hemanth,,,,yes,yes,Field Officer,,Amravati,NANDGAON,No supervisor mapped to this territory
+Not Tagged,1WZ668,Roshan Sureshrao,,,,yes,yes,Field Officer,,Amravati,WARUD,No supervisor mapped to this territory
+Not Tagged,1WZ679,Roshan Sudhakar,,,,yes,yes,Field Officer,,Amravati,AMRAVATI,No supervisor mapped to this territory
+Not Tagged,1WZ076,NEMICHAND PATIDAR,,,,yes,yes,Field Officer,,Bhopal,Astha,No supervisor mapped to this territory
+Not Tagged,1WZ103,Neetish,,,,yes,yes,Field Officer,,Bhopal,Obedullganj,No supervisor mapped to this territory
+Not Tagged,1WZ647,Vedprakash,,,,yes,yes,Field Officer,,Bhopal,JAWAR,No supervisor mapped to this territory
+Not Tagged,1WZ779,Kushwah,,,,yes,yes,Field Officer,,Bhopal,BHOPAL,No supervisor mapped to this territory
+Not Tagged,1WZ804,Kanhaiyalal,,,,no,,,,Bhopal,KALAPIPAL,No supervisor mapped to this territory
+Not Tagged,1WZ805,Deepak,,,,no,,,,Bhopal,Sehore,No supervisor mapped to this territory
+Not Tagged,I00693,AMBATI SOMAIAH,,,,yes,yes,Field Officer,,BHUVANAGIRI,Janagaon,No supervisor mapped to this territory
+Not Tagged,1WZ308,Vaibhav Vasanta Katkhede,,,,yes,yes,Supervisor,,Degloor,,No supervisor mapped to this territory
+Not Tagged,1WZ802,Laxman Shankar,,,,no,,,,Degloor,BILOLI,No supervisor mapped to this territory
+Not Tagged,1WZ810,Kshitij Arunrao,,,,no,,,,Degloor,BILOLI,No supervisor mapped to this territory
+Not Tagged,1WZ818,Rahul,,,,no,,,,Degloor,DEGLUR,No supervisor mapped to this territory
+Not Tagged,1WZ123,Pravin Punjaram Patil,,,,yes,yes,Supervisor,,Dhule,,No supervisor mapped to this territory
+Not Tagged,1WZ146,Pradip Rangrao Patil,,,,yes,yes,Field Officer,,Dhule,shirpur,No supervisor mapped to this territory
+Not Tagged,1WZ658,Pavan,,,,yes,yes,Field Officer,,Dhule,SAKRI,No supervisor mapped to this territory
+Not Tagged,1WZ707,Rakesh,,,,yes,yes,Field Officer,,Dhule,DHULE,No supervisor mapped to this territory
+Not Tagged,1WZ101,Anil Somnath Chillarge,,,,yes,yes,Field Officer,,Latur,Tuljapur/Dharashiv,No supervisor mapped to this territory
+Not Tagged,1WZ226,Rohit Kamalakar Nimbalkar,,,,yes,yes,Supervisor,,Latur,,No supervisor mapped to this territory
+Not Tagged,1WZ817,Shyam Chandrakant,,,,no,,,,Latur,LATUR,No supervisor mapped to this territory
+Not Tagged,I00924,D SRIDHAR,,,,yes,yes,Field Officer,,MAHABUBNAGAR,Kothakota,No supervisor mapped to this territory
+Not Tagged,I00979,Gangadhar Reddy,,,,yes,yes,Field Officer,,MAHABUBNAGAR,GHANPUR,No supervisor mapped to this territory
+Not Tagged,I01013,THARUN KUMAR,,,,yes,yes,Field Officer,,MAHABUBNAGAR,Devarakadra,No supervisor mapped to this territory
+Not Tagged,I01028,SANDEEP,,,,yes,yes,Field Officer,,MAHABUBNAGAR,Makthal,No supervisor mapped to this territory
+Not Tagged,1WZ117,Nitin Dilip Patil,,,,yes,yes,Field Officer,,Nandurbar,NANDURBAR,No supervisor mapped to this territory
+Not Tagged,1WZ320,Yash Rajendra Jadhav,,,,yes,yes,Field Officer,,Nandurbar,PRAKASHA,No supervisor mapped to this territory
+Not Tagged,1WZ114,RAHUL VITTHAL JADHAV,,,,yes,yes,Supervisor,,Niphad,,No supervisor mapped to this territory
+Not Tagged,1WZ703,Jay Sampatrao,,,,yes,yes,Field Officer,,Niphad,Khadak Malegaon,No supervisor mapped to this territory
+Not Tagged,1WZ732,Aditya Bajirao,,,,yes,yes,Field Officer,,Niphad,NIPHAD,No supervisor mapped to this territory
+Not Tagged,1WZ766,Pranav Sahebrao,,,,yes,yes,Field Officer,,Niphad,UGAOM,No supervisor mapped to this territory
+Not Tagged,I00669,GUMMULA SAINATH,,,,yes,yes,Field Officer,,NIZAMABAD,Bhainsa,No supervisor mapped to this territory
+Not Tagged,I00670,JALLA NARESH,,,,yes,yes,Field Officer,,NIZAMABAD,Bodhan,No supervisor mapped to this territory
+Not Tagged,I00674,MALLAVARAPU KOTESHWARA RAO,,,,yes,yes,Field Officer,,NIZAMABAD,Bodhan-1,No supervisor mapped to this territory
+Not Tagged,I00892,HONNAPPA BALARAM,,,,yes,yes,Field Officer,,NIZAMABAD,Nizamabad,No supervisor mapped to this territory
+Not Tagged,I01016,ATMARAM,,,,yes,yes,Field Officer,,NIZAMABAD,Bhanswada,No supervisor mapped to this territory
+Not Tagged,I01041,MAHESH,,,,yes,yes,Field Officer,,NIZAMABAD,Nizamabad,No supervisor mapped to this territory
+Not Tagged,1WZ056,SUBHASH DATTRAO SHINDE,,,,yes,yes,Field Officer,,Parbhani,Bori,No supervisor mapped to this territory
+Not Tagged,1WZ472,Bhushan Ravikant Masurkar,,,,yes,yes,Field Officer,,Ratnagiri,DEVGAD (MH),No supervisor mapped to this territory
+Not Tagged,I00913,ERANI SUNIL,,,,yes,yes,Field Officer,,SANGAREDDY,Zaheerabad,No supervisor mapped to this territory
+Not Tagged,I00948,GEESA KARUNAKAR,,,,yes,yes,Field Officer,,SANGAREDDY,Medhak,No supervisor mapped to this territory
+Not Tagged,I01026,DARAM,,,,yes,yes,Field Officer,,SANGAREDDY,SADASHIVAPET,No supervisor mapped to this territory
+Not Tagged,1WZ776,Shikandar Mujawar,,,,yes,yes,Field Officer,,Sangli,Manerajuri,No supervisor mapped to this territory
+Not Tagged,1WZ777,Prabhakar Balavant,,,,yes,yes,Field Officer,,Sangli,,No supervisor mapped to this territory
+Not Tagged,1WZ783,Anilkumar Ananda,,,,no,,,,Sangli,Manerajuri,No supervisor mapped to this territory
+Not Tagged,1WZ054,ANIL GANGARAM KAMBALE,,,,yes,yes,Field Officer,,Wardha,DEOLI,No supervisor mapped to this territory
+Not Tagged,1WZ676,Harshal,,,,yes,yes,Field Officer,,Wardha,PULGAO,No supervisor mapped to this territory
+Not Tagged,1WZ747,Surendra,,,,yes,yes,Field Officer,,Wardha,KARANJA,No supervisor mapped to this territory
+Not Tagged,1WZ023,Sagar Sahebrao Vaidya,,,,yes,yes,Field Officer,,Yeola F&V,Yeola,No supervisor mapped to this territory
+Inactive - Not Touched,1WZ011,RAMDAS BABASAHEB BARGAJE,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ020,SUJIT CHANDRASEN DHAKANE,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ032,DEEPAK SINGH,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ035,Sharvan Kumar,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ048,NIVRITI BHIMRAV LAD,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ051,SURESH NAMDEVRAO MANE,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ062,JAY KUMAR DEHARIYA,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ078,PAVAN KUMAR,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ087,Shahajahan Babulal Mujawar,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ109,Nirmal Nagar,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ112,Amol lakshamanrao Raut,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ113,Roshan Sureshrao Thakre,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ125,Kshitij Arunrao Dhivar,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ131,Kokane Shubham Chatrgun,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ135,Dipesh Pancheshwar,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ139,Pavan Vishnu Chavhan,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ140,Ashwin Khushal Chavhan,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ142,Pravin Vasant Javir,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ144,SHUBHAM,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ150,VASUDEV BACHHAR,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ152,Sunil Kumar Patel,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ159,Akash,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ166,Gunvanta Anil Mirge,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ171,Sushant Jagdish Deshmukh,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ175,RAJENDRA,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ176,Suraj,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ177,Vinod Rameshwar Dongre,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ184,Ritesh Katre,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ185,NEPAL SHRIKRUSHNA GABHANE,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ188,Rushikesh Maruti Jadhav,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ203,Nilesh Ashok Cheke,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ205,Badri Shivaji Sargad,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ206,Om Babanrao Narwade,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ207,Komal Dhanraj Mahajan,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ209,Devendra,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ212,Rajdeep,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ216,Yogesh Suresh Dhondge,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ217,Bhoopendra Singh,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ219,Nandu Laxman Bombilwar,,,,yes,yes,Field Officer,1WZ161,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ220,Swapnil Bhausaheb Bachhav,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ225,Rushikesh Arun Jadhav,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ232,Lalit Paradkar,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ234,Saransh,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ237,Pankaj,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ239,Khadse Ashish,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ244,Devendra Puri Goswami,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ247,Abhay Babarao Gandrod,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ248,Umesh Dnyaneshwar Savale,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ251,Gorakh Sopan Kotkar,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ252,Tejas Kailas Aher,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ256,Ankit Sharma,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ257,Sanket Mohanrao Kharode,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ259,Sanket Sureshrao Burghate,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ262,Ashishkumar Radheshyam Yele,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ263,Sunil Madan Jaybhaye,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ270,Prasad Namdev Gade,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ275,Puneet Dhurve,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ276,Kalyan Mahadu Shirsath,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ278,Ajay Dagdu Mane,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ280,Vimal Pantone,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ281,Ashish Pitambar Thakare,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ287,Rohit Dahare,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ288,Sandeep Thakur,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ295,Pradeep Hari Varade,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ298,Madan Vilas Theng,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ299,Deep Bandu Khade,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ304,Manish Patidar,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ310,Ramrao Shivaji Jadhav,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ314,Avinash Vishnu Jadhav,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ316,Shivam Patel,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ318,Rushikesh Chandrakant Iratkar,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ321,Wadekar Rohan Gangadhar,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ325,Shyam Singh Rajput,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ327,Om Namdev Gawali,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ328,Giridhar Sarangdhar Shinde,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ329,Anuj Sanodiya,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ330,Yash Naresh Badwaik,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ331,Krishna Gorakhnath Pacharane,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ333,Prem Vishal Bhonde,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ334,Sahil Shantaram Morey,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ335,Narendra Sharma,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ338,Bhagyesh Dinkar Patil,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ340,Anand Parmar,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ341,Shridhar Abhimanyu Pulate,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ343,Gaddam Madhava Reddy,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ345,Arun Patel,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ348,Badala Deepak Reddy,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ350,Vikas Rathod,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ352,Nitesh Kumar,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ353,Nirbhay Dangi,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ354,Aditya Sahu,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ356,Arpit Acharya,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ358,Santosh Mohan Shelake,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ363,Vipin Tyagi,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ364,Sudeep Biswas,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ366,Kadam Krushna Ganeshrao,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ367,Satish,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ369,Hedav Saikumar,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ374,Shreekant Santosh Saste,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ378,Harshal Sanjay Bagul,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ382,Prashant Janardhanrao Jayade,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ383,Shrinivas Mahadev Yelgate,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ384,Chandrvijay Singh Rajpoot,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ390,Irshad Babbu Kureshi,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ392,Vedant Mohan Dhole,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ395,Bezawada Lakshmi Narasimha Satya Eshwar,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ396,Sarang Baban More,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ398,Amol Manjabapu Kalamkar,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ401,Vedant Anil Raut,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ402,Sandeep Singh,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ408,Tulshidas Ganpat Gurnule,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ413,Revanath Vishnu Holge,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ425,Anant Manoj Jadhav,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ439,Arun Bairagi,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ448,Aditya Prakash Patil,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ450,Ashutosh Chourasia,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ454,Ajay Kumar Kurmi,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ459,Hariom Patidar,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ460,Rushikesh Manohar Awghate,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ462,Amol Bhimrao Khot,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ464,Saurabh Vijay Bramhankar,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ465,Shyam Chandrakant Giri,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ468,Abhishek Patsariya,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ470,Vishal Jayraj Dhole,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ471,Manish Satyadev Bhad,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ473,Ramchandra Vinayak Kamat Adarkar,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ476,Suyash Ganesh Gunjal,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ482,YOGESH,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ485,Abhinav,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ491,Nirmal,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ492,Pushpendra,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ495,Srikanth,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ496,Kshitij,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ497,Vishal,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ499,Seemantsingh,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ500,Aniket,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ501,Yogesh Digole,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ504,Ankit,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ505,Anil Kumar,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ507,Atul Kumar,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ508,Shyam,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ510,Abhishek,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ511,Sanjay Kumar,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ513,Rupesh Lalaso,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ514,Sumit Shivaji,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ518,Mahesh Kisan,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ521,Bhushan Subhashrao,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ522,Gaurav Kishor,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ528,Anuj Sanjayrao,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ529,Gyanendra pratap,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ530,Devendra,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ531,Pawan Sudhakar,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ533,Gulab Chand,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ536,Ajay Bhagwan,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ542,Pankaj Manohar,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ545,Indra,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ548,Mitilesh Anil,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ549,Harish,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ550,Shubham Ganesh,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ552,Pankaj Rana,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ553,Krishna Kumar,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ558,Bhupesh Purushottam,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ562,Abhishek,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ564,Mohit,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ569,Kartik Vikas,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ570,Ritik Vitthalsingh,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ572,Prajay Prabhakarrao,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ573,Tejas Umeshrao,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ574,Tushar Naresh Aswale,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ576,Devidas Sunilrao,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ580,Vaibhav Navnath,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ581,Ravi Baburao,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ585,Yogesh Balkrushna,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ589,Kundlik Suresh,,,,yes,yes,Field Officer,1WZ057,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ590,Shivshankar Bharatappa,,,,yes,yes,Field Officer,1WZ057,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ591,Gaurav Pankaj,,,,yes,yes,Field Officer,1WZ011,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ592,SHAIKH MOHAMMED,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ594,Nandkumar Maroti,,,,yes,yes,Field Officer,1WZ303,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ598,Suraj Shivanand,,,,yes,yes,Field Officer,1WZ303,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ604,Shivshankar Raghunath,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ608,Shankar Gangadhar,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ611,Prashant devidas,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ613,Rahul Sanjay,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ614,Vinod Sugdeo,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ615,Prathmesh,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ619,Amit Gendlal,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ622,Ajit Subhash,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ623,Sudarshan Santosh,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ627,Vaghvendra,,,,yes,yes,Field Officer,1WZ072,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ630,Tejas Prabhakar,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ631,Purushottam Janardan,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ635,Rushikesh Ravindra,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ636,Vishwanath Jadhav,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ637,Shrikant Rajabhau,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ638,Prajwal Dipak,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ639,Abhishek,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ640,Mathpati Sainathbaba,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ641,Shantanu haribhau,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ642,SACHIN DINESH,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ646,Vijay,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ651,Dheeraj Prasad,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ652,Anmol,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ655,Vivek Ganesh,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ657,Akash Ruprav,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ659,Abhishek,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ662,Jayesh kishor,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ663,Yash,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ665,Vikas Shivaji,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ666,saikumar,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ667,Ranjit Vinodrao,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ669,Praveen kumar,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ671,Sachin,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ672,Ajay,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ673,Gopal Prakash,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ674,Manoj Rajkumar sing,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ682,Sumit Kailas,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ684,Shreekant Thakur,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ685,Sarang Shinde,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ686,Srikanth,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ687,Sinde,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ688,Akshaykumar Namdev,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ690,Pratham Vijay,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ692,Santosh Tejrao,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ693,Gourav,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ694,Ashivni,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ695,Rohan Ganesh,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ697,Ramesh Pandurang,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ704,Rohit Santosh,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ705,Amol Pundalikrao,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ706,Vinayak,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ708,Shubham Santosh,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ709,Pradyum Pramod,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ710,Samir Jagdish,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ712,SONU,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ713,Ashok,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ717,Sachin,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ726,AKASH BABANRAO,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ727,ANKIT SANJAY,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ728,Prathmesh Sanjay,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ731,Atul Arjunrao,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ743,Bhavesh Ravindra,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ746,Sandip,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ750,Chandrakant,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ752,Prashant,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ756,Gade Shyam,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ759,Ayush,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ764,Anant Gulabrao,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ768,Yogesh Dnyaneshwar,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ771,Satish Sahebrao,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ781,Niranjan Chandrakant,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ782,Vishal,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ785,Pratap,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ798,Sagar,,,,no,,,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,1WZ815,Nandu Laxman,,,,no,,,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,BDB001,Jaggari Yadhagiri,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,BDB002,Akula Alok Kumar,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00590,KOBRAGADE NAGARAJU,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00591,AGGE NARESH,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00592,JATANGI GANESH,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00593,PAGADALA NAGARAJU,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00594,PULLA RAVI KUMAR,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00597,BOBBILI RAVI,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00600,NANABALA RAJASHEKHAR,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00606,Basavaraj,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00611,CHANDRASHEKAR,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00622,KOTRAYYA,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00634,NAGARAJA K,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00637,PAMPAPATHI,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00642,RAGHVENDRA ILLUR,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00644,SANGAMESH,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00646,SIDDALINGAPPA PATIL,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00652,VIRUPAKSHAPPA,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00664,CHATAMONI SHIVA KRISHNA,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00667,DEVATHI RAJANNA,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00668,E YELLASWAMY,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00673,KOYYALA SUMAN GOUD,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00681,PASHAM RAGHU,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00685,SUTARI VAMSHI KRISHNA,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00691,AADIMALLA NAVEEN,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00696,BANOTH ARJUN,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00703,BODDUPALLI SAIDULU,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00705,BOLLA SAIDULU,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00706,GARE KUMARASWAMY,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00710,KAGITHALA SANDEEP,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00714,KONDA MIDI SAIDAIAH,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00716,LODANGI NARASAIAH,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00718,MADA SATHISH,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00723,NAGUNURI SHIVA KUMAR,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00737,RAMAVATH SAGAR,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00738,RATHIPELLI SAIKUMAR,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00742,SHAIK ABDUL RAJAK,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00749,VENKATREDDY NALLU,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00757,BASAPURAM NAGARJUNA,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00764,C PARUSU RAMUDU,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00772,Kalyan,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00773,GAJULA LAKSHMI NARASAIAH,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00774,GOLLA RAMANNA,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00782,K LAKSHMI NARSIMHA,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00786,KOMMU NARASIMHULU,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00791,Khaja Saheb,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00797,MOLAKA VENKATA KARTHIK YADAV,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00800,NAASARI VENKATA RAMANA,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00806,SALIPELA VIJAYA BHASKAR REDDY,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00808,SHAIK BITCHUKATTULA DASTAGIRI BASHA,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00810,SRINIVASULU TOTELLA,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00813,T DARSHELLY,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00819,VADDE SREENIVASULU,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00825,Babu Mohan Goud,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00832,SHAIK ASIF JANI,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00836,DANDU ASHOK KUMAR,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00837,UDUMULA RAMANA REDDY,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00842,MAHANTESH,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00843,SAIDAM SRAVAN KUMAR,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00847,BASAVARAJ,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00852,KUMMARI JESHWANTH,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00855,G KISTANNA GARI ANIL KUMAR,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00858,UDUTHA SWAMY,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00859,RAMAVATH VISHNU VARDHAN,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00869,BOLLA BALA MOHAN,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00870,UMMADI LAKSHMI REDDY,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00876,JINKALA SIVA KRISHNA,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00877,MANJUNATHA K,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00880,SHIVASHANKARA,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00881,D MOUNESHWARA,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00884,CHINNAOLUKONU GARI BHARATH KUMAR REDDY,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00885,KATLAGANTI PHANINDRA,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00888,BHUKYA BABURAO,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00890,MERAVATH VENKATARAM,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00895,KODIDALA DASTHAGIRI,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00900,MOOTHA VINAY,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00903,PIPPERA NAVEEN,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00905,KOTHAKONDA SHARATH,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00910,AAVULA VEERA PRASAD,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00911,TEKI NARESH BABU,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00916,Kummari Ramachandhrudu,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00921,ASHEELA AJAY KUMAR,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00923,GUDAVALLI TANUJ VENKATA SATYANARAYANA,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00925,BAMAN RAVINDHAR,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00926,JONNAKUTI SATHWIK,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00927,MACHARLA SRIKANTH,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00928,JALA PRASAD,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00929,BODDI REDDY MADHUKAR REDDY,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00932,KASHETTI PRASHANTH,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00935,THALLAPALLI SAILU,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00936,ERELLY THIRUPATHI,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00938,RAVANA NAGAVASU,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00939,D GANESH,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00941,RAVI PRASAD,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00942,G VAMSHI,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00943,JALLI RAJA SRIDHAR KUMAR,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00944,Umakant,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00945,Mahipal Reddy,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00951,Vamshi,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00952,Shaik,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00963,Manohar Reddy,,,,yes,yes,Field Officer,I00775,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00970,Pinnamani,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00974,Nageswara Rao,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00975,Swamy,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00976,Hemanth,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00977,Lingayya,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00980,RAMADAS,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00981,MOHIN PASHA,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00983,Hanmansingh,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00984,MAHESH,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00985,DHANUJAY KANTH,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00987,SAIDULU,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00988,Vishnu,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00989,Subbanna,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00992,STALANSTEEN,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00994,sandeep,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00996,mahipal reddy,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00997,Ayil yogeswar,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I00998,Venu Gopal,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I01001,VINOD,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I01002,ANJANEYULU,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I01004,VIKEEN,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I01005,sagar,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I01007,SAIDA,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I01008,Anwar,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I01009,Nagaraju,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I01010,SIVA KUMAR,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I01011,Raghavendra Reddy,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I01014,PRANAY KUMAR,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I01015,NAVEEN,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I01019,MAHAMMAD RAFI,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I01020,CHANDRASHEKAR,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I01021,NUMULA,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I01023,KALAMCHERLA,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I01024,BATHINI,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I01027,MARTHI,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I01030,BAKKA,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I01038,ABHINAYY,,,,yes,yes,Field Officer,,,,NOT TOUCHED - no change made
+Inactive - Not Touched,I011,Raghavendra Reddy,,,,yes,no,Field Officer,,,,NOT TOUCHED - no change made

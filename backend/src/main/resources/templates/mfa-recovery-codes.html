@@ -3,12 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Recovery codes | Organization Identity</title>
+    <title>Recovery codes | I2V Orbit</title>
+    <link rel="icon" type="image/png" th:href="@{/i2v-logo.png}">
     <link rel="stylesheet" th:href="@{/css/sso.css}">
 </head>
 <body>
 <main class="page">
     <section class="card">
+        <div class="auth-brand" aria-label="I2V Orbit">
+            <img class="auth-brand-i2v" th:src="@{/i2v-logo.png}" alt="I2V" width="58" height="44">
+            <span class="auth-brand-divider" aria-hidden="true"></span>
+            <span class="auth-brand-copy">
+                <span class="auth-brand-name">Orbit</span>
+                <span class="auth-brand-sub">Field Operations Platform</span>
+            </span>
+        </div>
+
         <h1>Two-factor authentication is enabled</h1>
         <p class="muted">
             Store these recovery codes in a secure place. Each code can be used once, and the

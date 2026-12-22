@@ -8,6 +8,7 @@ import {
   Search,
 } from 'lucide-react'
 import { DATE_PRESETS } from '../../data/activities'
+import { usePresence } from '../../hooks/usePresence'
 
 /* ------------------------------------------------------------------ */
 /* Searchable multi-select (Brands / Crops / Activity types)           */
@@ -23,6 +24,7 @@ export function MultiSelect({
   searchPlaceholder,
 }) {
   const [open, setOpen] = useState(false)
+  const presence = usePresence(open, 150)
   const [query, setQuery] = useState('')
   const containerRef = useRef(null)
 
@@ -85,8 +87,11 @@ export function MultiSelect({
         {open ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
       </button>
 
-      {open && (
-        <div className="act-dropdown-panel" role="listbox">
+      {presence.mounted && (
+        <div
+          className={`act-dropdown-panel ${presence.closing ? 'is-closing' : ''}`}
+          role="listbox"
+        >
           <label className="act-dropdown-search">
             <Search size={14} />
             <input
@@ -159,6 +164,7 @@ function buildGeoTree(rows) {
 
 function GeoFilter({ geo, onChange, rows }) {
   const [open, setOpen] = useState(false)
+  const presence = usePresence(open, 150)
   const containerRef = useRef(null)
 
   useEffect(() => {
@@ -211,8 +217,12 @@ function GeoFilter({ geo, onChange, rows }) {
         {open ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
       </button>
 
-      {open && (
-        <div className="act-geo-panel" role="dialog" aria-label="Filter by geography">
+      {presence.mounted && (
+        <div
+          className={`act-geo-panel ${presence.closing ? 'is-closing' : ''}`}
+          role="dialog"
+          aria-label="Filter by geography"
+        >
           <span className="act-geo-title">Filter by geography</span>
           <div className="act-geo-grid">
             <label>

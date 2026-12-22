@@ -1,0 +1,44 @@
+/* ==========================================================================
+   I2V Orbit — Unified section title / eyebrow color
+   Section labels and eyebrows use the standard primary title color across
+   every module and theme. Red stays reserved for actions, active navigation,
+   active tabs, links, focus rings and semantic status accents.
+   ========================================================================== */
+
+:root .eyebrow,
+:root .home-kicker,
+:root .home-section-kicker,
+:root .expense-kicker,
+:root .expense-panel-kicker,
+:root .demo-section-kicker,
+:root .mapv-eyebrow,
+:root .login-kicker,
+:root .admin-panel-kicker,
+:root .catalog-panel-kicker,
+:root .spend-eyebrow,
+:root .adv-kicker,
+:root .adv-eyebrow,
+:root .adv-scope-label,
+:root .about-orbit-kicker {
+  color: var(--ink) !important;
+}
+
+/* Keep Advances headings and their values readable in every theme. */
+.app-shell .adv-page h1,
+.app-shell .adv-page h2,
+.app-shell .adv-page h3,
+.app-shell .adv-page .adv-scope-card strong,
+.app-shell .adv-page .adv-event-cell strong,
+.app-shell .adv-page .adv-fot-cell strong,
+.app-shell .adv-page .adv-money-cell strong,
+.app-shell .adv-page .adv-date-cell {
+  color: var(--ink);
+}
+
+.app-shell .adv-page .adv-scope-card small,
+.app-shell .adv-page .adv-event-cell small,
+.app-shell .adv-page .adv-fot-cell small,
+.app-shell .adv-page .adv-date-cell small,
+.app-shell .adv-page .adv-money-cell small {
+  color: var(--muted);
+}

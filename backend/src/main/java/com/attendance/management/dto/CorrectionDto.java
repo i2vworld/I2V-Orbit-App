@@ -13,6 +13,8 @@ public record CorrectionDto(
         LocalDate correctionDate,
         String approvedByName,
         String approvedById,
-        String status
+        String status,
+        LocalDate createdDate,
+        String sortAt
 ) {
 }

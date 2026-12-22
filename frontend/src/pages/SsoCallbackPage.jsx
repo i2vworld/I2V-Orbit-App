@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
+import { AlertCircle, ArrowRight, Shield } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { authApi } from '../api/client'
 import { saveAuthSession } from '../auth/session'
 import { clearSsoPending, readSsoCallback } from '../auth/sso'
+import LoginShell from '../components/LoginShell'
 
 export default function SsoCallbackPage() {
   const started = useRef(false)
@@ -11,12 +13,13 @@ export default function SsoCallbackPage() {
   useEffect(() => {
     if (started.current) return
     started.current = true
+    document.title = 'Signing in | I2V Orbit'
 
     const callback = readSsoCallback()
     if (callback.error) {
       clearSsoPending()
       setError(
-        callback.errorDescription || 'GroundOps SSO did not authorize this sign-in.',
+        callback.errorDescription || 'I2V Orbit SSO did not authorize this sign-in.',
       )
       return
     }
@@ -51,41 +54,48 @@ export default function SsoCallbackPage() {
       })
       .catch((err) => {
         clearSsoPending()
-        setError(err?.message || 'GroundOps SSO sign-in could not be completed.')
+        setError(err?.message || 'I2V Orbit SSO sign-in could not be completed.')
       })
   }, [])
 
   return (
-    <div className="login-page">
-      <div className="login-background" aria-hidden="true" />
-      <main className="login-card" aria-labelledby="sso-callback-title">
-        <div className="login-lockup" aria-label="i2v GroundOps">
-          <img src="/i2v-logo.png" alt="i2v" />
-          <span className="login-lockup-divider" aria-hidden="true" />
-          <span className="login-lockup-title">GroundOps</span>
+    <LoginShell labelledBy="sso-callback-title">
+      <div className="login-heading">
+        <span className="login-kicker">I2V ORBIT</span>
+        <h1 id="sso-callback-title">
+          {error ? 'Sign-in failed' : 'Completing sign-in'}
+        </h1>
+        <p className="login-subtitle">
+          {error
+            ? 'I2V Orbit SSO could not complete the sign-in.'
+            : 'Please wait while we connect your I2V Orbit session.'}
+        </p>
+      </div>
+
+      {error ? (
+        <>
+          <div className="login-callback-error login-alert" role="alert" aria-live="polite">
+            <AlertCircle size={17} aria-hidden="true" />
+            <span>{error}</span>
+          </div>
+          <Link className="login-button login-button-admin" to="/login">
+            <span>Return to sign in</span>
+            <ArrowRight size={17} aria-hidden="true" />
+          </Link>
+        </>
+      ) : (
+        <div className="login-sso-loading" role="status" aria-live="polite">
+          <span className="login-sso-spinner" aria-hidden="true" />
+          <span>Connecting your I2V Orbit session…</span>
         </div>
-        <div className="login-heading">
-          <span className="login-kicker">FIELD OPERATIONS PLATFORM</span>
-          <h1 id="sso-callback-title">
-            {error ? 'Sign-in failed' : 'Completing sign-in'}
-          </h1>
-          <p className="login-subtitle">
-            {error
-              ? 'GroundOps SSO could not complete the sign-in.'
-              : 'Please wait while we connect your GroundOps session.'}
-          </p>
-        </div>
-        {error ? (
-          <>
-            <p className="login-callback-error" role="alert" aria-live="polite">
-              {error}
-            </p>
-            <Link className="login-button login-button-secondary" to="/login">
-              Return to sign in
-            </Link>
-          </>
-        ) : null}
-      </main>
-    </div>
+      )}
+
+      <p className="login-security-note">
+        <Shield size={16} aria-hidden="true" />
+        <span>
+          Employee access uses I2V Orbit SSO. The Admin form is for administrators only.
+        </span>
+      </p>
+    </LoginShell>
   )
 }

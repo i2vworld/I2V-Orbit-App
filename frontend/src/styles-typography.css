@@ -1,0 +1,1556 @@
+/* ==========================================================================
+   I2V Orbit — Global Typography Standards
+   --------------------------------------------------------------------------
+   Single final typography layer for both I2V Light and I2V Midnight Graphite.
+   Owns font families, scale, weights, line heights, letter spacing and
+   responsive typography only. Does not change colors, layout, routes, APIs or
+   business logic. Documentation: docs/typography/*.md
+   ========================================================================== */
+
+:root {
+  --font-family-primary: 'Inter Variable', 'Inter', 'Segoe UI', Arial, sans-serif;
+  --font-family-mono: 'Cascadia Code', 'Consolas', 'SFMono-Regular', monospace;
+
+  --font-size-2xs: 11px;
+  --font-size-xs: 12px;
+  --font-size-sm: 13px;
+  --font-size-base: 14px;
+  --font-size-md: 15px;
+  --font-size-lg: 16px;
+  --font-size-xl: 20px;
+  --font-size-2xl: 24px;
+  --font-size-3xl: 32px;
+  --font-size-display: clamp(36px, 4.45vw, 64px);
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --line-height-tight: 1.15;
+  --line-height-heading: 1.2;
+  --line-height-snug: 1.3;
+  --line-height-ui: 1.4;
+  --line-height-normal: 1.45;
+  --line-height-body: 1.5;
+  --line-height-relaxed: 1.55;
+
+  --letter-spacing-tight: -0.025em;
+  --letter-spacing-snug: -0.015em;
+  --letter-spacing-body: -0.002em;
+  --letter-spacing-normal: 0em;
+  --letter-spacing-label: 0.01em;
+  --letter-spacing-overline: 0.08em;
+
+  /* Keep existing component aliases mapped to the standardized families. */
+  --font: var(--font-family-primary);
+  --mono: var(--font-family-mono);
+}
+
+/* --------------------------------------------------------------------------
+   Base font rendering
+   -------------------------------------------------------------------------- */
+
+html, body {
+  font-family: var(--font-family-primary) !important;
+}
+
+:root body {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  letter-spacing: var(--letter-spacing-body);
+  text-rendering: optimizeLegibility;
+}
+
+:root button,
+:root input,
+:root select,
+:root textarea,
+:root optgroup {
+  font-family: var(--font-family-primary) !important;
+}
+
+:root code,
+:root pre,
+:root kbd,
+:root samp,
+:root .adv-code,
+:root .expense-transaction-id,
+:root .expense-detail-grid > div strong.is-mono {
+  font-family: var(--font-family-mono) !important;
+}
+
+:root strong,
+:root b {
+  font-weight: var(--font-weight-semibold) !important;
+}
+
+/* --------------------------------------------------------------------------
+   H1 — Page titles
+   -------------------------------------------------------------------------- */
+
+:root .page-header h1, :root .dash-welcome h1, :root .expense-head h1, :root .home-hero-copy h1, :root .demo-hero-copy h1, :root .expense-ops-heading h1, :root .supplies-title-wrap h1, :root .adv-page-head-copy h1, :root .adv-form-top h1, :root .adv-detail-hero h1 {
+  font-family: var(--font-family-primary) !important;
+  font-size: var(--font-size-3xl) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: var(--line-height-heading) !important;
+  letter-spacing: var(--letter-spacing-tight) !important;
+}
+
+/* H2 — Queue / page-section headings */
+:root .queue-title-row h2 {
+  font-family: var(--font-family-primary) !important;
+  font-size: var(--font-size-2xl) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.25 !important;
+  letter-spacing: -0.02em !important;
+}
+
+/* H3 — Panel / section headings */
+:root .night-halt-title-row h2, :root .scope-prompt-copy h2, :root .admin-users-title h2, :root .directory-title h2, :root .expense-panel h2, :root .expense-ops-panel h2, :root .expense-cash-position-panel h2, :root .demo-section-heading h2, :root .home-section-heading h2, :root .placeholder-copy h2 {
+  font-family: var(--font-family-primary) !important;
+  font-size: var(--font-size-xl) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: var(--line-height-snug) !important;
+  letter-spacing: var(--letter-spacing-snug) !important;
+}
+
+/* Card / subsection headings */
+:root .dash-card-title, :root .home-module-card h3, :root .adv-card-head h2, :root .adv-table-head h2, :root .adv-card h2, :root .adv-prompt-card h2, :root .adv-section-head h2, :root .adv-payment-top h3, :root .demo-panel-title, :root .filter-card-header h2, :root .hierarchy-header h2, :root .records-header h2, :root .territories-header h2, :root .all-emp-header h2 {
+  font-family: var(--font-family-primary) !important;
+  font-size: var(--font-size-lg) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: var(--line-height-snug) !important;
+  letter-spacing: var(--letter-spacing-snug) !important;
+}
+
+/* Modal headings */
+:root .record-modal-header h2, :root .record-modal h2, :root .catalog-modal-title, :root .admin-form-header h2, :root .supplies-modal-head h2, :root .map-modal-head h2, :root .adv-modal-head h2, :root .night-halt-confirm-header h2, :root .leave-detail-modal h2, :root .other-employees-modal h2, :root .spend-title h1 {
+  font-family: var(--font-family-primary) !important;
+  font-size: 18px !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: var(--line-height-snug) !important;
+  letter-spacing: var(--letter-spacing-snug) !important;
+}
+
+:root .adv-modal-section h3 {
+  font-size: var(--font-size-base) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.35 !important;
+  letter-spacing: -0.01em !important;
+}
+
+/* Placeholder, 404 and access-denied headers */
+:root .not-found h1 {
+  font-family: var(--font-family-primary) !important;
+  font-size: 28px !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.25 !important;
+  letter-spacing: var(--letter-spacing-tight) !important;
+}
+
+:root .not-found h2 {
+  font-size: var(--font-size-2xl) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.25 !important;
+  letter-spacing: -0.02em !important;
+}
+
+:root .not-found-code {
+  font-size: 100px !important;
+  font-weight: var(--font-weight-bold) !important;
+  line-height: 1 !important;
+  letter-spacing: -0.06em !important;
+}
+
+/* Login brand display heading */
+:root .login-welcome-copy h1, :root .login-page .login-card h1 {
+  font-family: var(--font-family-primary) !important;
+  font-size: var(--font-size-display) !important;
+  font-weight: var(--font-weight-bold) !important;
+  line-height: 1.02 !important;
+  letter-spacing: -0.052em !important;
+}
+
+:root .login-page .login-card h1 {
+  font-size: 36px !important;
+  letter-spacing: -0.04em !important;
+}
+
+/* --------------------------------------------------------------------------
+   Descriptions, leads and secondary copy
+   -------------------------------------------------------------------------- */
+
+:root .page-header p, :root .expense-head p, :root .demo-hero-copy p, :root .expense-ops-heading p, :root .home-hero-copy > p, :root .supplies-title-wrap p, :root .adv-page-head-copy p, :root .adv-form-top p {
+  font-size: var(--font-size-base) !important;
+  font-weight: var(--font-weight-regular) !important;
+  line-height: var(--line-height-relaxed) !important;
+  letter-spacing: var(--letter-spacing-body) !important;
+}
+
+:root .login-welcome-copy p {
+  font-size: var(--font-size-lg) !important;
+  font-weight: var(--font-weight-regular) !important;
+  line-height: var(--line-height-relaxed) !important;
+  letter-spacing: var(--letter-spacing-body) !important;
+}
+
+:root .dash-card-subtitle,
+:root .queue-heading > p,
+:root .filter-card-header p,
+:root .expense-panel p,
+:root .demo-panel-body,
+:root .adv-section-head p,
+:root .home-module-card > p,
+:root .home-section-note,
+:root .empty-state p,
+:root .error-state p,
+:root .not-found p {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-regular) !important;
+  line-height: var(--line-height-body) !important;
+  letter-spacing: var(--letter-spacing-body) !important;
+}
+
+:root .adv-muted-note,
+:root .adv-aside-note,
+:root .adv-next-steps,
+:root .adv-checklist li,
+:root .adv-field-hint,
+:root .adv-status-note,
+:root .adv-page-note,
+:root .adv-table-foot,
+:root .table-caption,
+:root .dash-table-note,
+:root .table-note,
+:root .pagination-summary,
+:root .spend-range,
+:root .spend-empty,
+:root .spend-sim-foot,
+:root .home-stat-note,
+:root .home-data-note p,
+:root .home-section-note,
+:root .dash-updated,
+:root .dash-breakdown-foot,
+:root .helper-text,
+:root .form-hint,
+:root .field-hint,
+:root .login-security-note,
+:root .login-subtitle,
+:root .supplies-modal-foot span {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-regular) !important;
+  line-height: var(--line-height-normal) !important;
+  letter-spacing: var(--letter-spacing-body) !important;
+}
+
+:root .pagination-summary strong,
+:root .adv-page-note strong {
+  font-weight: var(--font-weight-semibold) !important;
+}
+
+:root .expense-kpi-note,
+:root .expense-kpi-foot,
+:root .expense-cash-footnote,
+:root .expense-cash-equation > div small,
+:root .expense-workspace-range-display em,
+:root .metric-hint,
+:root .demo-kpi small,
+:root .demo-control-label,
+:root .custom-range-error,
+:root .expense-range-error {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-regular) !important;
+  line-height: var(--line-height-normal) !important;
+  letter-spacing: var(--letter-spacing-body) !important;
+}
+
+:root .expense-kpi-foot {
+  font-weight: var(--font-weight-medium) !important;
+}
+
+:root .field-error,
+:root .form-error,
+:root .adv-inline-error,
+:root .supplies-form-error,
+:root .login-field-error,
+:root .input-error {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-medium) !important;
+  line-height: var(--line-height-ui) !important;
+  letter-spacing: var(--letter-spacing-body) !important;
+}
+
+:root .adv-alert,
+:root .expense-range-error,
+:root .login-alert,
+:root .error-state .state-copy strong {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-medium) !important;
+  line-height: var(--line-height-normal) !important;
+}
+
+:root .empty-state strong,
+:root .empty-state h2,
+:root .empty-state h3,
+:root .error-state h3,
+:root .error-state strong,
+:root .dash-chart-tooltip-date {
+  font-size: var(--font-size-lg) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: var(--line-height-snug) !important;
+  letter-spacing: var(--letter-spacing-snug) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Overlines, eyebrows and uppercase labels
+   -------------------------------------------------------------------------- */
+
+:root .eyebrow, :root .page-header .eyebrow, :root .dash-eyebrow, :root .home-kicker, :root .home-section-kicker, :root .expense-kicker, :root .expense-panel-kicker, :root .demo-section-kicker, :root .mapv-eyebrow, :root .admin-panel-kicker, :root .catalog-panel-kicker, :root .catalog-modal-kicker, :root .supplies-modal-kicker, :root .adv-kicker, :root .adv-eyebrow, :root .login-kicker, :root .login-page .login-kicker, :root .profile-menu-section-label, :root .sidebar-section-label {
+  font-size: var(--font-size-2xs) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: var(--line-height-ui) !important;
+  letter-spacing: var(--letter-spacing-overline) !important;
+  text-transform: uppercase;
+}
+
+/* --------------------------------------------------------------------------
+   Shell: sidebar, topbar, search, notifications, profile, footer
+   -------------------------------------------------------------------------- */
+
+:root .brand-copy strong, :root .topbar-brand strong {
+  font-size: var(--font-size-lg) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1 !important;
+  letter-spacing: -0.025em !important;
+}
+
+:root .nav-link,
+:root .sidebar-nav .nav-link span {
+  font-size: var(--font-size-base) !important;
+  font-weight: var(--font-weight-medium) !important;
+  line-height: var(--line-height-normal) !important;
+  letter-spacing: var(--letter-spacing-body) !important;
+}
+
+:root .nav-link.is-active,
+:root .nav-link.is-active span {
+  font-weight: var(--font-weight-semibold) !important;
+}
+
+:root .breadcrumb strong {
+  font-size: var(--font-size-base) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.4 !important;
+  letter-spacing: var(--letter-spacing-body) !important;
+}
+
+:root .global-search-input {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-regular) !important;
+  line-height: var(--line-height-ui) !important;
+  letter-spacing: normal !important;
+}
+
+:root .global-search-kbd {
+  font-size: var(--font-size-2xs) !important;
+  font-weight: var(--font-weight-medium) !important;
+  line-height: 1.35 !important;
+  letter-spacing: normal !important;
+}
+
+:root .global-search-panel-head {
+  font-size: var(--font-size-2xs) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.4 !important;
+  letter-spacing: var(--letter-spacing-overline) !important;
+  text-transform: uppercase;
+}
+
+:root .global-search-panel-head small {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-regular) !important;
+  letter-spacing: normal !important;
+  text-transform: none;
+}
+
+:root .global-search-item-copy strong {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-medium) !important;
+  line-height: 1.4 !important;
+  letter-spacing: normal !important;
+}
+
+:root .global-search-item-copy small,
+:root .global-search-empty {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-regular) !important;
+  line-height: 1.5 !important;
+  letter-spacing: normal !important;
+}
+
+:root .topbar-date input {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-medium) !important;
+  line-height: 1.2 !important;
+  letter-spacing: normal !important;
+}
+
+:root .notification-badge {
+  font-size: var(--font-size-2xs) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.01em !important;
+}
+
+:root .notification-menu-head strong {
+  font-size: var(--font-size-md) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.35 !important;
+  letter-spacing: -0.01em !important;
+}
+
+:root .notification-menu-head span {
+  font-size: var(--font-size-2xs) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.4 !important;
+  letter-spacing: normal !important;
+}
+
+:root .notification-item-copy strong {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.35 !important;
+  letter-spacing: var(--letter-spacing-body) !important;
+}
+
+:root .notification-item-copy span {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-regular) !important;
+  line-height: 1.35 !important;
+  letter-spacing: var(--letter-spacing-body) !important;
+}
+
+:root .notification-item-copy small {
+  font-size: var(--font-size-2xs) !important;
+  font-weight: var(--font-weight-regular) !important;
+  line-height: 1.35 !important;
+  letter-spacing: var(--letter-spacing-body) !important;
+}
+
+:root .notification-menu-footer {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.4 !important;
+  letter-spacing: var(--letter-spacing-body) !important;
+}
+
+:root .notification-menu-empty strong {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-semibold) !important;
+}
+
+:root .notification-menu-empty p {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-regular) !important;
+  line-height: 1.5 !important;
+}
+
+:root .profile-copy strong,
+:root .profile-menu-copy strong {
+  font-size: var(--font-size-base) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.35 !important;
+  letter-spacing: var(--letter-spacing-body) !important;
+}
+
+:root .profile-copy span,
+:root .profile-menu-copy span {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-regular) !important;
+  line-height: 1.35 !important;
+  letter-spacing: normal !important;
+}
+
+:root .profile-theme-label {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.4 !important;
+  letter-spacing: -0.005em !important;
+}
+
+:root .profile-about-option,
+:root .profile-signout {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-medium) !important;
+  line-height: var(--line-height-normal) !important;
+  letter-spacing: normal !important;
+}
+
+:root .app-footer-copy {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-regular) !important;
+  line-height: 1.4 !important;
+  letter-spacing: var(--letter-spacing-body) !important;
+  color: var(--muted) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Tabs, segmented controls and filter chips
+   -------------------------------------------------------------------------- */
+
+:root .sub-tab, :root .demo-subtabs button, :root .expense-workspace-tabs button {
+  font-size: var(--font-size-base) !important;
+  font-weight: var(--font-weight-medium) !important;
+  line-height: var(--line-height-ui) !important;
+  letter-spacing: var(--letter-spacing-body) !important;
+}
+
+:root .sub-tab.is-active,
+:root .demo-subtabs button.is-active,
+:root .expense-workspace-tabs button.is-active {
+  font-weight: var(--font-weight-semibold) !important;
+}
+
+:root .expense-workspace-subtabs button,
+:root .admin-tabs button,
+:root .view-switcher button,
+:root .adv-detail-tabs button,
+:root .dash-segmented button,
+:root .spend-segmented button,
+:root .demo-view-toggle button,
+:root .demo-source-toggle button {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-medium) !important;
+  line-height: 1.35 !important;
+  letter-spacing: var(--letter-spacing-body) !important;
+}
+
+:root .expense-workspace-subtabs button.is-active,
+:root .admin-tabs button.is-active,
+:root .view-switcher button.is-active,
+:root .adv-detail-tabs button.is-active,
+:root .dash-segmented button.is-active,
+:root .spend-segmented button.is-active,
+:root .demo-view-toggle button.is-active,
+:root .demo-source-toggle button.is-active {
+  font-weight: var(--font-weight-semibold) !important;
+}
+
+:root .act-date-chips button,
+:root .act-type-chips button,
+:root .queue-status-tab,
+:root .night-halt-filter-chip,
+:root .admin-chip,
+:root .admin-status-switch button,
+:root .directory-segment button,
+:root .mapv-chip,
+:root .expense-workspace-presets button,
+:root .adv-segmented button,
+:root .spend-date-presets button {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-medium) !important;
+  line-height: 1.35 !important;
+  letter-spacing: normal !important;
+}
+
+:root .act-date-chips button.is-active,
+:root .act-type-chips button.is-active,
+:root .queue-status-tab.is-active,
+:root .night-halt-filter-chip.is-active,
+:root .admin-chip.is-active,
+:root .admin-status-switch button.is-active,
+:root .directory-segment button.is-active,
+:root .mapv-chip.is-active,
+:root .expense-workspace-presets button.is-active,
+:root .adv-segmented button.is-active,
+:root .spend-date-presets button.is-active {
+  font-weight: var(--font-weight-semibold) !important;
+}
+
+:root .queue-status-tab strong,
+:root .admin-chip strong,
+:root .mapv-chip strong,
+:root .queue-status-tab span {
+  font-size: var(--font-size-2xs) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.35 !important;
+  letter-spacing: normal !important;
+}
+
+/* --------------------------------------------------------------------------
+   Buttons and actions
+   -------------------------------------------------------------------------- */
+
+:root .button, :root .button-primary, :root .button-secondary, :root .button-small, :root .button-large, :root .button-danger, :root .home-primary-link, :root .home-secondary-link, :root .login-button, :root .admin-add-button, :root .catalog-submit, :root .catalog-cancel, :root .admin-filter-toggle, :root .expense-export-button, :root .expense-mis-button, :root .expense-ops-primary-button, :root .expense-ops-export-button, :root .expense-ops-quiet-button, :root .act-export-button, :root .demo-export, :root .excel-button, :root .adv-btn, :root .night-halt-mark-button, :root .night-halt-quick-action {
+  font-family: var(--font-family-primary) !important;
+  font-size: var(--font-size-base) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.25 !important;
+  letter-spacing: var(--letter-spacing-body) !important;
+}
+
+:root .button-small,
+:root .adv-btn-small,
+:root .expense-icon-button,
+:root .admin-filter-toggle,
+:root .catalog-export,
+:root .catalog-fab,
+:root .demo-export,
+:root .act-export-button,
+:root .excel-button,
+:root .night-halt-quick-action,
+:root .dash-link-button,
+:root .dash-review-link,
+:root .table-action-link {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.3 !important;
+}
+
+:root .text-button,
+:root .queue-toolbar .text-button,
+:root .adv-btn-quiet,
+:root .adv-btn-danger-link {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-medium) !important;
+  line-height: 1.35 !important;
+  letter-spacing: var(--letter-spacing-body) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Forms, inputs, labels and placeholders
+   -------------------------------------------------------------------------- */
+
+:root input,
+:root select,
+:root textarea {
+  font-size: var(--font-size-base) !important;
+  font-weight: var(--font-weight-regular) !important;
+  line-height: var(--line-height-normal) !important;
+  letter-spacing: normal !important;
+}
+
+:root input::placeholder,
+:root textarea::placeholder {
+  font-size: inherit !important;
+  font-weight: var(--font-weight-regular) !important;
+  letter-spacing: normal !important;
+}
+
+/* Form labels */
+:root .adv-form-field > span, :root .adv-modal-form .adv-form-field > span, :root .supplies-form-field > span, :root .catalog-field-label, :root .admin-field > label, :root .admin-field label, :root .admin-form-modal label, :root .login-field-label, :root .form-field > span, :root .form-field label {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: var(--line-height-ui) !important;
+  letter-spacing: var(--letter-spacing-label) !important;
+}
+
+/* Filter / toolbar overline labels */
+:root .toolbar-field > span, :root .toolbar-field label, :root .field-label, :root .queue-toolbar label > span, :root .queue-toolbar .toolbar-field > span, :root .filter-card label > span, :root .filter-card .field-label, :root .night-halt-filter-label, :root .period-controls label > span, :root .night-halt-period-controls label, :root .adv-filter-field > span, :root .expense-workspace-custom label span {
+  font-size: var(--font-size-2xs) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: var(--line-height-ui) !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase;
+}
+
+/* Compact filter / table inputs */
+:root .table-filter-row input, :root .table-filter-row select, :root .night-halt-table .table-filter-row input, :root .night-halt-table .table-filter-row select, :root .catalog-table thead input, :root .catalog-table thead select {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-regular) !important;
+  line-height: var(--line-height-ui) !important;
+}
+
+/* Mid-density search / date controls */
+:root .catalog-table input, :root .catalog-search-row input, :root .admin-search input, :root .directory-search input, :root .supplies-search input, :root .adv-search input, :root .period-month select, :root .night-halt-period-controls select, :root .period-custom input {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-regular) !important;
+}
+
+:root .topbar-date input {
+  font-weight: var(--font-weight-medium) !important;
+}
+
+:root .login-input-wrap input {
+  font-size: var(--font-size-base) !important;
+  line-height: var(--line-height-normal) !important;
+}
+
+:root .login-required {
+  font-size: inherit !important;
+  font-weight: var(--font-weight-semibold) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Tables, pagination and data grids
+   -------------------------------------------------------------------------- */
+
+:root table thead th, :root .dash-table thead th, :root .records-table thead th, :root .adv-table th, :root .spend-table th, :root .demo-table th, :root .expense-table th, :root .expense-ops-table th, :root .directory-table thead th, :root .directory-counts-table thead th, :root .catalog-table thead th {
+  font-family: var(--font-family-primary) !important;
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: var(--line-height-ui) !important;
+  letter-spacing: 0.06em !important;
+}
+
+:root table tbody td,
+:root .dash-table td,
+:root .records-table td,
+:root .adv-table td,
+:root .spend-table td,
+:root .demo-table td,
+:root .expense-table td,
+:root .expense-ops-table td,
+:root .directory-table td,
+:root .directory-counts-table td,
+:root .catalog-table tbody td {
+  font-family: var(--font-family-primary) !important;
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-regular) !important;
+  line-height: var(--line-height-normal) !important;
+  letter-spacing: var(--letter-spacing-body) !important;
+}
+
+:root table tbody td strong,
+:root .table-primary,
+:root .dash-cell-main strong,
+:root .adv-event-cell strong,
+:root .adv-fot-cell strong,
+:root .adv-money-cell strong,
+:root .adv-date-cell,
+:root .directory-table td strong,
+:root .catalog-table tbody td strong {
+  font-weight: var(--font-weight-semibold) !important;
+}
+
+:root table tbody td small,
+:root .dash-cell-main small,
+:root .dash-table td small,
+:root .records-table td small,
+:root .adv-table td small,
+:root .adv-event-cell small,
+:root .adv-fot-cell small,
+:root .adv-money-cell small,
+:root .expense-table td small,
+:root .expense-ops-table td small,
+:root .demo-table td small,
+:root .directory-table td small {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-regular) !important;
+  line-height: var(--line-height-ui) !important;
+  letter-spacing: var(--letter-spacing-body) !important;
+}
+
+:root .page-button,
+:root .pagination button,
+:root .table-pagination button,
+:root .admin-pagination button,
+:root .records-pagination button,
+:root .adv-pager button {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-medium) !important;
+  line-height: 1.35 !important;
+  letter-spacing: normal !important;
+}
+
+:root .page-button.is-current,
+:root .page-button[aria-current='page'] {
+  font-weight: var(--font-weight-semibold) !important;
+}
+
+:root .page-size-control select,
+:root .page-size-control label {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-regular) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Cards, KPI metrics and data values
+   -------------------------------------------------------------------------- */
+
+:root .dash-kpi-label, :root .metric-label, :root .summary-metric .metric-label, :root .expense-kpi-label, :root .expense-kpi.is-dark .expense-kpi-label, :root .expense-ops-metric-label, :root .demo-kpi-label, :root .demo-control-label, :root .home-stat-label, :root .home-kpi-label, :root .expense-cash-equation > div span, :root .adv-scope-label {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.35 !important;
+  letter-spacing: 0.03em !important;
+}
+
+:root .dash-kpi-value,
+:root .metric-copy strong,
+:root .expense-kpi strong,
+:root .expense-kpi.is-dark strong,
+:root .demo-kpi strong,
+:root .mapv-kpi strong {
+  font-family: var(--font-family-primary) !important;
+  font-size: var(--font-size-xl) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: var(--line-height-tight) !important;
+  letter-spacing: -0.02em !important;
+}
+
+:root .present-rate strong {
+  font-family: var(--font-family-primary) !important;
+  font-size: var(--font-size-3xl) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.1 !important;
+  letter-spacing: -0.03em !important;
+}
+
+:root .dash-donut-center strong,
+:root .adv-detail-hero-amount strong {
+  font-family: var(--font-family-primary) !important;
+  font-size: 28px !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: var(--line-height-tight) !important;
+  letter-spacing: var(--letter-spacing-tight) !important;
+}
+
+:root .adv-scope-card strong,
+:root .adv-readiness-head strong {
+  font-size: var(--font-size-xl) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: var(--line-height-tight) !important;
+  letter-spacing: -0.02em !important;
+}
+
+:root .adv-payment-amount strong {
+  font-size: 18px !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.25 !important;
+  letter-spacing: var(--letter-spacing-snug) !important;
+}
+
+:root .expense-cash-equation > div strong {
+  font-size: var(--font-size-lg) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.25 !important;
+  letter-spacing: -0.02em !important;
+}
+
+:root .dash-chart-tooltip-grid span {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-regular) !important;
+  line-height: 1.4 !important;
+}
+
+:root .dash-chart-tooltip-grid strong {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.4 !important;
+}
+
+/* --------------------------------------------------------------------------
+   Badges, status pills and counters
+   -------------------------------------------------------------------------- */
+
+:root .status-pill, :root .ticket-badge, :root .adv-status, :root .night-halt-marked-pill, :root .expense-pill, :root .admin-role-badge, :root .directory-role-badge, :root .module-chip, :root .mapv-popup-type {
+  font-size: var(--font-size-2xs) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.3 !important;
+  letter-spacing: 0.02em !important;
+}
+
+:root .queue-count,
+:root .count-pill,
+:root .adv-count-pill,
+:root .night-halt-count-pill,
+:root .records-employee-pill,
+:root .data-source-pill,
+:root .queue-source,
+:root .expense-workspace-range-display {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.35 !important;
+  letter-spacing: 0.01em !important;
+}
+
+/* --------------------------------------------------------------------------
+   Modal & detail typography
+   -------------------------------------------------------------------------- */
+
+:root .adv-modal-head p, :root .adv-modal-note, :root .record-modal-header p, :root .catalog-modal p, :root .admin-form-header p, :root .supplies-modal-head p, :root .map-modal-head p, :root .night-halt-confirm-body p, :root .leave-detail-modal p {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-regular) !important;
+  line-height: var(--line-height-normal) !important;
+  letter-spacing: var(--letter-spacing-body) !important;
+}
+
+:root .adv-label,
+:root .adv-details-list dt,
+:root .adv-request-facts span,
+:root .adv-money-grid span,
+:root .adv-payment-facts span,
+:root .adv-modal-money-grid span,
+:root .leave-detail-modal dt,
+:root .record-modal dt {
+  font-size: var(--font-size-2xs) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: var(--line-height-ui) !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase;
+}
+
+:root .adv-details-list dd,
+:root .leave-detail-modal dd,
+:root .record-modal dd {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-regular) !important;
+  line-height: var(--line-height-normal) !important;
+  letter-spacing: var(--letter-spacing-body) !important;
+}
+
+:root .adv-request-facts strong,
+:root .adv-payment-facts strong,
+:root .adv-modal-money-grid strong {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: var(--line-height-normal) !important;
+}
+
+:root .adv-money-grid strong {
+  font-size: var(--font-size-md) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.35 !important;
+  letter-spacing: -0.01em !important;
+}
+
+:root .adv-attachment-row strong,
+:root .adv-file-row strong,
+:root .adv-payment-top h3,
+:root .adv-timeline-head strong,
+:root .adv-mini-timeline-row strong {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.45 !important;
+}
+
+:root .adv-attachment-row small,
+:root .adv-attachment-head em,
+:root .adv-file-row small,
+:root .adv-file-row em,
+:root .adv-payment-top small,
+:root .adv-payment-amount small,
+:root .adv-timeline-head small,
+:root .adv-timeline-row p,
+:root .adv-mini-timeline-row small {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-regular) !important;
+  line-height: var(--line-height-normal) !important;
+}
+
+:root .adv-purpose-text,
+:root .adv-prompt-card p,
+:root .adv-payment-remarks,
+:root .adv-detail-location,
+:root .adv-detail-dates {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-regular) !important;
+  line-height: var(--line-height-body) !important;
+  letter-spacing: var(--letter-spacing-body) !important;
+}
+
+:root .adv-step-copy strong {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: var(--line-height-snug) !important;
+}
+
+:root .adv-step-copy small,
+:root .adv-upload-zone small,
+:root .adv-upload-zone strong,
+:root .adv-aside-card .adv-checklist li {
+  font-size: var(--font-size-xs) !important;
+  line-height: var(--line-height-normal) !important;
+}
+
+:root .adv-upload-zone strong {
+  font-weight: var(--font-weight-semibold) !important;
+}
+
+:root .adv-form-field input[type='text'],
+:root .adv-form-field input[type='number'],
+:root .adv-form-field input[type='date'],
+:root .adv-form-field select,
+:root .adv-form-field textarea {
+  font-size: var(--font-size-base) !important;
+  font-weight: var(--font-weight-regular) !important;
+  line-height: 1.45 !important;
+}
+
+/* --------------------------------------------------------------------------
+   Tooltips, toasts, loading and placeholders
+   -------------------------------------------------------------------------- */
+
+:root .toast, :root .toast-message {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-medium) !important;
+  line-height: var(--line-height-normal) !important;
+  letter-spacing: var(--letter-spacing-body) !important;
+}
+
+:root .placeholder-copy > p {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-regular) !important;
+  line-height: var(--line-height-body) !important;
+}
+
+:root .placeholder-note {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-regular) !important;
+  line-height: var(--line-height-normal) !important;
+}
+
+:root .global-loading-tagline,
+:root .global-loading-text,
+:root .global-loading-footer {
+  font-family: var(--font-family-primary) !important;
+  font-weight: var(--font-weight-medium) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Login and auth
+   -------------------------------------------------------------------------- */
+
+:root .login-feature-label {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.35 !important;
+  letter-spacing: -0.01em !important;
+}
+
+:root .login-page .login-lockup-title {
+  font-size: 20px !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.03em !important;
+}
+
+:root .login-page .login-subtitle {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-regular) !important;
+  line-height: 1.5 !important;
+}
+
+:root .login-page .login-button {
+  font-size: var(--font-size-base) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.25 !important;
+}
+
+/* --------------------------------------------------------------------------
+   Monospace identifiers
+   -------------------------------------------------------------------------- */
+
+:root .adv-code, :root .expense-transaction-id, :root .expense-detail-grid > div strong.is-mono, :root .expense-cashbook-spend-meta small {
+  font-size: var(--font-size-2xs) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.4 !important;
+  letter-spacing: 0.01em !important;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive typography standards
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 1439px) {
+  :root .dash-welcome h1 {
+    font-size: 28px !important;
+  }
+
+  :root .present-rate strong {
+    font-size: 30px !important;
+  }
+}
+
+@media (max-width: 1023px) {
+  :root .page-header h1,
+  :root .dash-welcome h1,
+  :root .expense-head h1,
+  :root .home-hero-copy h1,
+  :root .demo-hero-copy h1,
+  :root .expense-ops-heading h1,
+  :root .supplies-title-wrap h1,
+  :root .adv-page-head-copy h1,
+  :root .adv-form-top h1,
+  :root .adv-detail-hero h1 {
+    font-size: 28px !important;
+  }
+
+  :root .queue-title-row h2 {
+    font-size: 22px !important;
+  }
+
+  :root .night-halt-title-row h2,
+  :root .scope-prompt-copy h2,
+  :root .admin-users-title h2,
+  :root .directory-title h2,
+  :root .expense-panel h2,
+  :root .expense-ops-panel h2,
+  :root .expense-cash-position-panel h2,
+  :root .demo-section-heading h2,
+  :root .home-section-heading h2,
+  :root .placeholder-copy h2 {
+    font-size: 18px !important;
+  }
+
+  :root .dash-card-title,
+  :root .home-module-card h3,
+  :root .adv-card-head h2,
+  :root .adv-table-head h2,
+  :root .adv-card h2,
+  :root .adv-prompt-card h2,
+  :root .adv-section-head h2,
+  :root .adv-payment-top h3,
+  :root .demo-panel-title,
+  :root .filter-card-header h2 {
+    font-size: var(--font-size-md) !important;
+  }
+
+  :root .present-rate strong {
+    font-size: 28px !important;
+  }
+
+  :root .dash-donut-center strong,
+  :root .adv-detail-hero-amount strong {
+    font-size: 24px !important;
+  }
+}
+
+@media (max-width: 767px) {
+  :root .page-header h1,
+  :root .dash-welcome h1,
+  :root .expense-head h1,
+  :root .home-hero-copy h1,
+  :root .demo-hero-copy h1,
+  :root .expense-ops-heading h1,
+  :root .supplies-title-wrap h1,
+  :root .adv-page-head-copy h1,
+  :root .adv-form-top h1,
+  :root .adv-detail-hero h1 {
+    font-size: 26px !important;
+    line-height: 1.22 !important;
+  }
+
+  :root .queue-title-row h2 {
+    font-size: 20px !important;
+  }
+
+  :root .night-halt-title-row h2,
+  :root .scope-prompt-copy h2,
+  :root .admin-users-title h2,
+  :root .directory-title h2,
+  :root .expense-panel h2,
+  :root .expense-ops-panel h2,
+  :root .expense-cash-position-panel h2,
+  :root .demo-section-heading h2,
+  :root .home-section-heading h2,
+  :root .placeholder-copy h2 {
+    font-size: 18px !important;
+  }
+
+  :root .dash-card-title,
+  :root .home-module-card h3,
+  :root .adv-card-head h2,
+  :root .adv-table-head h2,
+  :root .adv-card h2,
+  :root .adv-prompt-card h2,
+  :root .adv-section-head h2,
+  :root .adv-payment-top h3,
+  :root .demo-panel-title,
+  :root .filter-card-header h2 {
+    font-size: var(--font-size-md) !important;
+  }
+
+  :root .record-modal-header h2,
+  :root .record-modal h2,
+  :root .catalog-modal-title,
+  :root .admin-form-header h2,
+  :root .supplies-modal-head h2,
+  :root .map-modal-head h2,
+  :root .adv-modal-head h2,
+  :root .night-halt-confirm-header h2,
+  :root .leave-detail-modal h2,
+  :root .other-employees-modal h2,
+  :root .spend-title h1 {
+    font-size: 17px !important;
+  }
+
+  :root .not-found h1 {
+    font-size: 22px !important;
+  }
+
+  :root .login-welcome-copy h1 {
+    font-size: 36px !important;
+    letter-spacing: -0.045em !important;
+  }
+
+  :root .login-welcome-copy p {
+    font-size: var(--font-size-base) !important;
+  }
+
+  :root .login-page .login-card h1 {
+    font-size: 28px !important;
+  }
+
+  :root .present-rate strong {
+    font-size: 26px !important;
+  }
+
+  :root .dash-donut-center strong,
+  :root .adv-detail-hero-amount strong {
+    font-size: 24px !important;
+  }
+
+  :root .adv-scope-card strong,
+  :root .adv-readiness-head strong {
+    font-size: 18px !important;
+  }
+
+  :root .dash-kpi-value,
+  :root .metric-copy strong,
+  :root .expense-kpi strong,
+  :root .expense-kpi.is-dark strong,
+  :root .demo-kpi strong,
+  :root .mapv-kpi strong {
+    font-size: 20px !important;
+  }
+
+  :root .empty-state strong,
+  :root .empty-state h2,
+  :root .empty-state h3 {
+    font-size: var(--font-size-md) !important;
+  }
+
+  :root .profile-menu-section-label,
+  :root .sidebar-section-label {
+    letter-spacing: 0.09em !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Token-scale residue cleanup (post-audit classes)
+   -------------------------------------------------------------------------- */
+
+/* Home / dashboard */
+:root .dash-date-pill,
+:root .dash-chart-legend,
+:root .dash-date,
+:root .dash-table-summary,
+:root .dash-pager-status,
+:root .dash-fieldops-range {
+  font-size: var(--font-size-xs) !important;
+  line-height: var(--line-height-normal) !important;
+}
+
+:root .dash-chart-legend,
+:root .dash-fieldops-range {
+  font-weight: var(--font-weight-medium) !important;
+}
+
+:root .dash-chart-stat small,
+:root .dash-fieldops-note {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-regular) !important;
+  line-height: var(--line-height-normal) !important;
+}
+
+:root .dash-donut-center span {
+  font-size: var(--font-size-2xs) !important;
+  font-weight: var(--font-weight-medium) !important;
+  line-height: var(--line-height-ui) !important;
+}
+
+:root .dash-donut-legend-values strong {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-semibold) !important;
+}
+
+:root .ui-status-pill {
+  font-size: var(--font-size-2xs) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.3 !important;
+  letter-spacing: 0.02em !important;
+}
+
+/* Attendance */
+:root .present-rate > span {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-medium) !important;
+  line-height: 1.3 !important;
+}
+
+:root .other-employees-pill,
+:root .header-button {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-medium) !important;
+  line-height: 1.35 !important;
+}
+
+:root .workspace-footnote,
+:root .hierarchy-caption {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-regular) !important;
+  line-height: var(--line-height-normal) !important;
+}
+
+:root .hierarchy-column-head span {
+  font-size: var(--font-size-2xs) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: var(--line-height-ui) !important;
+}
+
+:root .employee-avatar {
+  font-size: var(--font-size-2xs) !important;
+  font-weight: var(--font-weight-semibold) !important;
+}
+
+:root .summary-metric .metric-copy strong span {
+  font-size: var(--font-size-xl) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: var(--line-height-tight) !important;
+  letter-spacing: -0.02em !important;
+}
+
+/* Table entity cells & secondary cells */
+:root .entity-cell {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-regular) !important;
+  line-height: var(--line-height-normal) !important;
+}
+
+:root .entity-cell strong {
+  font-size: inherit !important;
+  font-weight: var(--font-weight-semibold) !important;
+}
+
+:root .entity-cell small {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-regular) !important;
+}
+
+:root .muted-text {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-regular) !important;
+  line-height: var(--line-height-ui) !important;
+}
+
+:root .mono-text {
+  font-family: var(--font-family-mono) !important;
+  font-size: var(--font-size-2xs) !important;
+  font-weight: var(--font-weight-medium) !important;
+  line-height: var(--line-height-ui) !important;
+}
+
+:root .night-halt-range-chip,
+:root .night-halt-range-chip span {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-medium) !important;
+  line-height: 1.35 !important;
+}
+
+:root .page-size-control span,
+:root .page-ellipsis {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-regular) !important;
+}
+
+/* Expense dense cards & lists */
+:root .expense-coverage,
+:root .expense-funds-used > div span,
+:root .expense-pipeline-label,
+:root .expense-stage-caption,
+:root .expense-wallet-bar small,
+:root .expense-attention-row small,
+:root .expense-recent-copy small,
+:root .expense-spender-foot {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-regular) !important;
+  line-height: var(--line-height-normal) !important;
+}
+
+:root .expense-funds-used > div span,
+:root .expense-stage-caption {
+  font-weight: var(--font-weight-semibold) !important;
+}
+
+:root .expense-funds-used > div strong,
+:root .expense-pipeline-row strong,
+:root .expense-stage-row strong {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: var(--line-height-normal) !important;
+}
+
+:root .expense-inline-link {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-medium) !important;
+  line-height: 1.35 !important;
+}
+
+:root .expense-attention-row strong,
+:root .expense-recent-copy strong {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: var(--line-height-normal) !important;
+}
+
+:root .expense-avatar {
+  font-size: var(--font-size-2xs) !important;
+  font-weight: var(--font-weight-semibold) !important;
+}
+
+:root .expense-donut-hole span {
+  font-size: var(--font-size-2xs) !important;
+  font-weight: var(--font-weight-medium) !important;
+}
+
+:root .expense-readonly {
+  font-size: var(--font-size-2xs) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.3 !important;
+}
+
+/* Demo */
+:root .demo-range-badge,
+:root .demo-stage-total {
+  font-size: var(--font-size-xs) !important;
+  line-height: 1.35 !important;
+}
+
+:root .demo-stage-card > strong {
+  font-size: var(--font-size-xl) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: var(--line-height-tight) !important;
+  letter-spacing: -0.02em !important;
+}
+
+:root .demo-panel header small,
+:root .demo-legend span {
+  font-size: var(--font-size-xs) !important;
+  line-height: var(--line-height-normal) !important;
+}
+
+:root .demo-geo-toggle button {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-medium) !important;
+  line-height: 1.35 !important;
+}
+
+:root .demo-geo-toggle button.is-active {
+  font-weight: var(--font-weight-semibold) !important;
+}
+
+/* Map */
+:root .mapv-map-empty span {
+  font-size: var(--font-size-xs) !important;
+}
+
+/* Advances */
+:root .adv-scope-card small {
+  font-size: var(--font-size-xs) !important;
+  line-height: 1.35 !important;
+  letter-spacing: normal !important;
+}
+
+:root .adv-event-cell strong {
+  font-size: var(--font-size-sm) !important;
+}
+
+/* Admin statuses & check pills */
+:root .admin-status-pill {
+  font-size: var(--font-size-2xs) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.3 !important;
+}
+
+:root .admin-check-pill {
+  font-size: var(--font-size-2xs) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: 1.35 !important;
+}
+
+:root .admin-check-pill strong {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-semibold) !important;
+}
+
+:root .admin-checks-label {
+  font-size: var(--font-size-2xs) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: var(--line-height-ui) !important;
+}
+
+/* Final residue pass — ensure inherited/legacy child rules use tokens */
+:root .dash-donut-center small {
+  font-size: var(--font-size-2xs) !important;
+  font-weight: var(--font-weight-medium) !important;
+  line-height: 1.35 !important;
+}
+
+:root .employee-cell .employee-copy strong,
+:root .territory-cell strong {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: var(--line-height-normal) !important;
+}
+
+:root .pagination-summary strong {
+  font-size: var(--font-size-xs) !important;
+}
+
+:root .expense-person strong {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: var(--line-height-normal) !important;
+}
+
+:root .expense-person small {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-regular) !important;
+}
+
+:root .expense-data-range {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-medium) !important;
+  line-height: var(--line-height-normal) !important;
+}
+
+:root .expense-ops-person strong {
+  font-size: var(--font-size-sm) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: var(--line-height-normal) !important;
+}
+
+:root .expense-ops-person small {
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-regular) !important;
+}
+
+:root .visually-hidden {
+  font-size: var(--font-size-xl) !important;
+}
+
+/* Prevent header overlap in dense data grids while preserving wrapping */
+:root table thead th,
+:root .records-table th,
+:root .corrections-table th,
+:root .leaves-table th,
+:root .adv-table th,
+:root .directory-table thead th,
+:root .directory-counts-table thead th,
+:root .catalog-table thead th,
+:root .expense-table th,
+:root .expense-ops-table th,
+:root .demo-table th {
+  white-space: normal !important;
+  line-height: 1.35 !important;
+  vertical-align: bottom;
+}
+
+@media (max-width: 767px) {
+  :root .breadcrumb strong {
+    font-size: var(--font-size-sm) !important;
+  }
+}

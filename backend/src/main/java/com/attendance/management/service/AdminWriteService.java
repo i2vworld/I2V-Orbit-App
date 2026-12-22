@@ -287,6 +287,13 @@ public class AdminWriteService {
         String active = input.active() ? "1" : "0";
 
         if (isBlank(id)) {
+            Integer duplicates = jdbc.queryForObject("""
+                    SELECT COUNT(*) FROM dbo.Role
+                    WHERE LOWER(LTRIM(RTRIM(COALESCE(RoleName, '')))) = LOWER(?)
+                    """, Integer.class, name);
+            if (duplicates != null && duplicates > 0) {
+                throw new InvalidFilterException("A role with this name already exists.");
+            }
             String key = newRowId();
             String rowId = nextId(
                     "SELECT MAX(TRY_CAST(SUBSTRING(RoleId, 3, 10) AS INT)) FROM dbo.Role", "RL%06d");
@@ -307,15 +314,32 @@ public class AdminWriteService {
             throw new InvalidFilterException("Role not found.");
         }
 
+        String previousKey = previousName.trim().toLowerCase(Locale.ROOT);
+        String nextKey = name.trim().toLowerCase(Locale.ROOT);
+        if (!previousKey.equals(nextKey)) {
+            Integer duplicates = jdbc.queryForObject("""
+                    SELECT COUNT(*) FROM dbo.Role
+                    WHERE LOWER(LTRIM(RTRIM(COALESCE(RoleName, '')))) = LOWER(?)
+                    """, Integer.class, name);
+            if (duplicates != null && duplicates > 0) {
+                throw new InvalidFilterException("A role with this name already exists.");
+            }
+        }
+
+        // Update every duplicate row sharing the previous trimmed name so legacy
+        // trailing-space duplicates stay in sync with the canonical role.
         requireUpdated(jdbc.update("""
                 UPDATE dbo.Role SET RoleName = ?, HighestSalesAreaLevelAccessField = ?,
                                     IsActive = ?, UpdatedBy = 'Admin', UpdatedDate = ?
-                WHERE _id = ?
-                """, name, geoLevel, active, nowIso(), id), "Role");
+                WHERE LOWER(LTRIM(RTRIM(COALESCE(RoleName, '')))) = LOWER(?)
+                """, name, geoLevel, active, nowIso(), previousName), "Role");
 
         // Keep the denormalised copy on the users in sync when renaming.
-        if (!previousName.equals(name)) {
-            jdbc.update("UPDATE dbo.UserDetails SET RoleName = ? WHERE RoleName = ?", name, previousName);
+        if (!previousKey.equals(nextKey) || !previousName.equals(name)) {
+            jdbc.update("""
+                    UPDATE dbo.UserDetails SET RoleName = ?
+                    WHERE LOWER(LTRIM(RTRIM(COALESCE(RoleName, '')))) = LOWER(?)
+                    """, name, previousName);
         }
     }
 

@@ -6,6 +6,8 @@ import com.attendance.management.dto.ExpenseWalletsDto;
 import com.attendance.management.dto.PageResponse;
 import com.attendance.management.exception.InvalidFilterException;
 import com.attendance.management.repository.ExpenseQueryRepository;
+import com.attendance.management.security.WorkspaceAccess;
+import com.attendance.management.security.WorkspaceAccessContext;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
@@ -49,13 +51,15 @@ public class ExpenseOperationsService {
     }
 
     public ExpenseWalletsDto wallets(LocalDate startDate, LocalDate endDate) {
+        WorkspaceAccess access = WorkspaceAccessContext.current();
         WalletDataset data = dataset();
-        Range range = resolveRange(startDate, endDate, data);
+        Range range = resolveRange(startDate, endDate, data, access);
         Map<String, WalletState> byEmployee = new LinkedHashMap<>();
 
         for (ExpenseQueryRepository.FundingRecord record : data.funding()) {
             LocalDate date = parseDate(record.timestamp());
-            if (date == null || !hasKnownRole(data, record.employeeId())) {
+            if (date == null || !hasKnownRole(data, record.employeeId())
+                    || !visible(access, record.employeeId())) {
                 continue;
             }
             WalletState state = state(byEmployee, record.employeeId(), record.employeeName());
@@ -82,7 +86,8 @@ public class ExpenseOperationsService {
         }
         for (ExpenseQueryRepository.WalletTransactionRecord record : data.transactions()) {
             LocalDate date = parseDate(record.timestamp());
-            if (date == null || !hasKnownRole(data, record.employeeId())) {
+            if (date == null || !hasKnownRole(data, record.employeeId())
+                    || !visible(access, record.employeeId())) {
                 continue;
             }
             WalletState state = state(byEmployee, record.employeeId(), record.employeeName());
@@ -103,6 +108,7 @@ public class ExpenseOperationsService {
                     LocalDate date = parseDate(record.date());
                     return date != null
                             && hasKnownRole(data, record.employeeId())
+                            && visible(access, record.employeeId())
                             && !date.isBefore(range.start())
                             && !date.isAfter(range.end());
                 })
@@ -161,10 +167,12 @@ public class ExpenseOperationsService {
     }
 
     public ExpenseWalletAnalyticsDto walletAnalytics(LocalDate startDate, LocalDate endDate) {
+        WorkspaceAccess access = WorkspaceAccessContext.current();
         WalletDataset data = dataset();
-        Range range = resolveRange(startDate, endDate, data);
+        Range range = resolveRange(startDate, endDate, data, access);
         List<ExpenseTransactionDto> rows = data.transactions().stream()
                 .filter(record -> hasKnownRole(data, record.employeeId()))
+                .filter(record -> visible(access, record.employeeId()))
                 .map(this::toTransaction)
                 .filter(row -> row.date() != null
                         && !row.date().isBefore(range.start())
@@ -387,8 +395,9 @@ public class ExpenseOperationsService {
             String search,
             int page,
             int size) {
+        WorkspaceAccess access = WorkspaceAccessContext.current();
         WalletDataset data = dataset();
-        Range range = resolveRange(startDate, endDate, data);
+        Range range = resolveRange(startDate, endDate, data, access);
         String needle = trim(search);
         if (needle != null) {
             needle = needle.toLowerCase(Locale.ROOT);
@@ -396,8 +405,10 @@ public class ExpenseOperationsService {
         final String searchNeedle = needle;
 
         List<ExpenseTransactionDto> filtered = data.transactions().stream()
+                .filter(record -> visible(access, record.employeeId()))
                 .map(this::toTransaction)
-                .filter(row -> !row.date().isBefore(range.start())
+                .filter(row -> row.date() != null
+                        && !row.date().isBefore(range.start())
                         && !row.date().isAfter(range.end()))
                 .filter(row -> splitStatus == null || row.splitStatus() == splitStatus)
                 .filter(row -> searchNeedle == null || containsAny(searchNeedle,
@@ -569,11 +580,37 @@ public class ExpenseOperationsService {
         return id != null && id.toUpperCase(java.util.Locale.ROOT).startsWith("C2B-");
     }
 
-    private static Range resolveRange(LocalDate start, LocalDate end, WalletDataset data) {
+    private static boolean visible(WorkspaceAccess access, String employeeId) {
+        return access.allEmployees() || access.canView(employeeId);
+    }
+
+    private static LocalDate latestDate(WalletDataset data, WorkspaceAccess access) {
+        if (access.allEmployees()) {
+            return data.latestDate();
+        }
+        return java.util.stream.Stream.concat(
+                        java.util.stream.Stream.concat(
+                                data.transactions().stream()
+                                        .filter(row -> visible(access, row.employeeId()))
+                                        .map(row -> parseDate(row.timestamp())),
+                                data.funding().stream()
+                                        .filter(row -> visible(access, row.employeeId()))
+                                        .map(row -> parseDate(row.timestamp()))),
+                        data.advances().stream()
+                                .filter(row -> visible(access, row.employeeId()))
+                                .map(row -> parseDate(row.date())))
+                .filter(date -> date != null)
+                .max(Comparator.naturalOrder())
+                .orElse(null);
+    }
+
+    private static Range resolveRange(
+            LocalDate start, LocalDate end, WalletDataset data, WorkspaceAccess access) {
         if (start == null && end == null) {
-            LocalDate latest = data.latestDate();
+            LocalDate latest = latestDate(data, access);
             if (latest == null) {
-                return new Range(null, null);
+                LocalDate today = LocalDate.now(DISPLAY_ZONE);
+                return new Range(today, today);
             }
             start = LocalDate.of(latest.getYear(), 1, 1);
             end = latest;

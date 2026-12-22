@@ -1,0 +1,3821 @@
+/* ==========================================================================
+   I2V Orbit — Midnight Graphite theme
+   --------------------------------------------------------------------------
+   Scoped exclusively to the existing dark theme selector
+   `html[data-theme='graphite-teal']`, so the I2V Light theme is untouched.
+   Imports after all other stylesheets; uses html:root specificity to
+   supersede legacy dark overrides without !important-heavy patches.
+   ========================================================================== */
+
+html:root[data-theme='graphite-teal'] {
+  color-scheme: dark;
+
+  /* Midnight Graphite palette */
+  --mg-bg: #15171b;
+  --mg-bg-deep: #111317;
+  --mg-sidebar: #1e2126;
+  --mg-topbar: #1c1f24;
+  --mg-card: #252930;
+  --mg-card-soft: #20242a;
+  --mg-elevated: #30353d;
+  --mg-input: #202329;
+  --mg-border: #383e47;
+  --mg-border-soft: #2d323a;
+  --mg-border-strong: #4a5260;
+  --mg-text: #f4f5f7;
+  --mg-text-soft: #b4bac4;
+  --mg-muted: #858c98;
+  --mg-red: #e63950;
+  --mg-red-hover: #f04c62;
+  --mg-red-active: #d22f46;
+  --mg-red-soft: #392229;
+  --mg-red-softer: #2b1b21;
+  --mg-red-border: #65333e;
+  --mg-success: #35c99a;
+  --mg-success-soft: #15362d;
+  --mg-success-border: #2a6352;
+  --mg-warning: #f3b64b;
+  --mg-warning-soft: #3a2d18;
+  --mg-warning-border: #6b5429;
+  --mg-error: #f06a6a;
+  --mg-error-soft: #3c2227;
+  --mg-error-border: #6d3a42;
+  --mg-info: #67a8f5;
+  --mg-info-soft: #1c2d44;
+  --mg-info-border: #355273;
+
+  /* I2V token bridge */
+  --i2v-red: var(--mg-red);
+  --i2v-red-hover: var(--mg-red-hover);
+  --i2v-red-active: var(--mg-red-active);
+  --i2v-red-soft: var(--mg-red-soft);
+  --i2v-red-softer: var(--mg-red-softer);
+  --i2v-red-border: var(--mg-red-border);
+  --i2v-bg: var(--mg-bg);
+  --i2v-surface: var(--mg-card);
+  --i2v-surface-soft: var(--mg-card-soft);
+  --i2v-surface-muted: #2b3038;
+  --i2v-border: var(--mg-border);
+  --i2v-border-strong: var(--mg-border-strong);
+  --i2v-text: var(--mg-text);
+  --i2v-text-soft: var(--mg-text-soft);
+  --i2v-text-muted: var(--mg-muted);
+  --i2v-text-light: #6f7784;
+  --i2v-hero-bg: #22262d;
+  --i2v-hero-bg-soft: #20242a;
+  --i2v-hero-ink: var(--mg-text);
+  --i2v-hero-muted: var(--mg-text-soft);
+  --i2v-on-brand: #ffffff;
+  --i2v-selection-bg: rgba(230, 57, 80, 0.32);
+  --i2v-green: var(--mg-success);
+  --i2v-green-hover: #2db589;
+  --i2v-green-soft: var(--mg-success-soft);
+  --i2v-green-border: var(--mg-success-border);
+  --i2v-amber: var(--mg-warning);
+  --i2v-amber-ink: #f7c873;
+  --i2v-amber-soft: var(--mg-warning-soft);
+  --i2v-amber-border: var(--mg-warning-border);
+  --i2v-error: var(--mg-error);
+  --i2v-error-soft: var(--mg-error-soft);
+  --i2v-error-border: var(--mg-error-border);
+  --i2v-charcoal: #15171b;
+  --i2v-charcoal-soft: #1e2126;
+  --i2v-charcoal-muted: #30353d;
+  --i2v-white: #f4f5f7;
+  --i2v-gray-50: #15171b;
+  --i2v-gray-100: #20242a;
+  --i2v-gray-200: #383e47;
+  --i2v-gray-300: #4a5260;
+  --i2v-gray-400: #858c98;
+  --i2v-gray-500: #b4bac4;
+
+  /* Compatibility tokens consumed across modules */
+  --bg: var(--mg-bg);
+  --bg-warm: #191c21;
+  --surface: var(--mg-card);
+  --surface-soft: var(--mg-card-soft);
+  --surface-muted: #2b3038;
+  --border: var(--mg-border);
+  --border-strong: var(--mg-border-strong);
+  --ink: var(--mg-text);
+  --ink-soft: var(--mg-text-soft);
+  --muted: var(--mg-muted);
+  --muted-2: #6f7784;
+
+  /* Legacy brand scales kept aligned with I2V crimson */
+  --green-900: var(--mg-text);
+  --green-800: #f78b99;
+  --green-700: #f04c62;
+  --green-600: var(--mg-red);
+  --green-500: var(--mg-red);
+  --green-300: #7a3541;
+  --green-200: #5c2a34;
+  --green-100: var(--mg-red-soft);
+  --green-50: var(--mg-red-softer);
+  --red-800: #f78b99;
+  --red-600: var(--mg-red);
+  --red-500: var(--mg-red-hover);
+  --red-100: var(--mg-red-soft);
+  --red-50: var(--mg-red-softer);
+  --accent-800: #f78b99;
+  --accent-600: var(--mg-red);
+  --accent-500: var(--mg-red-hover);
+  --accent-100: var(--mg-red-soft);
+  --accent-50: var(--mg-red-softer);
+  --amber-700: #f7c873;
+  --amber-100: var(--mg-warning-soft);
+  --blue-700: var(--mg-info);
+  --blue-100: var(--mg-info-soft);
+  --blue-50: #182434;
+  --slate-100: #2b3038;
+
+  /* Module-level token overrides that otherwise carry legacy teal values */
+  --expense-hero: #2b3038;
+  --expense-hero-2: #30353d;
+  --expense-hero-text: #f4f5f7;
+  --expense-amber: var(--mg-warning);
+  --expense-amber-soft: var(--mg-warning-soft);
+  --dash-card-radius: 12px;
+  --dash-shadow: 0 1px 2px rgba(0, 0, 0, 0.22), 0 10px 26px rgba(0, 0, 0, 0.12);
+  --dash-shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.24), 0 16px 34px rgba(0, 0, 0, 0.22);
+  --dash-neutral-icon-bg: #2b3038;
+  --dash-neutral-icon-border: #3d444f;
+  --dash-neutral-icon-color: #b4bac4;
+
+  /* Restrained depth / elevation */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.22);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.22), 0 4px 12px rgba(0, 0, 0, 0.14);
+  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.34), 0 2px 6px rgba(0, 0, 0, 0.2);
+  --i2v-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.22), 0 10px 26px rgba(0, 0, 0, 0.12);
+  --i2v-shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.24), 0 16px 34px rgba(0, 0, 0, 0.22);
+  --i2v-shadow-pop: 0 24px 64px rgba(0, 0, 0, 0.52), 0 4px 16px rgba(0, 0, 0, 0.28);
+  --i2v-shadow-control: 0 1px 2px rgba(0, 0, 0, 0.24);
+  --polish-shadow-card: var(--i2v-shadow-card);
+  --polish-shadow-raised: var(--i2v-shadow-hover);
+  --polish-shadow-control: var(--i2v-shadow-control);
+  --polish-shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+html:root[data-theme='graphite-teal'] .expense-workspace {
+  --expense-hero: #2b3038;
+  --expense-hero-text: #f4f5f7;
+}
+
+/* --------------------------------------------------------------------------
+   Base canvas, selection, focus, scrollbars
+   -------------------------------------------------------------------------- */
+
+html:root[data-theme='graphite-teal'],
+html:root[data-theme='graphite-teal'] body {
+  background: var(--mg-bg);
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] body {
+  background: #15171b;
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] ::selection {
+  background: var(--i2v-selection-bg);
+  color: #ffffff;
+}
+
+html:root[data-theme='graphite-teal'] :focus-visible {
+  outline: 2px solid var(--mg-red-hover);
+  outline-offset: 2px;
+}
+
+html:root[data-theme='graphite-teal'] * {
+  scrollbar-color: #454c58 transparent;
+}
+
+html:root[data-theme='graphite-teal'] ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+html:root[data-theme='graphite-teal'] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html:root[data-theme='graphite-teal'] ::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: #424954;
+  background-clip: padding-box;
+}
+
+html:root[data-theme='graphite-teal'] ::-webkit-scrollbar-thumb:hover {
+  background: #59616f;
+  background-clip: padding-box;
+}
+
+html:root[data-theme='graphite-teal'] .app-shell,
+html:root[data-theme='graphite-teal'] .main-content,
+html:root[data-theme='graphite-teal'] .page-container {
+  background: var(--mg-bg);
+}
+
+html:root[data-theme='graphite-teal'] .app-footer {
+  border-color: var(--mg-border-soft);
+  color: var(--mg-muted);
+}
+
+/* --------------------------------------------------------------------------
+   Sidebar
+   -------------------------------------------------------------------------- */
+
+html:root[data-theme='graphite-teal'] .sidebar {
+  border-right: 1px solid var(--mg-border-soft);
+  background: var(--mg-sidebar);
+  box-shadow: none;
+}
+
+html:root[data-theme='graphite-teal'] .sidebar-brand {
+  padding-bottom: 4px;
+}
+
+html:root[data-theme='graphite-teal'] .brand-copy strong,
+html:root[data-theme='graphite-teal'] .topbar-brand strong {
+  color: var(--mg-red);
+}
+
+html:root[data-theme='graphite-teal'] .sidebar-close {
+  border-radius: 8px;
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .sidebar-close:hover {
+  background: #2a2f37;
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .sidebar-section-label {
+  color: #737b88;
+  font-size: var(--font-size-2xs);
+  font-weight: 600;
+  letter-spacing: 0.13em;
+}
+
+html:root[data-theme='graphite-teal'] .sidebar-nav {
+  gap: 3px;
+}
+
+html:root[data-theme='graphite-teal'] .nav-link {
+  min-height: 42px;
+  gap: 12px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: #a7aeba;
+  font-size: 13.5px;
+  font-weight: 500;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+html:root[data-theme='graphite-teal'] .nav-link svg {
+  color: #858d9a;
+  transition: color 150ms ease;
+}
+
+html:root[data-theme='graphite-teal'] .nav-link:hover {
+  border-color: transparent;
+  background: #282c34;
+  color: var(--mg-text);
+  box-shadow: none;
+}
+
+html:root[data-theme='graphite-teal'] .nav-link:hover svg {
+  color: #c2c8d1;
+}
+
+html:root[data-theme='graphite-teal'] .nav-link.is-active {
+  border-color: rgba(230, 57, 80, 0.16);
+  background: var(--mg-red-soft);
+  color: #f4f5f7;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+html:root[data-theme='graphite-teal'] .nav-link.is-active svg {
+  color: var(--mg-red-hover);
+}
+
+html:root[data-theme='graphite-teal'] .nav-link.is-active::before {
+  display: none;
+}
+
+html:root[data-theme='graphite-teal'] .nav-active-indicator {
+  left: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--mg-red);
+  box-shadow: none;
+  transition:
+    transform 220ms var(--ease-out),
+    height 220ms var(--ease-out),
+    opacity 160ms ease;
+}
+
+html:root[data-theme='graphite-teal'] .nav-live-dot {
+  background: var(--mg-success);
+  box-shadow: 0 0 0 3px rgba(53, 201, 154, 0.14);
+}
+
+/* --------------------------------------------------------------------------
+   Topbar: search, date, notifications, profile trigger
+   -------------------------------------------------------------------------- */
+
+html:root[data-theme='graphite-teal'] .topbar {
+  border-bottom: 1px solid var(--mg-border-soft);
+  background: var(--mg-topbar);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+  backdrop-filter: none;
+}
+
+html:root[data-theme='graphite-teal'] .breadcrumb,
+html:root[data-theme='graphite-teal'] .breadcrumb > span:first-child {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .breadcrumb strong {
+  color: var(--mg-text);
+  font-weight: 600;
+}
+
+html:root[data-theme='graphite-teal'] .icon-button,
+html:root[data-theme='graphite-teal'] .menu-button {
+  border: 1px solid var(--mg-border);
+  border-radius: 9px;
+  background: var(--mg-input);
+  color: var(--mg-text-soft);
+  box-shadow: none;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+html:root[data-theme='graphite-teal'] .icon-button:hover,
+html:root[data-theme='graphite-teal'] .menu-button:hover {
+  border-color: var(--mg-border-strong);
+  background: #2a2f37;
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .global-search {
+  height: 40px;
+  border: 1px solid var(--mg-border);
+  border-radius: 9px;
+  background: var(--mg-input);
+  color: var(--mg-muted);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+html:root[data-theme='graphite-teal'] .global-search:hover {
+  border-color: var(--mg-border-strong);
+  background: #22262c;
+}
+
+html:root[data-theme='graphite-teal'] .global-search:focus-within,
+html:root[data-theme='graphite-teal'] .global-search.is-open {
+  border-color: var(--mg-red);
+  background: #20242a;
+  box-shadow: 0 0 0 3px rgba(230, 57, 80, 0.16);
+}
+
+html:root[data-theme='graphite-teal'] .global-search-icon {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .global-search-input {
+  color: var(--mg-text);
+  font-size: 13px;
+}
+
+html:root[data-theme='graphite-teal'] .global-search-input::placeholder {
+  color: #7d8591;
+}
+
+html:root[data-theme='graphite-teal'] .global-search-kbd {
+  border-color: var(--mg-border);
+  background: #2a2f37;
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .global-search-panel {
+  border-color: var(--mg-border);
+  border-radius: 12px;
+  background: #22262d;
+  box-shadow: var(--i2v-shadow-pop);
+}
+
+html:root[data-theme='graphite-teal'] .global-search-panel-head {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .global-search-item {
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .global-search-item:hover,
+html:root[data-theme='graphite-teal'] .global-search-item.is-active,
+html:root[data-theme='graphite-teal'] .global-search-item[aria-selected='true'] {
+  background: var(--mg-red-soft);
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .global-search-item-icon {
+  border-color: var(--mg-border);
+  background: #2b3038;
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .global-search-item:hover .global-search-item-icon,
+html:root[data-theme='graphite-teal'] .global-search-item.is-active .global-search-item-icon {
+  border-color: var(--mg-red-border);
+  background: #3b252c;
+  color: var(--mg-red-hover);
+}
+
+html:root[data-theme='graphite-teal'] .global-search-item-copy small {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .topbar-date {
+  height: 40px;
+  border-color: var(--mg-border);
+  border-radius: 9px;
+  background: var(--mg-input);
+  color: var(--mg-text-soft);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+html:root[data-theme='graphite-teal'] .topbar-date:hover {
+  border-color: var(--mg-border-strong);
+  background: #22262c;
+}
+
+html:root[data-theme='graphite-teal'] .topbar-date:focus-within {
+  border-color: var(--mg-red);
+  background: #20242a;
+  box-shadow: 0 0 0 3px rgba(230, 57, 80, 0.16);
+}
+
+html:root[data-theme='graphite-teal'] .topbar-date input {
+  border: 0;
+  background: transparent;
+  color: var(--mg-text);
+  font-weight: 500;
+  box-shadow: none;
+}
+
+html:root[data-theme='graphite-teal'] .topbar-icon-button {
+  position: relative;
+}
+
+html:root[data-theme='graphite-teal'] .notification-button {
+  border-color: var(--mg-border);
+  background: var(--mg-input);
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .notification-button:hover,
+html:root[data-theme='graphite-teal'] .notification-button.is-open {
+  border-color: var(--mg-red-border);
+  background: var(--mg-red-soft);
+  color: var(--mg-red-hover);
+}
+
+html:root[data-theme='graphite-teal'] .notification-badge {
+  border-color: var(--mg-topbar);
+  background: var(--mg-red);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(230, 57, 80, 0.32);
+}
+
+html:root[data-theme='graphite-teal'] .profile {
+  min-height: 40px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+}
+
+html:root[data-theme='graphite-teal'] .profile:hover,
+html:root[data-theme='graphite-teal'] .profile.is-open {
+  border-color: var(--mg-border);
+  background: #262b32;
+  box-shadow: none;
+}
+
+html:root[data-theme='graphite-teal'] .avatar {
+  background: var(--mg-red);
+  color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(230, 57, 80, 0.12);
+}
+
+html:root[data-theme='graphite-teal'] .profile-copy strong {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .profile-copy span,
+html:root[data-theme='graphite-teal'] .profile-chevron {
+  color: var(--mg-muted);
+}
+
+/* Notification dropdown */
+html:root[data-theme='graphite-teal'] .notification-menu {
+  border: 1px solid var(--mg-border);
+  border-radius: 12px;
+  background: #22262d;
+  box-shadow: var(--i2v-shadow-pop);
+}
+
+html:root[data-theme='graphite-teal'] .notification-menu-head {
+  border-bottom-color: var(--mg-border-soft);
+}
+
+html:root[data-theme='graphite-teal'] .notification-menu-head strong,
+html:root[data-theme='graphite-teal'] .notification-menu-empty strong {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .notification-menu-head span {
+  border-color: #57313a;
+  background: var(--mg-red-soft);
+  color: #f7a3ae;
+}
+
+html:root[data-theme='graphite-teal'] .notification-menu-empty p {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .notification-item {
+  border: 1px solid transparent;
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .notification-item:hover {
+  border-color: var(--mg-border);
+  background: #2a2f37;
+}
+
+html:root[data-theme='graphite-teal'] .notification-item-icon {
+  border-color: var(--mg-border);
+  background: #2b3038;
+  color: var(--mg-red-hover);
+}
+
+html:root[data-theme='graphite-teal'] .notification-item-copy strong {
+  color: var(--mg-text);
+  font-weight: 600;
+}
+
+html:root[data-theme='graphite-teal'] .notification-item-copy span,
+html:root[data-theme='graphite-teal'] .notification-item-copy small {
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .notification-item-copy small {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .notification-menu-footer {
+  border-top-color: var(--mg-border-soft);
+  color: #f78392;
+  font-weight: 600;
+}
+
+html:root[data-theme='graphite-teal'] .notification-menu-footer:hover {
+  color: var(--mg-red-hover);
+}
+
+/* --------------------------------------------------------------------------
+   Profile & theme dropdown
+   -------------------------------------------------------------------------- */
+
+html:root[data-theme='graphite-teal'] .profile-menu {
+  width: min(306px, calc(100vw - 24px));
+  padding: 10px;
+  border: 1px solid var(--mg-border);
+  border-radius: 13px;
+  background: #22262d;
+  color: var(--mg-text);
+  box-shadow: var(--i2v-shadow-pop);
+}
+
+html:root[data-theme='graphite-teal'] .profile-menu-header {
+  padding: 6px 6px 10px;
+  gap: 11px;
+}
+
+html:root[data-theme='graphite-teal'] .profile-menu-avatar {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--mg-red-border);
+  background: var(--mg-red-soft);
+  color: var(--mg-red-hover);
+  font-weight: 600;
+}
+
+html:root[data-theme='graphite-teal'] .profile-menu-copy strong {
+  color: var(--mg-text);
+  font-weight: 600;
+}
+
+html:root[data-theme='graphite-teal'] .profile-menu-copy span {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .profile-menu-divider {
+  height: 1px;
+  margin: 5px 2px 7px;
+  background: var(--mg-border-soft);
+}
+
+html:root[data-theme='graphite-teal'] .profile-menu-divider-bottom {
+  margin-top: 8px;
+}
+
+html:root[data-theme='graphite-teal'] .profile-menu-section-label {
+  margin: 4px 0 3px;
+  padding: 0 7px 4px;
+  color: var(--mg-muted);
+  font-size: var(--font-size-2xs);
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+html:root[data-theme='graphite-teal'] .profile-menu-section-label svg {
+  color: #f78392;
+}
+
+html:root[data-theme='graphite-teal'] .profile-theme-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  margin: 2px 0;
+  padding: 7px 9px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--mg-text-soft);
+  font-size: 13px;
+  font-weight: 500;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+html:root[data-theme='graphite-teal'] .profile-theme-option:hover {
+  border-color: var(--mg-border-soft);
+  background: #2b3038;
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .profile-theme-option.is-selected {
+  border-color: rgba(230, 57, 80, 0.34);
+  background: linear-gradient(90deg, var(--mg-red-soft), #2d2027);
+  color: var(--mg-text);
+  box-shadow: inset 3px 0 0 var(--mg-red);
+}
+
+html:root[data-theme='graphite-teal'] .profile-theme-label {
+  flex: 1 1 auto;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+html:root[data-theme='graphite-teal'] .profile-theme-check {
+  flex: 0 0 auto;
+  color: var(--mg-red-hover);
+}
+
+html:root[data-theme='graphite-teal'] .theme-toggle,
+html:root[data-theme='graphite-teal'] .theme-toggle-green,
+html:root[data-theme='graphite-teal'] .theme-toggle-graphite-teal {
+  position: relative;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 22px;
+  margin: 0;
+  border-radius: 6px;
+  border: 1px solid #d5d9e1;
+  background: linear-gradient(135deg, #ffffff 0%, #eef1f6 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+
+html:root[data-theme='graphite-teal'] .theme-toggle::before {
+  display: none;
+}
+
+html:root[data-theme='graphite-teal'] .theme-toggle::after,
+html:root[data-theme='graphite-teal'] .theme-toggle-green::after,
+html:root[data-theme='graphite-teal'] .theme-toggle-graphite-teal::after {
+  position: absolute;
+  top: 50%;
+  right: 5px;
+  display: block;
+  width: 7px;
+  height: 7px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--mg-red);
+  box-shadow: 0 0 0 2px rgba(230, 57, 80, 0.18);
+  content: '';
+  transform: translateY(-50%);
+}
+
+html:root[data-theme='graphite-teal'] .theme-toggle-graphite-teal {
+  border-color: #4a5260;
+  background: linear-gradient(135deg, #343942 0%, #1a1d22 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.045);
+}
+
+html:root[data-theme='graphite-teal'] .profile-about-option,
+html:root[data-theme='graphite-teal'] .profile-signout {
+  min-height: 40px;
+  padding: 8px 9px;
+  border-radius: 8px;
+  color: var(--mg-text-soft);
+  font-size: 13px;
+  font-weight: 500;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+html:root[data-theme='graphite-teal'] .profile-about-option svg {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .profile-about-option:hover {
+  background: #2b3038;
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .profile-signout {
+  color: #f48787;
+}
+
+html:root[data-theme='graphite-teal'] .profile-signout:hover {
+  background: rgba(240, 106, 106, 0.1);
+  color: #ff9b9b;
+}
+
+/* --------------------------------------------------------------------------
+   Page headers, eyebrow labels and tabs
+   -------------------------------------------------------------------------- */
+
+html:root[data-theme='graphite-teal'] .page-header h1,
+html:root[data-theme='graphite-teal'] .expense-head h1,
+html:root[data-theme='graphite-teal'] .home-hero-copy h1,
+html:root[data-theme='graphite-teal'] .demo-hero-copy h1,
+html:root[data-theme='graphite-teal'] .expense-ops-heading h1,
+html:root[data-theme='graphite-teal'] .supplies-title-wrap h1 {
+  color: var(--mg-text);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+html:root[data-theme='graphite-teal'] .page-header p,
+html:root[data-theme='graphite-teal'] .expense-head p,
+html:root[data-theme='graphite-teal'] .demo-hero-copy p,
+html:root[data-theme='graphite-teal'] .expense-ops-heading p,
+html:root[data-theme='graphite-teal'] .home-hero-copy > p,
+html:root[data-theme='graphite-teal'] .supplies-title-wrap p {
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .sub-tabs,
+html:root[data-theme='graphite-teal'] .admin-tabs,
+html:root[data-theme='graphite-teal'] .activities-tabs,
+html:root[data-theme='graphite-teal'] .supplies-tabs,
+html:root[data-theme='graphite-teal'] .demo-subtabs {
+  border-bottom-color: var(--mg-border-soft);
+}
+
+html:root[data-theme='graphite-teal'] .sub-tab,
+html:root[data-theme='graphite-teal'] .demo-subtabs button {
+  color: var(--mg-muted);
+  transition:
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+html:root[data-theme='graphite-teal'] .sub-tab:hover,
+html:root[data-theme='graphite-teal'] .demo-subtabs button:hover {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .sub-tab.is-active,
+html:root[data-theme='graphite-teal'] .demo-subtabs button.is-active {
+  color: var(--mg-text);
+  border-bottom-color: var(--mg-red);
+  background: transparent;
+}
+
+html:root[data-theme='graphite-teal'] .expense-workspace-tabs {
+  border-bottom-color: var(--mg-border-soft);
+  background: rgba(21, 23, 27, 0.94);
+  backdrop-filter: blur(10px);
+}
+
+html:root[data-theme='graphite-teal'] .expense-workspace-tabs button {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .expense-workspace-tabs button svg {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .expense-workspace-tabs button:hover {
+  background: #23272e;
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .expense-workspace-tabs button.is-active {
+  background: transparent;
+  color: var(--mg-text);
+  font-weight: 600;
+}
+
+html:root[data-theme='graphite-teal'] .expense-workspace-tabs button.is-active svg {
+  color: var(--mg-red-hover);
+}
+
+html:root[data-theme='graphite-teal'] .expense-workspace-tabs button.is-active::after {
+  right: 4px;
+  left: 4px;
+  height: 2px;
+  background: var(--mg-red);
+}
+
+html:root[data-theme='graphite-teal'] .expense-workspace-subtabs {
+  border-color: var(--mg-border);
+  border-radius: 11px;
+  background: #1e2228;
+}
+
+html:root[data-theme='graphite-teal'] .expense-workspace-subtabs button {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .expense-workspace-subtabs button:hover {
+  background: #292e36;
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .expense-workspace-subtabs button.is-active {
+  border-color: var(--mg-border-strong);
+  background: var(--mg-elevated);
+  color: var(--mg-text);
+  box-shadow: inset 0 -2px 0 var(--mg-red), 0 2px 8px rgba(0, 0, 0, 0.22);
+}
+
+html:root[data-theme='graphite-teal'] .expense-workspace-subtabs button.is-active svg {
+  color: var(--mg-red-hover);
+}
+
+html:root[data-theme='graphite-teal'] .view-switcher {
+  border-color: var(--mg-border);
+  background: #1e2228;
+  box-shadow: none;
+}
+
+html:root[data-theme='graphite-teal'] .view-switcher button {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .view-switcher button:hover {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .view-switcher button.is-active {
+  background: var(--mg-elevated);
+  color: var(--mg-text);
+  box-shadow:
+    inset 0 -2px 0 var(--mg-red),
+    0 1px 3px rgba(0, 0, 0, 0.24);
+}
+
+/* --------------------------------------------------------------------------
+   Buttons
+   -------------------------------------------------------------------------- */
+
+html:root[data-theme='graphite-teal'] .button,
+html:root[data-theme='graphite-teal'] .button-primary,
+html:root[data-theme='graphite-teal'] .button-secondary,
+html:root[data-theme='graphite-teal'] .button-small,
+html:root[data-theme='graphite-teal'] .button-large,
+html:root[data-theme='graphite-teal'] .home-primary-link,
+html:root[data-theme='graphite-teal'] .home-secondary-link,
+html:root[data-theme='graphite-teal'] .login-button,
+html:root[data-theme='graphite-teal'] .admin-add-button,
+html:root[data-theme='graphite-teal'] .catalog-submit,
+html:root[data-theme='graphite-teal'] .catalog-cancel,
+html:root[data-theme='graphite-teal'] .admin-filter-toggle,
+html:root[data-theme='graphite-teal'] .expense-icon-button,
+html:root[data-theme='graphite-teal'] .expense-export-button,
+html:root[data-theme='graphite-teal'] .expense-mis-button,
+html:root[data-theme='graphite-teal'] .expense-ops-primary-button,
+html:root[data-theme='graphite-teal'] .expense-ops-export-button,
+html:root[data-theme='graphite-teal'] .expense-ops-quiet-button,
+html:root[data-theme='graphite-teal'] .act-export-button,
+html:root[data-theme='graphite-teal'] .demo-export,
+html:root[data-theme='graphite-teal'] .catalog-export,
+html:root[data-theme='graphite-teal'] .excel-button,
+html:root[data-theme='graphite-teal'] .adv-btn,
+html:root[data-theme='graphite-teal'] .night-halt-mark-button,
+html:root[data-theme='graphite-teal'] .night-halt-quick-action {
+  border-radius: 9px;
+  font-weight: 600;
+  box-shadow: none;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    transform 120ms ease;
+}
+
+html:root[data-theme='graphite-teal'] .button:active:not(:disabled),
+html:root[data-theme='graphite-teal'] .button-primary:active:not(:disabled),
+html:root[data-theme='graphite-teal'] .button-secondary:active:not(:disabled),
+html:root[data-theme='graphite-teal'] .adv-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+html:root[data-theme='graphite-teal'] .button-primary,
+html:root[data-theme='graphite-teal'] .home-primary-link,
+html:root[data-theme='graphite-teal'] .login-button,
+html:root[data-theme='graphite-teal'] .admin-add-button,
+html:root[data-theme='graphite-teal'] .catalog-submit,
+html:root[data-theme='graphite-teal'] .expense-export-button,
+html:root[data-theme='graphite-teal'] .expense-ops-primary-button,
+html:root[data-theme='graphite-teal'] .adv-btn-primary,
+html:root[data-theme='graphite-teal'] .night-halt-mark-button.is-primary {
+  border-color: var(--mg-red);
+  background: var(--mg-red);
+  background-image: none;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(230, 57, 80, 0.22);
+}
+
+html:root[data-theme='graphite-teal'] .button-primary:hover:not(:disabled),
+html:root[data-theme='graphite-teal'] .home-primary-link:hover,
+html:root[data-theme='graphite-teal'] .login-button:hover,
+html:root[data-theme='graphite-teal'] .admin-add-button:hover:not(:disabled),
+html:root[data-theme='graphite-teal'] .catalog-submit:hover:not(:disabled),
+html:root[data-theme='graphite-teal'] .expense-export-button:hover:not(:disabled),
+html:root[data-theme='graphite-teal'] .expense-ops-primary-button:hover:not(:disabled),
+html:root[data-theme='graphite-teal'] .adv-btn-primary:hover:not(:disabled),
+html:root[data-theme='graphite-teal'] .night-halt-mark-button.is-primary:hover:not(:disabled) {
+  border-color: var(--mg-red-hover);
+  background: var(--mg-red-hover);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(230, 57, 80, 0.28);
+}
+
+html:root[data-theme='graphite-teal'] .button-secondary,
+html:root[data-theme='graphite-teal'] .home-secondary-link,
+html:root[data-theme='graphite-teal'] .login-button-secondary,
+html:root[data-theme='graphite-teal'] .catalog-cancel,
+html:root[data-theme='graphite-teal'] .admin-filter-toggle,
+html:root[data-theme='graphite-teal'] .expense-icon-button,
+html:root[data-theme='graphite-teal'] .expense-mis-button,
+html:root[data-theme='graphite-teal'] .expense-ops-export-button,
+html:root[data-theme='graphite-teal'] .expense-ops-quiet-button,
+html:root[data-theme='graphite-teal'] .act-export-button,
+html:root[data-theme='graphite-teal'] .demo-export,
+html:root[data-theme='graphite-teal'] .catalog-export,
+html:root[data-theme='graphite-teal'] .excel-button,
+html:root[data-theme='graphite-teal'] .adv-btn-outline,
+html:root[data-theme='graphite-teal'] .night-halt-mark-button,
+html:root[data-theme='graphite-teal'] .night-halt-quick-action {
+  border: 1px solid var(--mg-border);
+  background: var(--mg-elevated);
+  color: var(--mg-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+}
+
+html:root[data-theme='graphite-teal'] .button-secondary:hover:not(:disabled),
+html:root[data-theme='graphite-teal'] .home-secondary-link:hover,
+html:root[data-theme='graphite-teal'] .login-button-secondary:hover,
+html:root[data-theme='graphite-teal'] .catalog-cancel:hover,
+html:root[data-theme='graphite-teal'] .admin-filter-toggle:hover,
+html:root[data-theme='graphite-teal'] .expense-icon-button:hover:not(:disabled),
+html:root[data-theme='graphite-teal'] .expense-mis-button:hover:not(:disabled),
+html:root[data-theme='graphite-teal'] .expense-ops-export-button:hover:not(:disabled),
+html:root[data-theme='graphite-teal'] .expense-ops-quiet-button:hover:not(:disabled),
+html:root[data-theme='graphite-teal'] .act-export-button:hover:not(:disabled),
+html:root[data-theme='graphite-teal'] .demo-export:hover:not(:disabled),
+html:root[data-theme='graphite-teal'] .catalog-export:hover:not(:disabled),
+html:root[data-theme='graphite-teal'] .excel-button:hover:not(:disabled),
+html:root[data-theme='graphite-teal'] .adv-btn-outline:hover:not(:disabled),
+html:root[data-theme='graphite-teal'] .night-halt-mark-button:hover:not(:disabled),
+html:root[data-theme='graphite-teal'] .night-halt-quick-action:hover:not(:disabled) {
+  border-color: var(--mg-border-strong);
+  background: #373c46;
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .adv-btn-quiet,
+html:root[data-theme='graphite-teal'] .button-ghost,
+html:root[data-theme='graphite-teal'] .button-tertiary,
+html:root[data-theme='graphite-teal'] .text-button,
+html:root[data-theme='graphite-teal'] .dash-link-button {
+  border-color: transparent;
+  background: transparent;
+  color: #f78392;
+}
+
+html:root[data-theme='graphite-teal'] .adv-btn-quiet:hover,
+html:root[data-theme='graphite-teal'] .button-ghost:hover,
+html:root[data-theme='graphite-teal'] .button-tertiary:hover,
+html:root[data-theme='graphite-teal'] .text-button:hover,
+html:root[data-theme='graphite-teal'] .dash-link-button:hover {
+  background: rgba(255, 255, 255, 0.055);
+  color: var(--mg-red-hover);
+}
+
+html:root[data-theme='graphite-teal'] .button-danger,
+html:root[data-theme='graphite-teal'] .adv-btn-danger {
+  border-color: var(--mg-error-border);
+  background: var(--mg-error-soft);
+  color: #f48787;
+}
+
+html:root[data-theme='graphite-teal'] .button-danger:hover:not(:disabled),
+html:root[data-theme='graphite-teal'] .adv-btn-danger:hover:not(:disabled) {
+  border-color: #8b4a54;
+  background: #4b282f;
+  color: #ff9b9b;
+}
+
+html:root[data-theme='graphite-teal'] button:disabled,
+html:root[data-theme='graphite-teal'] .button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   Inputs, selects, textareas
+   -------------------------------------------------------------------------- */
+
+html:root[data-theme='graphite-teal'] input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']),
+html:root[data-theme='graphite-teal'] select,
+html:root[data-theme='graphite-teal'] textarea {
+  border: 1px solid var(--mg-border);
+  border-radius: 8px;
+  background-color: var(--mg-input);
+  color: var(--mg-text);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.16);
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+html:root[data-theme='graphite-teal'] input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):hover,
+html:root[data-theme='graphite-teal'] select:hover,
+html:root[data-theme='graphite-teal'] textarea:hover {
+  border-color: #444b56;
+}
+
+html:root[data-theme='graphite-teal'] input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):focus,
+html:root[data-theme='graphite-teal'] select:focus,
+html:root[data-theme='graphite-teal'] textarea:focus {
+  border-color: var(--mg-red);
+  outline: none;
+  background-color: #20242a;
+  box-shadow: 0 0 0 3px rgba(230, 57, 80, 0.14);
+}
+
+html:root[data-theme='graphite-teal'] input::placeholder,
+html:root[data-theme='graphite-teal'] textarea::placeholder {
+  color: #7c8490;
+  opacity: 1;
+}
+
+html:root[data-theme='graphite-teal'] select,
+html:root[data-theme='graphite-teal'] option {
+  background-color: #202329;
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] input[type='date'],
+html:root[data-theme='graphite-teal'] input[type='datetime-local'] {
+  color-scheme: dark;
+}
+
+html:root[data-theme='graphite-teal'] input[type='checkbox'],
+html:root[data-theme='graphite-teal'] input[type='radio'] {
+  accent-color: var(--mg-red);
+}
+
+html:root[data-theme='graphite-teal'] input:disabled,
+html:root[data-theme='graphite-teal'] select:disabled,
+html:root[data-theme='graphite-teal'] textarea:disabled {
+  background-color: #1c1f24;
+  color: var(--mg-muted);
+  opacity: 0.65;
+}
+
+html:root[data-theme='graphite-teal'] .global-search-input,
+html:root[data-theme='graphite-teal'] .topbar-date input {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+html:root[data-theme='graphite-teal'] .global-search-input:focus,
+html:root[data-theme='graphite-teal'] .topbar-date input:focus {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   Cards, filter panels and KPI surfaces
+   -------------------------------------------------------------------------- */
+
+html:root[data-theme='graphite-teal'] .dash-kpi,
+html:root[data-theme='graphite-teal'] .dash-card,
+html:root[data-theme='graphite-teal'] .summary-card,
+html:root[data-theme='graphite-teal'] .filter-card,
+html:root[data-theme='graphite-teal'] .records-card,
+html:root[data-theme='graphite-teal'] .day-view-card,
+html:root[data-theme='graphite-teal'] .hierarchy-card,
+html:root[data-theme='graphite-teal'] .territories-card,
+html:root[data-theme='graphite-teal'] .queue-card,
+html:root[data-theme='graphite-teal'] .all-emp-table-card,
+html:root[data-theme='graphite-teal'] .all-emp-sidebar,
+html:root[data-theme='graphite-teal'] .period-filters,
+html:root[data-theme='graphite-teal'] .period-toolbar,
+html:root[data-theme='graphite-teal'] .distribution-strip,
+html:root[data-theme='graphite-teal'] .home-stat-card,
+html:root[data-theme='graphite-teal'] .home-module-card,
+html:root[data-theme='graphite-teal'] .home-section-block,
+html:root[data-theme='graphite-teal'] .home-pending-panel,
+html:root[data-theme='graphite-teal'] .home-pending-card,
+html:root[data-theme='graphite-teal'] .home-data-note,
+html:root[data-theme='graphite-teal'] .home-snapshot-card,
+html:root[data-theme='graphite-teal'] .home-hero-v2,
+html:root[data-theme='graphite-teal'] .expense-workspace-period,
+html:root[data-theme='graphite-teal'] .expense-kpi,
+html:root[data-theme='graphite-teal'] .expense-panel,
+html:root[data-theme='graphite-teal'] .expense-ops-panel,
+html:root[data-theme='graphite-teal'] .demo-panel,
+html:root[data-theme='graphite-teal'] .demo-table-card,
+html:root[data-theme='graphite-teal'] .demo-stage-board,
+html:root[data-theme='graphite-teal'] .demo-stage-card,
+html:root[data-theme='graphite-teal'] .demo-kpi,
+html:root[data-theme='graphite-teal'] .admin-panel,
+html:root[data-theme='graphite-teal'] .catalog-panel,
+html:root[data-theme='graphite-teal'] .admin-sections,
+html:root[data-theme='graphite-teal'] .directory-card,
+html:root[data-theme='graphite-teal'] .admin-section,
+html:root[data-theme='graphite-teal'] .spend-shell,
+html:root[data-theme='graphite-teal'] .spend-card,
+html:root[data-theme='graphite-teal'] .spend-metric,
+html:root[data-theme='graphite-teal'] .night-halt-list-card,
+html:root[data-theme='graphite-teal'] .night-halt-detail-card,
+html:root[data-theme='graphite-teal'] .adv-card,
+html:root[data-theme='graphite-teal'] .adv-panel,
+html:root[data-theme='graphite-teal'] .adv-detail-card,
+html:root[data-theme='graphite-teal'] .attendance-state-card {
+  border-color: var(--mg-border);
+  background: var(--mg-card);
+  color: var(--mg-text);
+  box-shadow: var(--i2v-shadow-card);
+}
+
+html:root[data-theme='graphite-teal'] .dash-kpi,
+html:root[data-theme='graphite-teal'] .expense-kpi,
+html:root[data-theme='graphite-teal'] .home-stat-card,
+html:root[data-theme='graphite-teal'] .demo-kpi,
+html:root[data-theme='graphite-teal'] .expense-ops-metric,
+html:root[data-theme='graphite-teal'] .period-stat,
+html:root[data-theme='graphite-teal'] .bucket-card {
+  position: relative;
+  overflow: hidden;
+}
+
+html:root[data-theme='graphite-teal'] .dash-kpi::before,
+html:root[data-theme='graphite-teal'] .expense-kpi::before,
+html:root[data-theme='graphite-teal'] .home-stat-card::before {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.045);
+  content: '';
+  pointer-events: none;
+}
+
+html:root[data-theme='graphite-teal'] .expense-kpi.is-dark,
+html:root[data-theme='graphite-teal'] .demo-kpi.is-primary {
+  border-color: #3d4550;
+  background: linear-gradient(135deg, #2b3038 0%, #252930 100%);
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .expense-kpi.is-amber {
+  border-color: var(--mg-warning-border);
+  background: linear-gradient(135deg, #342a1b 0%, #26221d 100%);
+}
+
+html:root[data-theme='graphite-teal'] .expense-kpi.is-green {
+  border-color: var(--mg-success-border);
+  background: linear-gradient(135deg, #18332d 0%, #1d2a29 100%);
+}
+
+html:root[data-theme='graphite-teal'] .expense-panel-head,
+html:root[data-theme='graphite-teal'] .dash-card-head {
+  border-color: var(--mg-border-soft);
+}
+
+html:root[data-theme='graphite-teal'] .expense-panel h2,
+html:root[data-theme='graphite-teal'] .dash-card-title,
+html:root[data-theme='graphite-teal'] .home-section-heading h2,
+html:root[data-theme='graphite-teal'] .home-module-card h3,
+html:root[data-theme='graphite-teal'] .home-pending-card strong,
+html:root[data-theme='graphite-teal'] .night-halt-title-row h2,
+html:root[data-theme='graphite-teal'] .filter-card-header h2 {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .dash-card-subtitle,
+html:root[data-theme='graphite-teal'] .home-module-card > p,
+html:root[data-theme='graphite-teal'] .home-stat-note,
+html:root[data-theme='graphite-teal'] .home-section-note,
+html:root[data-theme='graphite-teal'] .expense-panel-kicker,
+html:root[data-theme='graphite-teal'] .expense-kpi-note,
+html:root[data-theme='graphite-teal'] .expense-kpi-foot,
+html:root[data-theme='graphite-teal'] .filter-card-header p {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .expense-kpi.is-dark .expense-kpi-label,
+html:root[data-theme='graphite-teal'] .expense-kpi.is-dark .expense-kpi-note,
+html:root[data-theme='graphite-teal'] .expense-kpi.is-dark .expense-kpi-foot {
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .expense-kpi strong,
+html:root[data-theme='graphite-teal'] .dash-kpi-value,
+html:root[data-theme='graphite-teal'] .home-stat-value,
+html:root[data-theme='graphite-teal'] .summary-metric strong {
+  color: var(--mg-text);
+  letter-spacing: -0.025em;
+}
+
+html:root[data-theme='graphite-teal'] .expense-kpi-label,
+html:root[data-theme='graphite-teal'] .dash-kpi-label,
+html:root[data-theme='graphite-teal'] .home-stat-label,
+html:root[data-theme='graphite-teal'] .metric-label {
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .dash-kpi-icon,
+html:root[data-theme='graphite-teal'] .dash-card-icon,
+html:root[data-theme='graphite-teal'] .expense-kpi-icon,
+html:root[data-theme='graphite-teal'] .home-stat-icon,
+html:root[data-theme='graphite-teal'] .home-module-icon,
+html:root[data-theme='graphite-teal'] .home-pending-icon {
+  border-color: var(--mg-border);
+  background: #2c3139;
+  color: var(--mg-text-soft);
+  box-shadow: none;
+}
+
+html:root[data-theme='graphite-teal'] .dash-kpi-icon,
+html:root[data-theme='graphite-teal'] .dash-card-icon {
+  color: var(--mg-red-hover);
+}
+
+html:root[data-theme='graphite-teal'] .dash-kpi.tone-red .dash-kpi-icon,
+html:root[data-theme='graphite-teal'] .summary-metric.tone-red .metric-icon {
+  border-color: var(--mg-red-border);
+  background: var(--mg-red-soft);
+  color: var(--mg-red-hover);
+}
+
+html:root[data-theme='graphite-teal'] .dash-kpi.tone-green .dash-kpi-icon,
+html:root[data-theme='graphite-teal'] .summary-metric.tone-green .metric-icon {
+  border-color: var(--mg-success-border);
+  background: var(--mg-success-soft);
+  color: var(--mg-success);
+}
+
+html:root[data-theme='graphite-teal'] .dash-kpi.tone-amber .dash-kpi-icon,
+html:root[data-theme='graphite-teal'] .summary-metric.tone-amber .metric-icon {
+  border-color: var(--mg-warning-border);
+  background: var(--mg-warning-soft);
+  color: var(--mg-warning);
+}
+
+html:root[data-theme='graphite-teal'] .dash-segmented {
+  border-color: var(--mg-border);
+  background: #1e2228;
+}
+
+html:root[data-theme='graphite-teal'] .dash-segmented button {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .dash-segmented button:hover:not(.is-active) {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .dash-segmented button.is-active {
+  background: var(--mg-elevated);
+  color: var(--mg-text);
+  box-shadow:
+    inset 0 -2px 0 var(--mg-red),
+    0 1px 3px rgba(0, 0, 0, 0.24);
+}
+
+html:root[data-theme='graphite-teal'] .expense-workspace-presets button {
+  border-color: var(--mg-border);
+  background: #242830;
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .expense-workspace-presets button:hover {
+  border-color: var(--mg-border-strong);
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .expense-workspace-presets button.is-active {
+  border-color: rgba(230, 57, 80, 0.42);
+  background: var(--mg-red-soft);
+  color: var(--mg-text);
+  box-shadow: inset 0 0 0 1px rgba(230, 57, 80, 0.12);
+}
+
+html:root[data-theme='graphite-teal'] .expense-workspace-range-display {
+  border-color: var(--mg-border);
+  background: var(--mg-input);
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .expense-icon-button,
+html:root[data-theme='graphite-teal'] .expense-ops-quiet-button,
+html:root[data-theme='graphite-teal'] .dash-refresh-button {
+  background: var(--mg-elevated);
+  color: var(--mg-text);
+}
+
+/* --------------------------------------------------------------------------
+   Tables
+   -------------------------------------------------------------------------- */
+
+html:root[data-theme='graphite-teal'] .dash-table-wrap,
+html:root[data-theme='graphite-teal'] .table-wrap,
+html:root[data-theme='graphite-teal'] .records-table-wrap,
+html:root[data-theme='graphite-teal'] .expense-table-wrap,
+html:root[data-theme='graphite-teal'] .expense-ops-table-wrap,
+html:root[data-theme='graphite-teal'] .demo-table-wrap,
+html:root[data-theme='graphite-teal'] .spend-table-wrap,
+html:root[data-theme='graphite-teal'] .directory-table-wrap,
+html:root[data-theme='graphite-teal'] .admin-table-wrap,
+html:root[data-theme='graphite-teal'] .adv-table-wrap {
+  border-color: var(--mg-border);
+  background: var(--mg-card);
+  box-shadow: var(--i2v-shadow-card);
+}
+
+html:root[data-theme='graphite-teal'] table thead th,
+html:root[data-theme='graphite-teal'] .dash-table thead th {
+  border-bottom: 1px solid var(--mg-border);
+  background: #2b3038;
+  color: var(--mg-text-soft);
+  font-weight: 700;
+  letter-spacing: 0.055em;
+}
+
+html:root[data-theme='graphite-teal'] table tbody tr {
+  border-color: var(--mg-border-soft);
+  background: transparent;
+  transition: background-color 140ms ease;
+}
+
+html:root[data-theme='graphite-teal'] table tbody tr:nth-child(even) {
+  background: #282c33;
+}
+
+html:root[data-theme='graphite-teal'] table tbody tr:hover,
+html:root[data-theme='graphite-teal'] table tbody tr:hover td,
+html:root[data-theme='graphite-teal'] .dash-table tbody tr:hover,
+html:root[data-theme='graphite-teal'] .dash-table tbody tr:hover td {
+  background: #303640;
+}
+
+html:root[data-theme='graphite-teal'] table tbody td,
+html:root[data-theme='graphite-teal'] .dash-table td {
+  border-color: var(--mg-border-soft);
+  color: #d7dce3;
+}
+
+html:root[data-theme='graphite-teal'] table tbody td strong,
+html:root[data-theme='graphite-teal'] .table-primary,
+html:root[data-theme='graphite-teal'] .dash-cell-main strong {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] table tbody td small,
+html:root[data-theme='graphite-teal'] .dash-cell-main small,
+html:root[data-theme='graphite-teal'] .dash-status-line {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .table-filter-row th,
+html:root[data-theme='graphite-teal'] .app-shell .table-filter-row th {
+  background: var(--mg-card-soft);
+}
+
+html:root[data-theme='graphite-teal'] .table-filter-row input,
+html:root[data-theme='graphite-teal'] .table-filter-row select {
+  min-height: 34px;
+  background: var(--mg-input);
+}
+
+html:root[data-theme='graphite-teal'] .dash-table-wrap {
+  border-radius: 10px;
+}
+
+html:root[data-theme='graphite-teal'] .dash-review-link,
+html:root[data-theme='graphite-teal'] .table-action-link {
+  color: #f78392;
+}
+
+html:root[data-theme='graphite-teal'] .dash-review-link:hover,
+html:root[data-theme='graphite-teal'] .table-action-link:hover {
+  color: var(--mg-red-hover);
+}
+
+/* --------------------------------------------------------------------------
+   Badges, status pills, chips
+   -------------------------------------------------------------------------- */
+
+html:root[data-theme='graphite-teal'] .status-pill,
+html:root[data-theme='graphite-teal'] .pill,
+html:root[data-theme='graphite-teal'] .night-halt-marked-pill,
+html:root[data-theme='graphite-teal'] .night-halt-count-pill,
+html:root[data-theme='graphite-teal'] .night-halt-range-chip,
+html:root[data-theme='graphite-teal'] .expense-pill,
+html:root[data-theme='graphite-teal'] .directory-role-badge {
+  border-color: var(--mg-border);
+  background: #2c3139;
+  color: var(--mg-text-soft);
+  box-shadow: none;
+}
+
+html:root[data-theme='graphite-teal'] .night-halt-count-pill {
+  border-color: var(--mg-border-strong);
+  background: var(--mg-elevated);
+  color: var(--mg-text);
+  font-weight: 700;
+}
+
+html:root[data-theme='graphite-teal'] .night-halt-marked-pill,
+html:root[data-theme='graphite-teal'] .status-pill.is-present,
+html:root[data-theme='graphite-teal'] .status-pill.tone-success {
+  border-color: var(--mg-success-border);
+  background: var(--mg-success-soft);
+  color: var(--mg-success);
+}
+
+html:root[data-theme='graphite-teal'] .status-pill.is-warning,
+html:root[data-theme='graphite-teal'] .status-pill.tone-warning,
+html:root[data-theme='graphite-teal'] .notice-pill {
+  border-color: var(--mg-warning-border);
+  background: var(--mg-warning-soft);
+  color: var(--mg-warning);
+}
+
+html:root[data-theme='graphite-teal'] .status-pill.is-absent,
+html:root[data-theme='graphite-teal'] .status-pill.is-error,
+html:root[data-theme='graphite-teal'] .status-pill.tone-danger {
+  border-color: var(--mg-error-border);
+  background: var(--mg-error-soft);
+  color: var(--mg-error);
+}
+
+/* Selected filter chips and segmented controls */
+html:root[data-theme='graphite-teal'] .night-halt-filter-chip,
+html:root[data-theme='graphite-teal'] .act-date-chips button,
+html:root[data-theme='graphite-teal'] .demo-view-toggle button,
+html:root[data-theme='graphite-teal'] .demo-source-toggle button,
+html:root[data-theme='graphite-teal'] .period-mode-toggle button,
+html:root[data-theme='graphite-teal'] .spend-segmented button,
+html:root[data-theme='graphite-teal'] .spend-date-presets button,
+html:root[data-theme='graphite-teal'] .admin-status-switch button,
+html:root[data-theme='graphite-teal'] .admin-chip,
+html:root[data-theme='graphite-teal'] .directory-segment button {
+  border-color: var(--mg-border);
+  background: #242830;
+  color: var(--mg-muted);
+  box-shadow: none;
+}
+
+html:root[data-theme='graphite-teal'] .night-halt-filter-chip:hover,
+html:root[data-theme='graphite-teal'] .act-date-chips button:hover,
+html:root[data-theme='graphite-teal'] .demo-view-toggle button:hover,
+html:root[data-theme='graphite-teal'] .demo-source-toggle button:hover,
+html:root[data-theme='graphite-teal'] .period-mode-toggle button:hover,
+html:root[data-theme='graphite-teal'] .spend-segmented button:hover,
+html:root[data-theme='graphite-teal'] .admin-status-switch button:hover,
+html:root[data-theme='graphite-teal'] .admin-chip:hover,
+html:root[data-theme='graphite-teal'] .directory-segment button:hover {
+  border-color: var(--mg-border-strong);
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .night-halt-filter-chip.is-active,
+html:root[data-theme='graphite-teal'] .act-date-chips button.is-active,
+html:root[data-theme='graphite-teal'] .demo-view-toggle button.is-active,
+html:root[data-theme='graphite-teal'] .demo-source-toggle button.is-active,
+html:root[data-theme='graphite-teal'] .period-mode-toggle button.is-active,
+html:root[data-theme='graphite-teal'] .spend-segmented button.is-active,
+html:root[data-theme='graphite-teal'] .spend-date-presets button.is-active,
+html:root[data-theme='graphite-teal'] .admin-status-switch button.is-active,
+html:root[data-theme='graphite-teal'] .admin-chip.is-active,
+html:root[data-theme='graphite-teal'] .directory-segment button.is-active,
+html:root[data-theme='graphite-teal'] .mapv-chip.is-active,
+html:root[data-theme='graphite-teal'] .admin-section.is-active {
+  border-color: rgba(230, 57, 80, 0.42);
+  background: var(--mg-red-soft);
+  color: var(--mg-text);
+  box-shadow: inset 0 0 0 1px rgba(230, 57, 80, 0.1);
+}
+
+html:root[data-theme='graphite-teal'] .admin-section.is-active,
+html:root[data-theme='graphite-teal'] .admin-section:hover {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .admin-section.is-active {
+  box-shadow: inset 3px 0 0 var(--mg-red);
+}
+
+html:root[data-theme='graphite-teal'] .admin-section.is-active svg {
+  color: var(--mg-red-hover);
+}
+
+/* --------------------------------------------------------------------------
+   Modals, dropdowns, tooltips
+   -------------------------------------------------------------------------- */
+
+html:root[data-theme='graphite-teal'] .modal-backdrop,
+html:root[data-theme='graphite-teal'] .supplies-modal-backdrop,
+html:root[data-theme='graphite-teal'] .night-halt-modal-backdrop {
+  background: rgba(8, 10, 13, 0.68);
+  backdrop-filter: blur(4px);
+}
+
+html:root[data-theme='graphite-teal'] .record-modal,
+html:root[data-theme='graphite-teal'] .catalog-modal,
+html:root[data-theme='graphite-teal'] .admin-form-modal,
+html:root[data-theme='graphite-teal'] .map-modal,
+html:root[data-theme='graphite-teal'] .other-employees-modal,
+html:root[data-theme='graphite-teal'] .night-halt-confirm-modal,
+html:root[data-theme='graphite-teal'] .leave-detail-modal,
+html:root[data-theme='graphite-teal'] .supplies-modal,
+html:root[data-theme='graphite-teal'] .spend-overlay > .spend-shell,
+html:root[data-theme='graphite-teal'] .adv-modal,
+html:root[data-theme='graphite-teal'] .modal-shell {
+  border: 1px solid #424a56;
+  border-radius: 14px;
+  background: var(--mg-card);
+  color: var(--mg-text);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.58), 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+html:root[data-theme='graphite-teal'] .record-modal-header,
+html:root[data-theme='graphite-teal'] .catalog-modal-header,
+html:root[data-theme='graphite-teal'] .admin-form-header,
+html:root[data-theme='graphite-teal'] .supplies-modal-head,
+html:root[data-theme='graphite-teal'] .map-modal-head,
+html:root[data-theme='graphite-teal'] .adv-modal-head,
+html:root[data-theme='graphite-teal'] .night-halt-confirm-header {
+  border-color: var(--mg-border-soft);
+  background: #282c34;
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .adv-modal-form,
+html:root[data-theme='graphite-teal'] .record-modal-body {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .act-dropdown-menu,
+html:root[data-theme='graphite-teal'] .mapv-layers-panel,
+html:root[data-theme='graphite-teal'] .mapv-insights-panel,
+html:root[data-theme='graphite-teal'] .demo-geo-toggle,
+html:root[data-theme='graphite-teal'] .expense-workspace-custom {
+  border-color: var(--mg-border);
+  border-radius: 11px;
+  background: #22262d;
+  box-shadow: var(--i2v-shadow-pop);
+}
+
+html:root[data-theme='graphite-teal'] .dash-chart-tooltip {
+  border: 1px solid var(--mg-border-strong);
+  border-radius: 9px;
+  background: #30353d;
+  color: var(--mg-text);
+  box-shadow: var(--i2v-shadow-pop);
+}
+
+html:root[data-theme='graphite-teal'] .dash-chart-tooltip-date {
+  color: var(--mg-text-soft);
+}
+
+/* --------------------------------------------------------------------------
+   Empty, loading, skeleton and pagination states
+   -------------------------------------------------------------------------- */
+
+html:root[data-theme='graphite-teal'] .empty-state,
+html:root[data-theme='graphite-teal'] .attendance-state-card,
+html:root[data-theme='graphite-teal'] .dash-card .empty-state,
+html:root[data-theme='graphite-teal'] .global-search-empty {
+  border-color: var(--mg-border);
+  background: var(--mg-card-soft);
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .empty-state h3,
+html:root[data-theme='graphite-teal'] .attendance-state-card h2,
+html:root[data-theme='graphite-teal'] .attendance-state-card h3 {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .empty-state-icon,
+html:root[data-theme='graphite-teal'] .attendance-state-card svg {
+  color: #8e96a3;
+}
+
+html:root[data-theme='graphite-teal'] .skeleton {
+  background: linear-gradient(90deg, #2b3038 25%, #363c46 37%, #2b3038 63%);
+  background-size: 400% 100%;
+  animation: mg-shimmer 1.6s ease infinite;
+}
+
+html:root[data-theme='graphite-teal'] .table-loading-bar {
+  background: linear-gradient(90deg, transparent, var(--mg-red), transparent);
+}
+
+html:root[data-theme='graphite-teal'] .pagination button,
+html:root[data-theme='graphite-teal'] .table-pagination button,
+html:root[data-theme='graphite-teal'] .admin-pagination button,
+html:root[data-theme='graphite-teal'] .records-pagination button {
+  border-color: var(--mg-border);
+  background: var(--mg-elevated);
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .pagination button.is-active,
+html:root[data-theme='graphite-teal'] .table-pagination button.is-active,
+html:root[data-theme='graphite-teal'] .admin-pagination button.is-active,
+html:root[data-theme='graphite-teal'] .records-pagination button.is-active {
+  border-color: rgba(230, 57, 80, 0.45);
+  background: var(--mg-red-soft);
+  color: var(--mg-text);
+}
+
+/* --------------------------------------------------------------------------
+   Home dashboard refinements
+   -------------------------------------------------------------------------- */
+
+html:root[data-theme='graphite-teal'] .dash-page {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .dash-welcome h1 {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .dash-welcome p,
+html:root[data-theme='graphite-teal'] .dash-updated {
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .dash-date-pill {
+  border-color: var(--mg-border);
+  background: #20242a;
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .dash-live-status {
+  border-color: var(--mg-success-border);
+  background: var(--mg-success-soft);
+  color: var(--mg-success);
+}
+
+html:root[data-theme='graphite-teal'] .dash-live-status i {
+  background: var(--mg-success);
+  box-shadow: 0 0 0 3px rgba(53, 201, 154, 0.15);
+}
+
+html:root[data-theme='graphite-teal'] .dash-kpi:hover,
+html:root[data-theme='graphite-teal'] .dash-card:hover,
+html:root[data-theme='graphite-teal'] .expense-panel:hover,
+html:root[data-theme='graphite-teal'] .expense-kpi:hover,
+html:root[data-theme='graphite-teal'] .night-halt-list-card:hover {
+  border-color: #444c57;
+  box-shadow: var(--i2v-shadow-hover);
+}
+
+html:root[data-theme='graphite-teal'] .dash-kpi,
+html:root[data-theme='graphite-teal'] .dash-card,
+html:root[data-theme='graphite-teal'] .expense-panel,
+html:root[data-theme='graphite-teal'] .expense-kpi,
+html:root[data-theme='graphite-teal'] .night-halt-list-card,
+html:root[data-theme='graphite-teal'] .night-halt-detail-card,
+html:root[data-theme='graphite-teal'] .summary-card,
+html:root[data-theme='graphite-teal'] .filter-card,
+html:root[data-theme='graphite-teal'] .records-card,
+html:root[data-theme='graphite-teal'] .queue-card,
+html:root[data-theme='graphite-teal'] .home-module-card {
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease,
+    background-color 160ms ease;
+}
+
+html:root[data-theme='graphite-teal'] .home-module-card:hover {
+  transform: translateY(-2px);
+}
+
+html:root[data-theme='graphite-teal'] .dash-chart-grid line,
+html:root[data-theme='graphite-teal'] .dash-chart-grid path {
+  stroke: #343a44;
+}
+
+html:root[data-theme='graphite-teal'] .dash-chart-y-label,
+html:root[data-theme='graphite-teal'] .dash-chart-x-label {
+  fill: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .dash-chart-line {
+  stroke: var(--mg-red);
+}
+
+html:root[data-theme='graphite-teal'] .dash-chart-hover-line {
+  stroke: #5c6472;
+}
+
+html:root[data-theme='graphite-teal'] .dash-chart-area {
+  opacity: 0.72;
+}
+
+html:root[data-theme='graphite-teal'] .dash-breakdown-foot,
+html:root[data-theme='graphite-teal'] .dash-chart-legend {
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .dash-donut-ring,
+html:root[data-theme='graphite-teal'] .dash-donut-segment.is-present {
+  stroke: var(--mg-success);
+}
+
+html:root[data-theme='graphite-teal'] .dash-donut-center strong {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .dash-donut-center span {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .dash-fieldops-metric,
+html:root[data-theme='graphite-teal'] .dash-fieldops-toolbar {
+  border-color: var(--mg-border);
+  background: #2b3038;
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .dash-fieldops-metric strong {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .dash-fieldops-metric span {
+  color: var(--mg-muted);
+}
+
+/* --------------------------------------------------------------------------
+   Expense dashboard refinements
+   -------------------------------------------------------------------------- */
+
+html:root[data-theme='graphite-teal'] .expense-head h1,
+html:root[data-theme='graphite-teal'] .expense-panel h2,
+html:root[data-theme='graphite-teal'] .expense-panel h3 {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .expense-kpi strong {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .expense-panel,
+html:root[data-theme='graphite-teal'] .expense-kpi,
+html:root[data-theme='graphite-teal'] .expense-ops-panel {
+  overflow: hidden;
+}
+
+html:root[data-theme='graphite-teal'] .expense-op-card,
+html:root[data-theme='graphite-teal'] .expense-ops-card,
+html:root[data-theme='graphite-teal'] .expense-cash-card,
+html:root[data-theme='graphite-teal'] .expense-wallet-card,
+html:root[data-theme='graphite-teal'] .expense-summary-tile,
+html:root[data-theme='graphite-teal'] .expense-ops-metric,
+html:root[data-theme='graphite-teal'] .bucket-card,
+html:root[data-theme='graphite-teal'] .period-stat {
+  border-color: var(--mg-border);
+  background: #2b3038;
+  color: var(--mg-text);
+  box-shadow: none;
+}
+
+html:root[data-theme='graphite-teal'] .expense-cash-card.is-available,
+html:root[data-theme='graphite-teal'] .expense-ops-metric.tone-green {
+  border-color: var(--mg-success-border);
+  background: linear-gradient(135deg, #19362f 0%, #222e2d 100%);
+}
+
+html:root[data-theme='graphite-teal'] .expense-cash-card.is-available span,
+html:root[data-theme='graphite-teal'] .expense-cash-card.is-available strong {
+  color: #8ce5c7;
+}
+
+html:root[data-theme='graphite-teal'] .expense-wallet-card.is-active,
+html:root[data-theme='graphite-teal'] .expense-wallet-card:hover {
+  border-color: var(--mg-border-strong);
+  background: #313640;
+}
+
+html:root[data-theme='graphite-teal'] .expense-table thead th,
+html:root[data-theme='graphite-teal'] .expense-ops-table thead th,
+html:root[data-theme='graphite-teal'] .spend-table thead th {
+  background: #2b3038;
+}
+
+html:root[data-theme='graphite-teal'] .expense-ops-stage.is-pending_submission,
+html:root[data-theme='graphite-teal'] .expense-stage-pill.is-pending_submission {
+  color: var(--mg-warning);
+  background: var(--mg-warning-soft);
+}
+
+html:root[data-theme='graphite-teal'] .expense-ops-avatar.tone-1 {
+  color: var(--mg-warning);
+  background: var(--mg-warning-soft);
+}
+
+html:root[data-theme='graphite-teal'] .expense-workspace-tabs button,
+html:root[data-theme='graphite-teal'] .expense-workspace-range-display,
+html:root[data-theme='graphite-teal'] .expense-kpi-note {
+  color-scheme: dark;
+}
+
+/* --------------------------------------------------------------------------
+   Night Halt and Attendance refinements
+   -------------------------------------------------------------------------- */
+
+html:root[data-theme='graphite-teal'] .night-halt-workspace,
+html:root[data-theme='graphite-teal'] .night-halt-detail-workspace {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .night-halt-title-row h2 {
+  color: var(--mg-text);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+html:root[data-theme='graphite-teal'] .night-halt-records-label,
+html:root[data-theme='graphite-teal'] .night-halt-filter-label,
+html:root[data-theme='graphite-teal'] .night-halt-range-chip,
+html:root[data-theme='graphite-teal'] .night-halt-detail-caption,
+html:root[data-theme='graphite-teal'] .table-caption {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .night-halt-list-table-card,
+html:root[data-theme='graphite-teal'] .night-halt-list-table-card.table-wrap,
+html:root[data-theme='graphite-teal'] .night-halt-table {
+  border-color: var(--mg-border);
+  background: var(--mg-card);
+}
+
+html:root[data-theme='graphite-teal'] .night-halt-notice {
+  border-color: var(--mg-info-border);
+  background: var(--mg-info-soft);
+  color: #b9d8fb;
+}
+
+html:root[data-theme='graphite-teal'] .night-halt-day-cell.is-night {
+  color: #f7c873;
+}
+
+html:root[data-theme='graphite-teal'] .night-halt-confirm-icon {
+  border-color: var(--mg-red-border);
+  background: var(--mg-red-soft);
+  color: var(--mg-red-hover);
+}
+
+html:root[data-theme='graphite-teal'] .night-halt-confirm-footer {
+  border-color: var(--mg-border-soft);
+  background: #20242a;
+}
+
+html:root[data-theme='graphite-teal'] .night-halt-period-controls input,
+html:root[data-theme='graphite-teal'] .night-halt-detail-filters input {
+  background: var(--mg-input);
+}
+
+html:root[data-theme='graphite-teal'] .night-halt-table thead th,
+html:root[data-theme='graphite-teal'] .night-halt-detail-table thead th {
+  background: #2b3038;
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .page-loading,
+html:root[data-theme='graphite-teal'] .page-loading p {
+  color: var(--mg-text-soft);
+}
+
+/* --------------------------------------------------------------------------
+   Advances and generic module surfaces
+   -------------------------------------------------------------------------- */
+
+html:root[data-theme='graphite-teal'] .adv-page,
+html:root[data-theme='graphite-teal'] .attendance-workspace {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .adv-filter-bar,
+html:root[data-theme='graphite-teal'] .adv-form-section,
+html:root[data-theme='graphite-teal'] .adv-form-aside,
+html:root[data-theme='graphite-teal'] .adv-detail-hero,
+html:root[data-theme='graphite-teal'] .adv-detail-section,
+html:root[data-theme='graphite-teal'] .adv-message-card,
+html:root[data-theme='graphite-teal'] .adv-scope-card,
+html:root[data-theme='graphite-teal'] .adv-summary-strip {
+  border-color: var(--mg-border);
+  background: var(--mg-card);
+  color: var(--mg-text);
+  box-shadow: var(--i2v-shadow-card);
+}
+
+html:root[data-theme='graphite-teal'] .adv-scope-card.is-active {
+  border-color: rgba(230, 57, 80, 0.4);
+  background: var(--mg-red-soft);
+  box-shadow: inset 3px 0 0 var(--mg-red);
+}
+
+html:root[data-theme='graphite-teal'] .adv-scope-card:hover {
+  border-color: var(--mg-border-strong);
+}
+
+html:root[data-theme='graphite-teal'] .adv-form-section h2,
+html:root[data-theme='graphite-teal'] .adv-detail-section h2,
+html:root[data-theme='graphite-teal'] .adv-table tbody td,
+html:root[data-theme='graphite-teal'] .adv-table tbody td strong {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .adv-table thead th {
+  background: #2b3038;
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .adv-role-note,
+html:root[data-theme='graphite-teal'] .adv-form-field small {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .adv-alert.is-error {
+  border-color: var(--mg-error-border);
+  background: var(--mg-error-soft);
+  color: #f8a3a3;
+}
+
+html:root[data-theme='graphite-teal'] .catalog-field input,
+html:root[data-theme='graphite-teal'] .catalog-field select,
+html:root[data-theme='graphite-teal'] .admin-field input,
+html:root[data-theme='graphite-teal'] .admin-field select {
+  border-color: var(--mg-border);
+  background: var(--mg-input);
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .login-background {
+  background: #15171b;
+}
+
+html:root[data-theme='graphite-teal'] .login-card {
+  border-color: var(--mg-border);
+  background: var(--mg-card);
+}
+
+html:root[data-theme='graphite-teal'] .login-field {
+  border-color: var(--mg-border);
+  background: var(--mg-input);
+}
+
+html:root[data-theme='graphite-teal'] .login-field label {
+  background: var(--mg-card);
+  color: var(--mg-text-soft);
+}
+
+/* --------------------------------------------------------------------------
+   Chart surfaces and SVGs
+   -------------------------------------------------------------------------- */
+
+html:root[data-theme='graphite-teal'] .act-chart-grid,
+html:root[data-theme='graphite-teal'] .act-chart-axis {
+  stroke: #3a414c;
+}
+
+html:root[data-theme='graphite-teal'] .act-chart-pill,
+html:root[data-theme='graphite-teal'] .act-chart-month-pill {
+  fill: #2b3038;
+  stroke: #454d5a;
+}
+
+html:root[data-theme='graphite-teal'] .act-chart-value,
+html:root[data-theme='graphite-teal'] .act-chart-x,
+html:root[data-theme='graphite-teal'] .act-chart-axis {
+  fill: var(--mg-text-soft);
+}
+
+/* --------------------------------------------------------------------------
+   Motion — restrained, professional, reduced-motion aware
+   -------------------------------------------------------------------------- */
+
+@keyframes mg-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:root[data-theme='graphite-teal'] *,
+  html:root[data-theme='graphite-teal'] *::before,
+  html:root[data-theme='graphite-teal'] *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Responsive refinements
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 1024px) {
+  html:root[data-theme='graphite-teal'] .topbar {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  }
+
+  html:root[data-theme='graphite-teal'] .profile-menu {
+    width: min(300px, calc(100vw - 24px));
+  }
+}
+
+@media (max-width: 640px) {
+  html:root[data-theme='graphite-teal'] .profile-menu {
+    width: calc(100vw - 20px);
+    max-width: 330px;
+  }
+
+  html:root[data-theme='graphite-teal'] .notification-menu {
+    width: min(330px, calc(100vw - 20px));
+  }
+
+  html:root[data-theme='graphite-teal'] .dash-kpi,
+  html:root[data-theme='graphite-teal'] .dash-card,
+  html:root[data-theme='graphite-teal'] .expense-panel,
+  html:root[data-theme='graphite-teal'] .expense-kpi,
+  html:root[data-theme='graphite-teal'] .night-halt-list-card,
+  html:root[data-theme='graphite-teal'] .filter-card,
+  html:root[data-theme='graphite-teal'] .records-card {
+    border-radius: 11px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Advances module — complete dark theme coverage
+   -------------------------------------------------------------------------- */
+
+html:root[data-theme='graphite-teal'] .profile-menu-header {
+  border: 0;
+  border-radius: 9px;
+  background: #282c34;
+  box-shadow: none;
+}
+
+html:root[data-theme='graphite-teal'] .adv-page-head-copy h1,
+html:root[data-theme='graphite-teal'] .adv-form-top h1,
+html:root[data-theme='graphite-teal'] .adv-detail-hero h1 {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .adv-page-head-copy p,
+html:root[data-theme='graphite-teal'] .adv-form-top p,
+html:root[data-theme='graphite-teal'] .adv-kicker {
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .adv-kicker svg {
+  color: var(--mg-red-hover);
+}
+
+html:root[data-theme='graphite-teal'] .adv-role-note {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .adv-scope-card {
+  border-color: var(--mg-border);
+  border-radius: 11px;
+  background: var(--mg-card);
+  box-shadow: var(--i2v-shadow-card);
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+html:root[data-theme='graphite-teal'] .adv-scope-card:hover {
+  border-color: var(--mg-border-strong);
+  background: #2b3038;
+  box-shadow: var(--i2v-shadow-hover);
+}
+
+html:root[data-theme='graphite-teal'] .adv-scope-card.is-active {
+  border-color: rgba(230, 57, 80, 0.48);
+  background: var(--mg-red-soft);
+  box-shadow: inset 3px 0 0 var(--mg-red), 0 4px 14px rgba(0, 0, 0, 0.16);
+}
+
+html:root[data-theme='graphite-teal'] .adv-scope-label,
+html:root[data-theme='graphite-teal'] .adv-scope-card small {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .adv-scope-card strong {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .adv-scope-card.is-active .adv-scope-label,
+html:root[data-theme='graphite-teal'] .adv-scope-card.is-active small {
+  color: #d6b8bf;
+}
+
+html:root[data-theme='graphite-teal'] .adv-filters {
+  border: 1px solid var(--mg-border);
+  border-radius: 12px;
+  background: var(--mg-card);
+  box-shadow: var(--i2v-shadow-card);
+}
+
+html:root[data-theme='graphite-teal'] .adv-search {
+  border: 1px solid var(--mg-border);
+  border-radius: 9px;
+  background: var(--mg-input);
+  color: var(--mg-muted);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.16);
+}
+
+html:root[data-theme='graphite-teal'] .adv-search:focus-within {
+  border-color: var(--mg-red);
+  box-shadow: 0 0 0 3px rgba(230, 57, 80, 0.14);
+}
+
+html:root[data-theme='graphite-teal'] .adv-search input,
+html:root[data-theme='graphite-teal'] .adv-search input:focus {
+  border: 0;
+  background: transparent;
+  color: var(--mg-text);
+  box-shadow: none;
+}
+
+html:root[data-theme='graphite-teal'] .adv-search input::placeholder {
+  color: #78808c;
+}
+
+html:root[data-theme='graphite-teal'] .adv-filter-field > span {
+  color: var(--mg-muted);
+  font-weight: 700;
+}
+
+html:root[data-theme='graphite-teal'] .adv-filter-field select,
+html:root[data-theme='graphite-teal'] .adv-filter-field input {
+  border: 1px solid var(--mg-border);
+  border-radius: 9px;
+  background: var(--mg-input);
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .adv-filter-field select:focus,
+html:root[data-theme='graphite-teal'] .adv-filter-field input:focus {
+  border-color: var(--mg-red);
+  box-shadow: 0 0 0 3px rgba(230, 57, 80, 0.14);
+}
+
+html:root[data-theme='graphite-teal'] .adv-table-card,
+html:root[data-theme='graphite-teal'] .adv-card,
+html:root[data-theme='graphite-teal'] .adv-form-card,
+html:root[data-theme='graphite-teal'] .adv-aside-card,
+html:root[data-theme='graphite-teal'] .adv-detail-hero,
+html:root[data-theme='graphite-teal'] .adv-message-card {
+  border: 1px solid var(--mg-border);
+  background: var(--mg-card);
+  color: var(--mg-text);
+  box-shadow: var(--i2v-shadow-card);
+}
+
+html:root[data-theme='graphite-teal'] .adv-table-card {
+  border-radius: 13px;
+}
+
+html:root[data-theme='graphite-teal'] .adv-table-head,
+html:root[data-theme='graphite-teal'] .adv-card-head {
+  border-bottom: 1px solid var(--mg-border-soft);
+}
+
+html:root[data-theme='graphite-teal'] .adv-table-head h2,
+html:root[data-theme='graphite-teal'] .adv-card-head h2,
+html:root[data-theme='graphite-teal'] .adv-section-head h2,
+html:root[data-theme='graphite-teal'] .adv-prompt-card h2,
+html:root[data-theme='graphite-teal'] .adv-payment-top h3,
+html:root[data-theme='graphite-teal'] .adv-modal-head h2,
+html:root[data-theme='graphite-teal'] .adv-modal-section h3,
+html:root[data-theme='graphite-teal'] .adv-message-card h1 {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .adv-eyebrow,
+html:root[data-theme='graphite-teal'] .adv-count-pill,
+html:root[data-theme='graphite-teal'] .adv-table-foot,
+html:root[data-theme='graphite-teal'] .adv-page-note,
+html:root[data-theme='graphite-teal'] .adv-muted-note,
+html:root[data-theme='graphite-teal'] .adv-section-head p,
+html:root[data-theme='graphite-teal'] .adv-field-hint,
+html:root[data-theme='graphite-teal'] .adv-message-card p,
+html:root[data-theme='graphite-teal'] .adv-inline-error {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .adv-count-pill {
+  border-color: var(--mg-border);
+  background: var(--mg-elevated);
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .adv-table {
+  min-width: 1000px;
+}
+
+html:root[data-theme='graphite-teal'] .adv-table th {
+  border-top: 0;
+  border-bottom: 1px solid var(--mg-border);
+  background: #2b3038;
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .adv-table td {
+  border-bottom: 1px solid var(--mg-border-soft);
+  color: #d7dce3;
+}
+
+html:root[data-theme='graphite-teal'] .adv-table tbody tr:nth-child(even) {
+  background: #282c33;
+}
+
+html:root[data-theme='graphite-teal'] .adv-table tbody tr:hover,
+html:root[data-theme='graphite-teal'] .adv-table tbody tr:hover td {
+  background: #303640;
+}
+
+html:root[data-theme='graphite-teal'] .adv-event-cell strong,
+html:root[data-theme='graphite-teal'] .adv-fot-cell strong,
+html:root[data-theme='graphite-teal'] .adv-date-cell,
+html:root[data-theme='graphite-teal'] .adv-money-cell strong {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .adv-event-cell:hover strong {
+  color: var(--mg-red-hover);
+}
+
+html:root[data-theme='graphite-teal'] .adv-event-cell small,
+html:root[data-theme='graphite-teal'] .adv-fot-cell small,
+html:root[data-theme='graphite-teal'] .adv-date-cell small,
+html:root[data-theme='graphite-teal'] .adv-money-cell small,
+html:root[data-theme='graphite-teal'] .adv-status-note {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .adv-code {
+  color: var(--mg-red-hover);
+}
+
+html:root[data-theme='graphite-teal'] .adv-open-link,
+html:root[data-theme='graphite-teal'] .adv-icon-btn {
+  border-color: var(--mg-border);
+  background: var(--mg-elevated);
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .adv-open-link:hover:not(:disabled),
+html:root[data-theme='graphite-teal'] .adv-icon-btn:hover:not(:disabled) {
+  border-color: var(--mg-red-border);
+  background: var(--mg-red-soft);
+  color: var(--mg-red-hover);
+}
+
+html:root[data-theme='graphite-teal'] .adv-table-foot {
+  border-top: 1px solid var(--mg-border-soft);
+  background: #20242a;
+}
+
+html:root[data-theme='graphite-teal'] .adv-status.is-draft,
+html:root[data-theme='graphite-teal'] .adv-status.is-closed {
+  border-color: var(--mg-border);
+  background: #2c3139;
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .adv-status.is-pending,
+html:root[data-theme='graphite-teal'] .adv-status.is-sentback {
+  border-color: var(--mg-warning-border);
+  background: var(--mg-warning-soft);
+  color: var(--mg-warning);
+}
+
+html:root[data-theme='graphite-teal'] .adv-status.is-rejected {
+  border-color: var(--mg-error-border);
+  background: var(--mg-error-soft);
+  color: var(--mg-error);
+}
+
+html:root[data-theme='graphite-teal'] .adv-status.is-approved,
+html:root[data-theme='graphite-teal'] .adv-status.is-partial {
+  border-color: var(--mg-info-border);
+  background: var(--mg-info-soft);
+  color: #9dc7fa;
+}
+
+html:root[data-theme='graphite-teal'] .adv-status.is-disbursed,
+html:root[data-theme='graphite-teal'] .adv-status.is-settlement {
+  border-color: var(--mg-success-border);
+  background: var(--mg-success-soft);
+  color: var(--mg-success);
+}
+
+html:root[data-theme='graphite-teal'] .adv-page-note {
+  border-color: var(--mg-border);
+  border-radius: 10px;
+  background: var(--mg-card-soft);
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .adv-page-note strong {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .adv-loading-panel {
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .adv-spinner {
+  border-color: var(--mg-red-border);
+  border-top-color: var(--mg-red);
+}
+
+/* Advances form */
+html:root[data-theme='graphite-teal'] .adv-form-card {
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+html:root[data-theme='graphite-teal'] .adv-form-aside {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+html:root[data-theme='graphite-teal'] .adv-form-section {
+  border: 0;
+  border-bottom: 1px solid var(--mg-border-soft);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+html:root[data-theme='graphite-teal'] .adv-form-section:last-of-type {
+  border-bottom: 0;
+}
+
+html:root[data-theme='graphite-teal'] .adv-section-number {
+  border: 1px solid var(--mg-red-border);
+  background: var(--mg-red-soft);
+  color: var(--mg-red-hover);
+}
+
+html:root[data-theme='graphite-teal'] .adv-form-field > span {
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .adv-form-field > span small {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .adv-form-field input[type='text'],
+html:root[data-theme='graphite-teal'] .adv-form-field input[type='number'],
+html:root[data-theme='graphite-teal'] .adv-form-field input[type='date'],
+html:root[data-theme='graphite-teal'] .adv-form-field select,
+html:root[data-theme='graphite-teal'] .adv-form-field textarea {
+  border-color: var(--mg-border);
+  background: var(--mg-input);
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .adv-form-field input:focus,
+html:root[data-theme='graphite-teal'] .adv-form-field select:focus,
+html:root[data-theme='graphite-teal'] .adv-form-field textarea:focus {
+  border-color: var(--mg-red);
+  box-shadow: 0 0 0 3px rgba(230, 57, 80, 0.14);
+}
+
+html:root[data-theme='graphite-teal'] .adv-input-icon svg,
+html:root[data-theme='graphite-teal'] .adv-money-input b {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .adv-upload-zone {
+  border-color: #464e5b;
+  background: var(--mg-card-soft);
+}
+
+html:root[data-theme='graphite-teal'] .adv-upload-icon {
+  border-color: var(--mg-red-border);
+  background: var(--mg-red-soft);
+  color: var(--mg-red-hover);
+}
+
+html:root[data-theme='graphite-teal'] .adv-upload-zone strong,
+html:root[data-theme='graphite-teal'] .adv-file-row strong,
+html:root[data-theme='graphite-teal'] .adv-aside-card strong,
+html:root[data-theme='graphite-teal'] .adv-readiness-head strong,
+html:root[data-theme='graphite-teal'] .adv-checklist li.is-ready {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .adv-upload-zone small,
+html:root[data-theme='graphite-teal'] .adv-file-row,
+html:root[data-theme='graphite-teal'] .adv-file-row small,
+html:root[data-theme='graphite-teal'] .adv-file-row em,
+html:root[data-theme='graphite-teal'] .adv-file-list-title,
+html:root[data-theme='graphite-teal'] .adv-checklist li,
+html:root[data-theme='graphite-teal'] .adv-aside-note,
+html:root[data-theme='graphite-teal'] .adv-next-steps {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .adv-file-row {
+  border-color: var(--mg-border);
+  background: #2b3038;
+}
+
+html:root[data-theme='graphite-teal'] .adv-file-row.is-removed {
+  background: #242830;
+}
+
+html:root[data-theme='graphite-teal'] .adv-file-remove:hover {
+  background: var(--mg-error-soft);
+  color: var(--mg-error);
+}
+
+html:root[data-theme='graphite-teal'] .adv-form-actions {
+  border-top: 1px solid var(--mg-border-soft);
+  background: #20242a;
+}
+
+html:root[data-theme='graphite-teal'] .adv-aside-card {
+  border-radius: 12px;
+}
+
+html:root[data-theme='graphite-teal'] .adv-readiness-head strong.is-ready,
+html:root[data-theme='graphite-teal'] .adv-checklist li.is-ready svg {
+  color: var(--mg-success);
+}
+
+html:root[data-theme='graphite-teal'] .adv-readiness-track {
+  background: #333942;
+}
+
+html:root[data-theme='graphite-teal'] .adv-readiness-track i {
+  background: linear-gradient(90deg, var(--mg-red), var(--mg-red-hover));
+}
+
+html:root[data-theme='graphite-teal'] .adv-aside-note {
+  border-top-color: var(--mg-border-soft);
+}
+
+html:root[data-theme='graphite-teal'] .adv-checklist li svg {
+  color: #737b88;
+}
+
+/* Advances detail */
+html:root[data-theme='graphite-teal'] .adv-detail-hero {
+  border-radius: 14px;
+}
+
+html:root[data-theme='graphite-teal'] .adv-detail-location,
+html:root[data-theme='graphite-teal'] .adv-detail-dates,
+html:root[data-theme='graphite-teal'] .adv-purpose-text,
+html:root[data-theme='graphite-teal'] .adv-prompt-card p,
+html:root[data-theme='graphite-teal'] .adv-details-list dd,
+html:root[data-theme='graphite-teal'] .adv-mini-timeline-row p,
+html:root[data-theme='graphite-teal'] .adv-payment-remarks {
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .adv-detail-hero-amount span,
+html:root[data-theme='graphite-teal'] .adv-detail-hero-amount small,
+html:root[data-theme='graphite-teal'] .adv-label,
+html:root[data-theme='graphite-teal'] .adv-details-list dt,
+html:root[data-theme='graphite-teal'] .adv-details-list dd small,
+html:root[data-theme='graphite-teal'] .adv-mini-timeline-row small,
+html:root[data-theme='graphite-teal'] .adv-attachment-head em,
+html:root[data-theme='graphite-teal'] .adv-attachment-row small,
+html:root[data-theme='graphite-teal'] .adv-payment-top small,
+html:root[data-theme='graphite-teal'] .adv-payment-amount small,
+html:root[data-theme='graphite-teal'] .adv-payment-facts span,
+html:root[data-theme='graphite-teal'] .adv-timeline-head small,
+html:root[data-theme='graphite-teal'] .adv-timeline-row p,
+html:root[data-theme='graphite-teal'] .adv-modal-head p,
+html:root[data-theme='graphite-teal'] .adv-modal-note,
+html:root[data-theme='graphite-teal'] .adv-tag-head span,
+html:root[data-theme='graphite-teal'] .adv-activity-option small {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .adv-detail-hero-amount strong,
+html:root[data-theme='graphite-teal'] .adv-details-list dd strong,
+html:root[data-theme='graphite-teal'] .adv-request-facts strong,
+html:root[data-theme='graphite-teal'] .adv-attachment-row strong,
+html:root[data-theme='graphite-teal'] .adv-money-grid strong,
+html:root[data-theme='graphite-teal'] .adv-payment-top h3,
+html:root[data-theme='graphite-teal'] .adv-payment-amount strong,
+html:root[data-theme='graphite-teal'] .adv-payment-facts strong,
+html:root[data-theme='graphite-teal'] .adv-timeline-head strong,
+html:root[data-theme='graphite-teal'] .adv-timeline-status,
+html:root[data-theme='graphite-teal'] .adv-activity-option strong,
+html:root[data-theme='graphite-teal'] .adv-receiver-box strong,
+html:root[data-theme='graphite-teal'] .adv-summary-strip strong,
+html:root[data-theme='graphite-teal'] .adv-step-copy strong,
+html:root[data-theme='graphite-teal'] .adv-inline-callout strong,
+html:root[data-theme='graphite-teal'] .adv-modal-money-grid strong {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .adv-step.is-todo .adv-step-copy strong,
+html:root[data-theme='graphite-teal'] .adv-step.is-todo .adv-step-copy small {
+  color: #77808d;
+}
+
+html:root[data-theme='graphite-teal'] .adv-stepper {
+  border-top-color: var(--mg-border-soft);
+}
+
+html:root[data-theme='graphite-teal'] .adv-step:not(:last-child)::after {
+  background: #3b424d;
+}
+
+html:root[data-theme='graphite-teal'] .adv-step.is-done:not(:last-child)::after {
+  background: var(--mg-success-border);
+}
+
+html:root[data-theme='graphite-teal'] .adv-step-icon {
+  border-color: var(--mg-border-strong);
+  background: var(--mg-elevated);
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .adv-step.is-done .adv-step-icon {
+  border-color: var(--mg-success-border);
+  background: var(--mg-success-soft);
+  color: var(--mg-success);
+}
+
+html:root[data-theme='graphite-teal'] .adv-step.is-current .adv-step-icon {
+  border-color: var(--mg-red-border);
+  background: var(--mg-red-soft);
+  color: var(--mg-red-hover);
+}
+
+html:root[data-theme='graphite-teal'] .adv-step.is-error .adv-step-icon {
+  border-color: var(--mg-error-border);
+  background: var(--mg-error-soft);
+  color: var(--mg-error);
+}
+
+html:root[data-theme='graphite-teal'] .adv-detail-tabs {
+  border-bottom-color: var(--mg-border-soft);
+}
+
+html:root[data-theme='graphite-teal'] .adv-detail-tabs button {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .adv-detail-tabs button:hover {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .adv-detail-tabs button.is-active {
+  color: var(--mg-text);
+  border-bottom-color: var(--mg-red);
+}
+
+html:root[data-theme='graphite-teal'] .adv-detail-tabs button span {
+  border: 1px solid var(--mg-border);
+  background: var(--mg-elevated);
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .adv-request-facts > div,
+html:root[data-theme='graphite-teal'] .adv-money-grid > div,
+html:root[data-theme='graphite-teal'] .adv-modal-money-grid > div,
+html:root[data-theme='graphite-teal'] .adv-summary-strip,
+html:root[data-theme='graphite-teal'] .adv-payment-facts,
+html:root[data-theme='graphite-teal'] .adv-receiver-box,
+html:root[data-theme='graphite-teal'] .adv-segmented {
+  border-color: var(--mg-border);
+  background: var(--mg-card-soft);
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .adv-money-grid > div.is-highlight,
+html:root[data-theme='graphite-teal'] .adv-modal-money-grid > div.is-highlight {
+  border-color: var(--mg-success-border);
+  background: var(--mg-success-soft);
+}
+
+html:root[data-theme='graphite-teal'] .adv-money-grid > div.is-highlight strong,
+html:root[data-theme='graphite-teal'] .adv-modal-money-grid > div.is-highlight strong {
+  color: var(--mg-success);
+}
+
+html:root[data-theme='graphite-teal'] .adv-request-section,
+html:root[data-theme='graphite-teal'] .adv-payment-lower,
+html:root[data-theme='graphite-teal'] .adv-payment-footer,
+html:root[data-theme='graphite-teal'] .adv-modal-section {
+  border-color: var(--mg-border-soft);
+}
+
+html:root[data-theme='graphite-teal'] .adv-attachment-row,
+html:root[data-theme='graphite-teal'] .adv-payment-card,
+html:root[data-theme='graphite-teal'] .adv-activity-option {
+  border-color: var(--mg-border);
+  background: #2b3038;
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .adv-attachment-icon,
+html:root[data-theme='graphite-teal'] .adv-timeline-dot {
+  border: 1px solid var(--mg-red-border);
+  background: var(--mg-red-soft);
+  color: var(--mg-red-hover);
+}
+
+html:root[data-theme='graphite-teal'] .adv-mini-timeline-row i {
+  background: var(--mg-red);
+  box-shadow: 0 0 0 3px var(--mg-red-soft);
+}
+
+html:root[data-theme='graphite-teal'] .adv-timeline-row blockquote {
+  border-left-color: var(--mg-red-border);
+  background: var(--mg-card-soft);
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .adv-inline-callout {
+  border-color: var(--mg-warning-border);
+  background: var(--mg-warning-soft);
+}
+
+html:root[data-theme='graphite-teal'] .adv-inline-callout span {
+  color: #f2cd8d;
+}
+
+html:root[data-theme='graphite-teal'] .adv-tag {
+  border-color: var(--mg-info-border);
+  background: var(--mg-info-soft);
+}
+
+html:root[data-theme='graphite-teal'] .adv-tag strong {
+  color: #a8cefb;
+}
+
+html:root[data-theme='graphite-teal'] .adv-tag small {
+  color: #8bb2df;
+}
+
+html:root[data-theme='graphite-teal'] .adv-modal-backdrop {
+  background: rgba(8, 10, 13, 0.68);
+  backdrop-filter: blur(4px);
+}
+
+html:root[data-theme='graphite-teal'] .adv-modal {
+  border-color: #424a56;
+  background: var(--mg-card);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.58), 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+html:root[data-theme='graphite-teal'] .adv-modal-head {
+  border-bottom-color: var(--mg-border-soft);
+  background: #282c34;
+}
+
+html:root[data-theme='graphite-teal'] .adv-segmented button {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .adv-segmented button.is-active {
+  background: var(--mg-elevated);
+  color: var(--mg-text);
+  box-shadow: inset 0 -2px 0 var(--mg-red), 0 1px 3px rgba(0, 0, 0, 0.24);
+}
+
+html:root[data-theme='graphite-teal'] .adv-activity-option:hover {
+  border-color: var(--mg-red-border);
+  background: var(--mg-red-softer);
+}
+
+html:root[data-theme='graphite-teal'] .adv-activity-option.is-selected {
+  border-color: var(--mg-success-border);
+  background: var(--mg-success-soft);
+}
+
+html:root[data-theme='graphite-teal'] .adv-alert.is-error {
+  border-color: var(--mg-error-border);
+  background: var(--mg-error-soft);
+  color: #f8a3a3;
+}
+
+html:root[data-theme='graphite-teal'] .adv-btn-outline {
+  border-color: var(--mg-border);
+  background: var(--mg-elevated);
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .adv-btn-outline:hover:not(:disabled) {
+  border-color: var(--mg-border-strong);
+  background: #373c46;
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .adv-btn-danger-outline {
+  border-color: var(--mg-error-border);
+  background: var(--mg-error-soft);
+  color: #f48787;
+}
+
+html:root[data-theme='graphite-teal'] .adv-btn-danger-link {
+  color: #f48787;
+}
+
+html:root[data-theme='graphite-teal'] .adv-btn-danger-link:hover:not(:disabled) {
+  background: var(--mg-error-soft);
+  color: #ffa0a0;
+}
+
+/* --------------------------------------------------------------------------
+   Queue status chips, counts and modal polish
+   -------------------------------------------------------------------------- */
+
+html:root[data-theme='graphite-teal'] .queue-status-tab {
+  border: 1px solid var(--mg-border);
+  border-radius: 8px;
+  background: #242830;
+  color: var(--mg-text-soft);
+  box-shadow: none;
+}
+
+html:root[data-theme='graphite-teal'] .queue-status-tab strong {
+  border: 1px solid transparent;
+  background: #30353d;
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .queue-status-tab:hover {
+  border-color: var(--mg-border-strong);
+  background: #2b3038;
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .queue-status-tab.is-active,
+html:root[data-theme='graphite-teal'] .queue-status-tab.is-new.is-active,
+html:root[data-theme='graphite-teal'] .queue-status-tab.is-completed.is-active,
+html:root[data-theme='graphite-teal'] .queue-status-tab.is-not-approved.is-active,
+html:root[data-theme='graphite-teal'] .queue-status-tab.is-supervisor.is-active,
+html:root[data-theme='graphite-teal'] .queue-status-tab.is-om.is-active,
+html:root[data-theme='graphite-teal'] .queue-status-tab.is-finance.is-active,
+html:root[data-theme='graphite-teal'] .queue-status-tab.is-rejected.is-active {
+  border-color: rgba(230, 57, 80, 0.42);
+  background: var(--mg-red-soft);
+  color: var(--mg-text);
+  box-shadow: inset 0 -2px 0 var(--mg-red);
+}
+
+html:root[data-theme='graphite-teal'] .queue-status-tab.is-active strong,
+html:root[data-theme='graphite-teal'] .queue-status-tab.is-new.is-active strong,
+html:root[data-theme='graphite-teal'] .queue-status-tab.is-completed.is-active strong,
+html:root[data-theme='graphite-teal'] .queue-status-tab.is-not-approved.is-active strong,
+html:root[data-theme='graphite-teal'] .queue-status-tab.is-supervisor.is-active strong,
+html:root[data-theme='graphite-teal'] .queue-status-tab.is-om.is-active strong,
+html:root[data-theme='graphite-teal'] .queue-status-tab.is-finance.is-active strong,
+html:root[data-theme='graphite-teal'] .queue-status-tab.is-rejected.is-active strong {
+  border-color: rgba(230, 57, 80, 0.26);
+  background: rgba(230, 57, 80, 0.18);
+  color: #ffb8c1;
+}
+
+html:root[data-theme='graphite-teal'] .queue-count,
+html:root[data-theme='graphite-teal'] .queue-count.is-muted {
+  border-color: var(--mg-border);
+  background: var(--mg-elevated);
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .queue-count.is-red {
+  border-color: var(--mg-red-border);
+  background: var(--mg-red-soft);
+  color: #f7a3ae;
+}
+
+html:root[data-theme='graphite-teal'] .queue-count.is-green {
+  border-color: var(--mg-success-border);
+  background: var(--mg-success-soft);
+  color: var(--mg-success);
+}
+
+html:root[data-theme='graphite-teal'] .queue-head,
+html:root[data-theme='graphite-teal'] .queue-toolbar {
+  border-color: var(--mg-border-soft);
+}
+
+html:root[data-theme='graphite-teal'] .queue-title-row h2 {
+  color: var(--mg-text);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+html:root[data-theme='graphite-teal'] .queue-heading > p,
+html:root[data-theme='graphite-teal'] .queue-toolbar label > span,
+html:root[data-theme='graphite-teal'] .queue-toolbar .toolbar-field > span {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .data-source-pill,
+html:root[data-theme='graphite-teal'] .queue-source,
+html:root[data-theme='graphite-teal'] .records-employee-pill,
+html:root[data-theme='graphite-teal'] .count-pill {
+  border-color: var(--mg-border);
+  background: #2b3038;
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .dash-hero-v2,
+html:root[data-theme='graphite-teal'] .demo-hero {
+  border-color: var(--mg-border);
+  background: var(--mg-card);
+  box-shadow: var(--i2v-shadow-card);
+}
+
+html:root[data-theme='graphite-teal'] .demo-hero .demo-hero-controls,
+html:root[data-theme='graphite-teal'] .demo-hero .demo-source-toggle {
+  border-color: var(--mg-border);
+  background: #2b3038;
+}
+
+html:root[data-theme='graphite-teal'] .night-halt-quick-action,
+html:root[data-theme='graphite-teal'] .period-controls button,
+html:root[data-theme='graphite-teal'] .week-control button {
+  border-color: var(--mg-border);
+  background: var(--mg-elevated);
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .night-halt-quick-action:hover,
+html:root[data-theme='graphite-teal'] .period-controls button:hover,
+html:root[data-theme='graphite-teal'] .week-control button:hover {
+  border-color: var(--mg-border-strong);
+  background: #373c46;
+  color: var(--mg-text);
+}
+
+/* --------------------------------------------------------------------------
+   Cross-module cleanup: remaining legacy accent tokens and attendance states
+   -------------------------------------------------------------------------- */
+
+html:root[data-theme='graphite-teal'] .adv-form-field > span {
+  justify-content: flex-start;
+  gap: 4px;
+}
+
+html:root[data-theme='graphite-teal'] .adv-form-field > span small {
+  margin-left: auto;
+}
+
+/* Attendance hierarchy, snapshot & day view */
+html:root[data-theme='graphite-teal'] .filter-card,
+html:root[data-theme='graphite-teal'] .summary-card,
+html:root[data-theme='graphite-teal'] .hierarchy-card,
+html:root[data-theme='graphite-teal'] .territory-card,
+html:root[data-theme='graphite-teal'] .records-table-card,
+html:root[data-theme='graphite-teal'] .all-emp-table-card,
+html:root[data-theme='graphite-teal'] .scope-prompt,
+html:root[data-theme='graphite-teal'] .act-card,
+html:root[data-theme='graphite-teal'] .act-breakdown,
+html:root[data-theme='graphite-teal'] .act-mom,
+html:root[data-theme='graphite-teal'] .act-mom-table-wrap {
+  border-color: var(--mg-border);
+  background: var(--mg-card);
+  color: var(--mg-text);
+  box-shadow: var(--i2v-shadow-card);
+}
+
+html:root[data-theme='graphite-teal'] .summary-card::after {
+  border-color: rgba(230, 57, 80, 0.1);
+}
+
+html:root[data-theme='graphite-teal'] .summary-intro {
+  border-color: var(--mg-border-soft);
+}
+
+html:root[data-theme='graphite-teal'] .summary-intro p,
+html:root[data-theme='graphite-teal'] .summary-range,
+html:root[data-theme='graphite-teal'] .metric-label,
+html:root[data-theme='graphite-teal'] .metric-hint,
+html:root[data-theme='graphite-teal'] .hierarchy-count,
+html:root[data-theme='graphite-teal'] .hierarchy-column-head,
+html:root[data-theme='graphite-teal'] .hierarchy-caption {
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .present-rate strong,
+html:root[data-theme='graphite-teal'] .present-rate > span,
+html:root[data-theme='graphite-teal'] .metric-copy strong {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .summary-metric {
+  border-color: var(--mg-border);
+  background: #2b3038;
+}
+
+html:root[data-theme='graphite-teal'] .summary-metric .skeleton,
+html:root[data-theme='graphite-teal'] .summary-intro .skeleton {
+  background: linear-gradient(90deg, #2b3038 25%, #363c46 50%, #2b3038 75%);
+  background-size: 200% 100%;
+}
+
+html:root[data-theme='graphite-teal'] .metric-icon,
+html:root[data-theme='graphite-teal'] .summary-metric.tone-blue .metric-icon,
+html:root[data-theme='graphite-teal'] .summary-metric.tone-amber .metric-icon,
+html:root[data-theme='graphite-teal'] .summary-metric.tone-slate .metric-icon {
+  border-color: var(--mg-border);
+  background: #343a43;
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .summary-metric.tone-green .metric-icon {
+  border-color: var(--mg-success-border);
+  background: var(--mg-success-soft);
+  color: var(--mg-success);
+}
+
+html:root[data-theme='graphite-teal'] .hierarchy-column-head {
+  border-color: var(--mg-border);
+  background: #2b3038;
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .unit-group {
+  border-color: var(--mg-border-soft);
+}
+
+html:root[data-theme='graphite-teal'] .hierarchy-row {
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .unit-row {
+  background: #22262c;
+}
+
+html:root[data-theme='graphite-teal'] .hierarchy-row:hover,
+html:root[data-theme='graphite-teal'] .unit-group.is-active > .unit-row,
+html:root[data-theme='graphite-teal'] .unit-group.is-active > .unit-row:hover {
+  background: #2c323a;
+}
+
+html:root[data-theme='graphite-teal'] .hierarchy-row.is-selected {
+  border-left-color: var(--mg-red);
+  background: var(--mg-red-soft);
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .all-chip {
+  border-color: var(--mg-border-strong);
+  background: var(--mg-elevated);
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .squad-list,
+html:root[data-theme='graphite-teal'] .hierarchy-footer,
+html:root[data-theme='graphite-teal'] .hierarchy-caption {
+  border-color: var(--mg-border-soft);
+  background: #20242a;
+}
+
+html:root[data-theme='graphite-teal'] .scope-prompt-icon {
+  border-color: var(--mg-border);
+  background: var(--mg-elevated);
+  color: var(--mg-red-hover);
+}
+
+html:root[data-theme='graphite-teal'] .scope-prompt-icon.is-unit {
+  border-color: var(--mg-red-border);
+  background: var(--mg-red-soft);
+  color: var(--mg-red-hover);
+}
+
+html:root[data-theme='graphite-teal'] .scope-prompt-copy h2 {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .scope-prompt-copy > p {
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .scope-steps span {
+  border-color: var(--mg-border);
+  background: var(--mg-elevated);
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .scope-steps strong {
+  background: var(--mg-red-soft);
+  color: #ffb8c1;
+}
+
+html:root[data-theme='graphite-teal'] .percent-pill.is-good {
+  border-color: var(--mg-success-border);
+  background: var(--mg-success-soft);
+  color: var(--mg-success);
+  box-shadow: inset 0 0 0 1px rgba(53, 201, 154, 0.12);
+}
+
+html:root[data-theme='graphite-teal'] .day-date-picker,
+html:root[data-theme='graphite-teal'] .header-button,
+html:root[data-theme='graphite-teal'] .insights-popover {
+  border-color: var(--mg-border);
+  background: #262b32;
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .day-present-fraction {
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .all-employees-link,
+html:root[data-theme='graphite-teal'] .other-employees-pill {
+  border-color: var(--mg-red-border);
+  background: var(--mg-red-soft);
+  color: #f7a3ae;
+}
+
+html:root[data-theme='graphite-teal'] .hierarchy-steps li,
+html:root[data-theme='graphite-teal'] .hierarchy-steps li:last-child {
+  border-color: var(--mg-border);
+  background: #262b32;
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .hierarchy-steps li.is-active {
+  border-color: rgba(230, 57, 80, 0.42);
+  background: var(--mg-red-soft);
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .pagination {
+  border-color: var(--mg-border);
+  background: var(--mg-card);
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .pagination-summary,
+html:root[data-theme='graphite-teal'] .pagination-summary strong {
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .page-size-control select,
+html:root[data-theme='graphite-teal'] .period-month select,
+html:root[data-theme='graphite-teal'] .period-custom input {
+  border-color: var(--mg-border);
+  background: var(--mg-input);
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .page-button {
+  border-color: transparent;
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .page-button:hover:not(:disabled),
+html:root[data-theme='graphite-teal'] .page-button.is-current {
+  border-color: rgba(230, 57, 80, 0.42);
+  background: var(--mg-red-soft);
+  color: #ffb8c1;
+}
+
+html:root[data-theme='graphite-teal'] .table-caption {
+  border-color: var(--mg-border-soft);
+  background: var(--mg-card-soft);
+  color: var(--mg-muted);
+}
+
+/* Home, Demo & Activities legacy accent cleanup */
+html:root[data-theme='graphite-teal'] .home-hero-v2 {
+  border-color: var(--mg-border);
+  background: var(--mg-card);
+  box-shadow: var(--i2v-shadow-card);
+}
+
+html:root[data-theme='graphite-teal'] .home-hero-v2::before {
+  border-color: rgba(230, 57, 80, 0.1);
+}
+
+html:root[data-theme='graphite-teal'] .home-snapshot-card {
+  border-color: var(--mg-border);
+  background: #20242a;
+  box-shadow: var(--i2v-shadow-card);
+}
+
+html:root[data-theme='graphite-teal'] .home-snapshot-heading,
+html:root[data-theme='graphite-teal'] .home-snapshot-foot {
+  border-color: var(--mg-border-soft);
+}
+
+html:root[data-theme='graphite-teal'] .home-module-card:hover,
+html:root[data-theme='graphite-teal'] .home-pending-card:hover {
+  border-color: var(--mg-border-strong);
+  background: #2b3038;
+}
+
+html:root[data-theme='graphite-teal'] .home-module-icon,
+html:root[data-theme='graphite-teal'] .home-stat-icon,
+html:root[data-theme='graphite-teal'] .home-data-icon,
+html:root[data-theme='graphite-teal'] .home-pending-icon {
+  border-color: var(--mg-border);
+  background: #2c3139;
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .home-module-card.tone-blue .home-module-icon,
+html:root[data-theme='graphite-teal'] .home-stat-card.tone-blue .home-stat-icon {
+  border-color: var(--mg-info-border);
+  background: var(--mg-info-soft);
+  color: var(--mg-info);
+}
+
+html:root[data-theme='graphite-teal'] .home-module-card.tone-violet .home-module-icon,
+html:root[data-theme='graphite-teal'] .home-stat-card.tone-violet .home-stat-icon {
+  border-color: #4c456d;
+  background: #29243b;
+  color: #c7b8ff;
+}
+
+html:root[data-theme='graphite-teal'] .home-module-card.tone-rose .home-module-icon {
+  border-color: var(--mg-red-border);
+  background: var(--mg-red-soft);
+  color: var(--mg-red-hover);
+}
+
+html:root[data-theme='graphite-teal'] .home-stat-card.tone-amber .home-stat-icon {
+  border-color: var(--mg-warning-border);
+  background: var(--mg-warning-soft);
+  color: var(--mg-warning);
+}
+
+html:root[data-theme='graphite-teal'] .home-live-badge,
+html:root[data-theme='graphite-teal'] .home-module-status {
+  border-color: var(--mg-success-border);
+  background: var(--mg-success-soft);
+  color: var(--mg-success);
+}
+
+html:root[data-theme='graphite-teal'] .home-snapshot-tags span {
+  border-color: var(--mg-border);
+  background: var(--mg-elevated);
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .home-hero-v2 .home-primary-link,
+html:root[data-theme='graphite-teal'] .home-primary-link {
+  border-color: var(--mg-red);
+  background: var(--mg-red);
+  color: #ffffff;
+}
+
+html:root[data-theme='graphite-teal'] .home-hero-v2 .home-secondary-link,
+html:root[data-theme='graphite-teal'] .home-secondary-link {
+  border-color: var(--mg-border);
+  background: var(--mg-elevated);
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .home-secondary-link:hover {
+  border-color: var(--mg-border-strong);
+  background: #373c46;
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .home-data-note {
+  background: var(--mg-card-soft);
+}
+
+html:root[data-theme='graphite-teal'] .act-chart-bar.is-expense {
+  fill: var(--mg-red);
+}
+
+html:root[data-theme='graphite-teal'] .act-type-chips,
+html:root[data-theme='graphite-teal'] .act-date-chips,
+html:root[data-theme='graphite-teal'] .act-custom-range,
+html:root[data-theme='graphite-teal'] .act-dropdown-trigger,
+html:root[data-theme='graphite-teal'] .act-dropdown-panel,
+html:root[data-theme='graphite-teal'] .act-geo-panel {
+  border-color: var(--mg-border);
+  background: #242830;
+  color: var(--mg-text);
+  color-scheme: dark;
+}
+
+html:root[data-theme='graphite-teal'] .act-type-chips button,
+html:root[data-theme='graphite-teal'] .act-date-chips button {
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .act-type-chips button.is-active,
+html:root[data-theme='graphite-teal'] .act-date-chips button.is-active,
+html:root[data-theme='graphite-teal'] .act-dropdown-trigger.is-active,
+html:root[data-theme='graphite-teal'] .act-dropdown-trigger.has-selection {
+  border-color: rgba(230, 57, 80, 0.42);
+  background: var(--mg-red-soft);
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .act-custom-range input,
+html:root[data-theme='graphite-teal'] .act-dropdown-search input,
+html:root[data-theme='graphite-teal'] .act-geo-grid select,
+html:root[data-theme='graphite-teal'] .act-dropdown-search {
+  border-color: var(--mg-border);
+  background: var(--mg-input);
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .act-option {
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .act-option:hover,
+html:root[data-theme='graphite-teal'] .act-option.is-all.is-checked {
+  background: #2f343d;
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .act-checkbox {
+  border-color: var(--mg-border-strong);
+  background: var(--mg-input);
+  color: #ffffff;
+}
+
+html:root[data-theme='graphite-teal'] .act-checkbox.is-checked {
+  border-color: var(--mg-red);
+  background: var(--mg-red);
+}
+
+html:root[data-theme='graphite-teal'] .act-geo-title,
+html:root[data-theme='graphite-teal'] .act-dropdown-empty {
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .act-geo-clear {
+  color: var(--mg-red-hover);
+}
+
+html:root[data-theme='graphite-teal'] .demo-hero {
+  background: linear-gradient(135deg, #252930 0%, #232730 100%);
+}
+
+/* Admin & catalog accents */
+html:root[data-theme='graphite-teal'] .admin-chip {
+  border-color: var(--mg-border);
+  background: #242830;
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .admin-chip strong {
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .admin-chip:hover {
+  background: #2c3139;
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .admin-status-switch {
+  border-color: var(--mg-border);
+  background: #242830;
+}
+
+html:root[data-theme='graphite-teal'] .admin-status-switch button {
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .admin-status-pill.is-active {
+  border-color: var(--mg-success-border);
+  background: var(--mg-success-soft);
+  color: var(--mg-success);
+}
+
+html:root[data-theme='graphite-teal'] .admin-status-pill.is-active i,
+html:root[data-theme='graphite-teal'] .admin-status-dot.is-on {
+  background: var(--mg-success);
+}
+
+html:root[data-theme='graphite-teal'] .admin-role-badge,
+html:root[data-theme='graphite-teal'] .directory-role-badge {
+  border-color: var(--mg-warning-border);
+  background: var(--mg-warning-soft);
+  color: var(--mg-warning);
+}
+
+html:root[data-theme='graphite-teal'] .directory-segment {
+  border-color: var(--mg-border);
+  background: #242830;
+}
+
+html:root[data-theme='graphite-teal'] .directory-reveal[aria-pressed='true'] {
+  border-color: rgba(230, 57, 80, 0.42);
+  background: var(--mg-red-soft);
+  color: #f7a3ae;
+}
+
+html:root[data-theme='graphite-teal'] .catalog-export,
+html:root[data-theme='graphite-teal'] .catalog-fab,
+html:root[data-theme='graphite-teal'] .catalog-save,
+html:root[data-theme='graphite-teal'] .admin-save-button {
+  border-color: var(--mg-red);
+  background: var(--mg-red);
+  color: #ffffff;
+}
+
+html:root[data-theme='graphite-teal'] .catalog-export:hover,
+html:root[data-theme='graphite-teal'] .catalog-fab:hover,
+html:root[data-theme='graphite-teal'] .catalog-save:hover,
+html:root[data-theme='graphite-teal'] .admin-save-button:hover {
+  border-color: var(--mg-red-hover);
+  background: var(--mg-red-hover);
+}
+
+html:root[data-theme='graphite-teal'] .catalog-modal-title,
+html:root[data-theme='graphite-teal'] .catalog-field-label,
+html:root[data-theme='graphite-teal'] .catalog-toggle-field,
+html:root[data-theme='graphite-teal'] .catalog-table td,
+html:root[data-theme='graphite-teal'] .catalog-counts-table td {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .catalog-table tbody tr,
+html:root[data-theme='graphite-teal'] .catalog-table tbody tr:nth-child(even),
+html:root[data-theme='graphite-teal'] .admin-roles-compact-table tbody tr:nth-child(even) {
+  border-color: var(--mg-border-soft);
+  background: #282c33;
+}
+
+html:root[data-theme='graphite-teal'] .catalog-table tbody tr:hover,
+html:root[data-theme='graphite-teal'] .admin-roles-compact-table tbody tr:hover {
+  background: #303640;
+}
+
+html:root[data-theme='graphite-teal'] .catalog-notice {
+  border-color: var(--mg-warning-border);
+  background: var(--mg-warning-soft);
+  color: #f2d78c;
+}
+
+/* Map workspace (Midnight Graphite) */
+html:root[data-theme='graphite-teal'] .mapv-chip-row,
+html:root[data-theme='graphite-teal'] .mapv-kpi-bar,
+html:root[data-theme='graphite-teal'] .mapv-map-button,
+html:root[data-theme='graphite-teal'] .mapv-layers-panel,
+html:root[data-theme='graphite-teal'] .mapv-map-status,
+html:root[data-theme='graphite-teal'] .mapv-insights {
+  border-color: var(--mg-border);
+  background: var(--mg-card);
+  color: var(--mg-text);
+  box-shadow: var(--i2v-shadow-card);
+}
+
+html:root[data-theme='graphite-teal'] .mapv-chip {
+  border: 1px solid transparent;
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .mapv-chip:hover {
+  border-color: var(--mg-border);
+  background: #2b3038;
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .mapv-chip.is-active {
+  border-color: rgba(230, 57, 80, 0.42);
+  background: var(--mg-red-soft);
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .mapv-chip strong {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .mapv-chip.is-active strong {
+  color: #ffb8c1;
+}
+
+html:root[data-theme='graphite-teal'] .mapv-chip-divider {
+  background: var(--mg-border);
+}
+
+html:root[data-theme='graphite-teal'] .mapv-kpi {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .mapv-kpi + .mapv-kpi {
+  border-color: var(--mg-border-soft);
+}
+
+html:root[data-theme='graphite-teal'] .mapv-kpi strong {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .mapv-kpi svg {
+  color: var(--mg-red-hover);
+}
+
+html:root[data-theme='graphite-teal'] .mapv-insights-toggle {
+  border-color: var(--mg-red);
+  background: var(--mg-red);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(230, 57, 80, 0.22);
+}
+
+html:root[data-theme='graphite-teal'] .mapv-insights-toggle:hover,
+html:root[data-theme='graphite-teal'] .mapv-insights-toggle.is-active {
+  border-color: var(--mg-red-hover);
+  background: var(--mg-red-hover);
+  color: #ffffff;
+}
+
+html:root[data-theme='graphite-teal'] .mapv-map-wrap {
+  border-color: var(--mg-border);
+  background: #1b2026;
+}
+
+html:root[data-theme='graphite-teal'] .mapv-canvas {
+  background: #1e252b;
+}
+
+html:root[data-theme='graphite-teal'] .mapv-map-error,
+html:root[data-theme='graphite-teal'] .mapv-map-empty {
+  background: rgba(24, 27, 32, 0.9);
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .mapv-map-empty strong {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .mapv-map-empty svg {
+  color: var(--mg-red-hover);
+}
+
+html:root[data-theme='graphite-teal'] .mapv-layers-panel button {
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .mapv-layers-panel button:hover {
+  background: #2e333c;
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .mapv-layers-panel button.is-active {
+  background: var(--mg-red-soft);
+  color: #f7a3ae;
+}
+
+html:root[data-theme='graphite-teal'] .mapv-map-wrap .leaflet-control-zoom {
+  border-color: var(--mg-border);
+}
+
+html:root[data-theme='graphite-teal'] .mapv-map-wrap .leaflet-control-zoom a {
+  border-bottom-color: var(--mg-border);
+  background: #242830;
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .mapv-map-wrap .leaflet-control-zoom a:hover {
+  background: #30353d;
+  color: var(--mg-red-hover);
+}
+
+html:root[data-theme='graphite-teal'] .mapv-map-wrap .leaflet-control-attribution {
+  background: rgba(24, 27, 32, 0.84);
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .mapv-map-wrap .leaflet-popup-content-wrapper {
+  border-color: var(--mg-border);
+  background: #22262d;
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .mapv-map-wrap .leaflet-popup-tip {
+  background: #22262d;
+}
+
+html:root[data-theme='graphite-teal'] .mapv-popup strong,
+html:root[data-theme='graphite-teal'] .mapv-popup-stats strong {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .mapv-popup-sub,
+html:root[data-theme='graphite-teal'] .mapv-popup-stats > div {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .mapv-popup-type {
+  background: var(--mg-red-soft);
+  color: #ffb8c1;
+}
+
+html:root[data-theme='graphite-teal'] .mapv-popup-stats {
+  border-color: var(--mg-border);
+}
+
+html:root[data-theme='graphite-teal'] .mapv-eyebrow {
+  color: #f78392;
+}
+
+html:root[data-theme='graphite-teal'] .mapv-insights h2,
+html:root[data-theme='graphite-teal'] .mapv-insights-totals strong {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .mapv-insights-close,
+html:root[data-theme='graphite-teal'] .mapv-insights-totals {
+  border-color: var(--mg-border);
+  background: #242830;
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .mapv-insights h3 {
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .mapv-insights-row-head {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .mapv-insights-row-head strong {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .mapv-insights-track {
+  background: #353b45;
+}
+
+html:root[data-theme='graphite-teal'] .mapv-insights-track span {
+  background: linear-gradient(90deg, var(--mg-red), var(--mg-red-hover));
+}
+
+html:root[data-theme='graphite-teal'] .mapv-insights-row small,
+html:root[data-theme='graphite-teal'] .mapv-insights-empty {
+  color: var(--mg-muted);
+}
+
+/* Spend insights overlay */
+html:root[data-theme='graphite-teal'] .spend-overlay {
+  background: rgba(8, 10, 13, 0.78);
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .spend-title h1,
+html:root[data-theme='graphite-teal'] .spend-metric strong,
+html:root[data-theme='graphite-teal'] .spend-sim-results strong {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .spend-title-icon,
+html:root[data-theme='graphite-teal'] .spend-card-head svg {
+  color: var(--mg-red-hover);
+}
+
+html:root[data-theme='graphite-teal'] .spend-close,
+html:root[data-theme='graphite-teal'] .spend-date-presets,
+html:root[data-theme='graphite-teal'] .spend-custom-dates,
+html:root[data-theme='graphite-teal'] .spend-metric,
+html:root[data-theme='graphite-teal'] .spend-card,
+html:root[data-theme='graphite-teal'] .spend-error {
+  border-color: var(--mg-border);
+  background: var(--mg-card);
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .spend-close {
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .spend-date-presets button,
+html:root[data-theme='graphite-teal'] .spend-custom-dates input {
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .spend-date-presets button:hover {
+  background: #2b3038;
+}
+
+html:root[data-theme='graphite-teal'] .spend-date-presets button.is-active,
+html:root[data-theme='graphite-teal'] .spend-segmented button.is-active {
+  background: var(--mg-red-soft);
+  color: var(--mg-text);
+  box-shadow: inset 0 -2px 0 var(--mg-red);
+}
+
+html:root[data-theme='graphite-teal'] .spend-custom-dates input,
+html:root[data-theme='graphite-teal'] .spend-sim-controls input,
+html:root[data-theme='graphite-teal'] .spend-sim-controls select {
+  border-color: var(--mg-border);
+  background: var(--mg-input);
+  color: var(--mg-text);
+  color-scheme: dark;
+}
+
+html:root[data-theme='graphite-teal'] .spend-metric-label,
+html:root[data-theme='graphite-teal'] .spend-metric small,
+html:root[data-theme='graphite-teal'] .spend-card-head small,
+html:root[data-theme='graphite-teal'] .spend-sim-results span,
+html:root[data-theme='graphite-teal'] .spend-sim-results small,
+html:root[data-theme='graphite-teal'] .spend-sim-foot,
+html:root[data-theme='graphite-teal'] .spend-range,
+html:root[data-theme='graphite-teal'] .spend-empty {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .spend-card-head {
+  border-color: var(--mg-border-soft);
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .spend-callout {
+  border-color: var(--mg-success-border);
+  background: var(--mg-success-soft);
+}
+
+html:root[data-theme='graphite-teal'] .spend-callout p {
+  color: #a6e8d2;
+}
+
+html:root[data-theme='graphite-teal'] .spend-callout strong {
+  color: #e2fff5;
+}
+
+html:root[data-theme='graphite-teal'] .spend-callout span {
+  color: #83cbb4;
+}
+
+html:root[data-theme='graphite-teal'] .spend-sim-results article {
+  border-color: var(--mg-border);
+  background: #2b3038;
+}
+
+html:root[data-theme='graphite-teal'] .spend-sim-results article.is-projected {
+  border-color: var(--mg-success-border);
+  background: var(--mg-success-soft);
+}
+
+html:root[data-theme='graphite-teal'] .spend-sim-results article.is-gain {
+  border-color: var(--mg-warning-border);
+  background: var(--mg-warning-soft);
+}
+
+html:root[data-theme='graphite-teal'] .spend-segmented {
+  border-color: var(--mg-border);
+  background: #1e2228;
+}
+
+html:root[data-theme='graphite-teal'] .spend-segmented button {
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .spend-table th {
+  border-color: var(--mg-border);
+  background: #2b3038;
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .spend-table td {
+  border-color: var(--mg-border-soft);
+  color: var(--mg-text-soft);
+}
+
+html:root[data-theme='graphite-teal'] .spend-table tbody tr:hover {
+  background: #303640;
+}
+
+html:root[data-theme='graphite-teal'] .spend-table tbody tr.is-highlight {
+  background: var(--mg-red-softer);
+}
+
+html:root[data-theme='graphite-teal'] .spend-name {
+  color: var(--mg-text) !important;
+}
+
+html:root[data-theme='graphite-teal'] .spend-index {
+  color: var(--mg-muted) !important;
+}
+
+html:root[data-theme='graphite-teal'] .spend-cost {
+  background: #2b3038;
+}
+
+html:root[data-theme='graphite-teal'] .spend-cost b {
+  border-color: var(--mg-border);
+  background: var(--mg-input);
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .spend-updating {
+  border-color: var(--mg-border);
+  background: var(--mg-card);
+  color: var(--mg-muted);
+}
+
+html:root[data-theme='graphite-teal'] .login-button {
+  border-color: var(--mg-red);
+  background: var(--mg-red);
+  box-shadow: 0 2px 8px rgba(230, 57, 80, 0.22);
+}
+
+html:root[data-theme='graphite-teal'] .login-button:hover {
+  background: var(--mg-red-hover);
+}
+
+html:root[data-theme='graphite-teal'] .demo-geo-toggle button.is-active {
+  background: var(--mg-red-soft);
+  color: var(--mg-text);
+  box-shadow: inset 0 -2px 0 var(--mg-red);
+}
+
+html:root[data-theme='graphite-teal'] .demo-quality-icon {
+  border-color: var(--mg-success-border);
+  background: var(--mg-success-soft);
+  color: var(--mg-success);
+}
+
+html:root[data-theme='graphite-teal'] .demo-quality-note strong {
+  color: var(--mg-text);
+}
+
+html:root[data-theme='graphite-teal'] .demo-quality-note small {
+  color: var(--mg-muted);
+}

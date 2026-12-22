@@ -3,6 +3,7 @@ package com.attendance.management.controller;
 import com.attendance.management.dto.LoginUserDto;
 import com.attendance.management.exception.InvalidCredentialsException;
 import com.attendance.management.service.AuthenticationService;
+import com.attendance.management.service.EmployeeAvatarService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -26,11 +27,14 @@ class AuthControllerTest {
     @MockitoBean
     private AuthenticationService authenticationService;
 
+    @MockitoBean
+    private EmployeeAvatarService employeeAvatarService;
+
     @Test
     void successfulDatabaseLoginReturnsOnlySafeUserProfileFields() throws Exception {
         when(authenticationService.login(any())).thenReturn(
                 new LoginUserDto(
-                        "user-id", "Admin", "Admin I", "Admin", "signed-token", "Bearer", 1_800_000_000_000L));
+                        "user-id", "Admin", "Admin I", "Admin", "signed-token", "Bearer", 1_800_000_000_000L, null));
 
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)

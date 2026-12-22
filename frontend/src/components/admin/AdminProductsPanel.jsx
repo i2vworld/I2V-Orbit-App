@@ -114,12 +114,6 @@ export default function AdminProductsPanel() {
 
   return (
     <div className="admin-layout">
-      <nav className="admin-sections" aria-label="Products sections">
-        <button type="button" className="admin-section is-active" aria-pressed="true">
-          Brands
-        </button>
-      </nav>
-
       <div className="admin-content">
         <div className="catalog-panel">
           <div className="catalog-topbar">

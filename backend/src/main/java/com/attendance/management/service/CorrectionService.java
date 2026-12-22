@@ -17,6 +17,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
@@ -131,6 +132,14 @@ public class CorrectionService {
     }
 
     private CorrectionDto toDto(AttendanceTicket ticket) {
+        Instant created = NotificationTime.parse(ticket.getCreatedDate());
+        LocalDate createdDate = NotificationTime.date(created);
+        LocalDate correctionDate = parseDate(ticket.getCorrectionDate());
+        String sortAt = created != null
+                ? NotificationTime.format(created)
+                : (correctionDate != null
+                        ? NotificationTime.format(correctionDate.atStartOfDay(NotificationTime.DISPLAY_ZONE).toInstant())
+                        : null);
         return new CorrectionDto(
                 ticket.getId(),
                 blankToNull(ticket.getSquadName()),
@@ -139,10 +148,12 @@ public class CorrectionService {
                 blankToNull(ticket.getRequesterName()),
                 blankToNull(ticket.getRequesterId()),
                 blankToNull(ticket.getReason()),
-                parseDate(ticket.getCorrectionDate()),
+                correctionDate,
                 blankToNull(ticket.getApprovedByName()),
                 blankToNull(ticket.getApprovedById()),
-                blankToNull(ticket.getStatus()));
+                blankToNull(ticket.getStatus()),
+                createdDate != null ? createdDate : correctionDate,
+                sortAt);
     }
 
     private LocalDate parseDate(String value) {

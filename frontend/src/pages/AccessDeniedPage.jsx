@@ -10,7 +10,7 @@ export default function AccessDeniedPage() {
       </div>
       <h1>Attendance is restricted</h1>
       <p>
-        Your GroundOps account is signed in, but only GroundOps administrators can
+        Your I2V Orbit account is signed in, but only I2V Orbit administrators can
         open the Attendance module.
       </p>
       <div className="not-found-actions">

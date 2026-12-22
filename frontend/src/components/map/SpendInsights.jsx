@@ -11,6 +11,7 @@ import {
 import AnimatedNumber from '../AnimatedNumber'
 import ErrorState from '../ErrorState'
 import { DATE_PRESETS, formatInr } from '../../data/activities'
+import { usePresence } from '../../hooks/usePresence'
 import { formatNumber } from '../../utils/format'
 
 const LEVELS = [
@@ -128,6 +129,7 @@ export default function SpendInsights({
   const [level, setLevel] = useState('squad')
   const [budget, setBudget] = useState(50000)
   const [selectedSquad, setSelectedSquad] = useState('')
+  const presence = usePresence(open, 190)
 
   const kpis = data?.kpis || {
     activities: 0,
@@ -171,7 +173,7 @@ export default function SpendInsights({
     }
   }, [best, efficientSquads, selectedSquad])
 
-  if (!open) return null
+  if (!presence.mounted) return null
 
   const selected =
     efficientSquads.find((row) => row.key === selectedSquad) || best
@@ -201,7 +203,12 @@ export default function SpendInsights({
   const levelLabel = LEVELS.find((item) => item.key === level)?.label || 'Squad'
 
   return (
-    <div className="spend-overlay" role="dialog" aria-modal="true" aria-label="Spend Insights">
+    <div
+      className={`spend-overlay ${presence.closing ? 'is-closing' : ''}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Spend Insights"
+    >
       <div className="spend-shell">
         <header className="spend-header">
           <div className="spend-title">
@@ -265,24 +272,24 @@ export default function SpendInsights({
             <section className="spend-cards" aria-label="Spend summary">
               <article className="spend-metric">
                 <span className="spend-metric-label">Cost per person</span>
-                <strong><AnimatedNumber value={kpis.costPerFarmer ?? 0} format={formatCost} duration={650} round={false} /></strong>
+                <strong><AnimatedNumber value={kpis.costPerFarmer ?? 0} format={formatCost} duration={680} round={false} /></strong>
                 <small>spent to reach one grower/retailer</small>
               </article>
               <article className="spend-metric">
                 <span className="spend-metric-label">Total expense</span>
-                <strong><AnimatedNumber value={kpis.expense ?? 0} format={formatInr} duration={650} /></strong>
+                <strong><AnimatedNumber value={kpis.expense ?? 0} format={formatInr} duration={680} /></strong>
                 <small>for the selected date range</small>
               </article>
               <article className="spend-metric">
                 <span className="spend-metric-label">Total reach</span>
-                <strong><AnimatedNumber value={kpis.reach ?? 0} format={formatNumber} duration={650} /></strong>
+                <strong><AnimatedNumber value={kpis.reach ?? 0} format={formatNumber} duration={680} /></strong>
                 <small>
                   {formatNumber(kpis.growers)} growers · {formatNumber(kpis.retailers)} retailers
                 </small>
               </article>
               <article className="spend-metric">
                 <span className="spend-metric-label">Activities</span>
-                <strong><AnimatedNumber value={kpis.activities ?? 0} format={formatNumber} duration={650} /></strong>
+                <strong><AnimatedNumber value={kpis.activities ?? 0} format={formatNumber} duration={680} /></strong>
                 <small>matching records</small>
               </article>
             </section>

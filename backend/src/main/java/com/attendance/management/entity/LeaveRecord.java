@@ -81,6 +81,10 @@ public class LeaveRecord {
     private String statusCode;
 
     @JdbcTypeCode(SqlTypes.NVARCHAR)
+    @Column(name = "CreatedDate", length = 1_073_741_823)
+    private String createdDate;
+
+    @JdbcTypeCode(SqlTypes.NVARCHAR)
     @Column(name = "ApprovedDate", length = 1_073_741_823)
     private String approvedDate;
 
@@ -150,6 +154,10 @@ public class LeaveRecord {
 
     public String getStatusCode() {
         return statusCode;
+    }
+
+    public String getCreatedDate() {
+        return createdDate;
     }
 
     public String getApprovedDate() {

@@ -58,7 +58,7 @@ export default function AdminRolesPanel({ roles = [], loading, onAddRole, onEdit
   }
 
   return (
-    <section className="admin-panel" aria-label="Roles">
+    <section className="admin-panel admin-roles-panel" aria-label="Roles">
       <div className="admin-panel-head">
         <div className="admin-users-title">
           <h2>Roles</h2>

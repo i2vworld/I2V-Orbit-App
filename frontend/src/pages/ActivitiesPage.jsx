@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { FileSpreadsheet, ListChecks } from 'lucide-react'
 import ActivityFilters, { MultiSelect } from '../components/activities/ActivityFilters'
 import ActivityCard from '../components/activities/ActivityCard'
@@ -34,7 +35,10 @@ const TABS = [
 ]
 
 export default function ActivitiesPage() {
-  const [tab, setTab] = useState('feed')
+  const [searchParams] = useSearchParams()
+  const location = useLocation()
+  const requestedTab = searchParams.get('tab')
+  const [tab, setTab] = useState(() => (requestedTab === 'analysis' ? 'analysis' : 'feed'))
   const [presets, setPresets] = useState({ feed: 'today', analysis: 'mtd' })
   const [filters, setFilters] = useState(DEFAULT_FILTERS)
   const [openId, setOpenId] = useState(null)
@@ -46,6 +50,12 @@ export default function ActivitiesPage() {
   const [loadingMore, setLoadingMore] = useState(false)
   const [moreError, setMoreError] = useState(null)
   const optionsSeededRef = useRef(false)
+
+  useEffect(() => {
+    if (requestedTab === 'analysis' || requestedTab === 'feed') {
+      setTab(requestedTab)
+    }
+  }, [requestedTab, location.key])
 
   const activePreset = presets[tab]
   const setPreset = (preset) => setPresets((value) => ({ ...value, [tab]: preset }))

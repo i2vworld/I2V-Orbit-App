@@ -3,14 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Sign in | Organization Identity</title>
+    <title>Sign in | I2V Orbit</title>
+    <link rel="icon" type="image/png" th:href="@{/i2v-logo.png}">
     <link rel="stylesheet" th:href="@{/css/sso.css}">
 </head>
 <body>
 <main class="page">
     <section class="card auth-card">
-        <h1>Organization Identity</h1>
-        <p class="muted">Use your organization-wide username and password to continue.</p>
+        <div class="auth-brand" aria-label="I2V Orbit">
+            <img class="auth-brand-i2v" th:src="@{/i2v-logo.png}" alt="I2V" width="58" height="44">
+            <span class="auth-brand-divider" aria-hidden="true"></span>
+            <span class="auth-brand-copy">
+                <span class="auth-brand-name">Orbit</span>
+                <span class="auth-brand-sub">Field Operations Platform</span>
+            </span>
+        </div>
+
+        <h1>I2V Orbit Identity</h1>
+        <p class="muted">Use your I2V Orbit username and password to continue.</p>
 
         <div class="alert alert-error" th:if="${param.error}">
             The username or password is incorrect, or the account is not available.
@@ -41,7 +51,7 @@
 
         <p class="meta">
             Forgot your password? Ask your administrator for a reset link, or use the
-            organization password reset process.
+            I2V Orbit password reset process.
         </p>
     </section>
 </main>

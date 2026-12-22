@@ -1,19 +1,33 @@
-import { useState } from 'react'
-import { ArrowRight, Eye, EyeOff } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import {
+  AlertCircle,
+  ArrowRight,
+  Eye,
+  EyeOff,
+  LockKeyhole,
+  RefreshCw,
+  User,
+} from 'lucide-react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { beginSsoLogin } from '../auth/sso'
+import LoginShell from '../components/LoginShell'
 import { useAuth } from '../context/AuthContext'
 
 export default function LoginPage() {
   const { isAuthenticated, login } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
+  const usernameRef = useRef(null)
+  const passwordRef = useRef(null)
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
+  const [fieldErrors, setFieldErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
-  const [ssoSubmitting, setSsoSubmitting] = useState(false)
+
+  useEffect(() => {
+    document.title = 'Sign in | I2V Orbit'
+  }, [])
 
   const requestedPath = location.state?.from
   const destination =
@@ -27,106 +41,137 @@ export default function LoginPage() {
     return <Navigate to={destination} replace />
   }
 
+  const clearError = () => {
+    if (error) setError('')
+  }
+
   const handleSubmit = async (event) => {
     event.preventDefault()
     setError('')
 
-    if (!username.trim() || !password) {
-      setError('Enter your Admin username and password.')
+    const nextFieldErrors = {}
+    if (!username.trim()) nextFieldErrors.username = 'Username is required.'
+    if (!password) nextFieldErrors.password = 'Password is required.'
+    if (Object.keys(nextFieldErrors).length) {
+      setFieldErrors(nextFieldErrors)
+      setError('Enter your username and password.')
+      if (nextFieldErrors.username) usernameRef.current?.focus()
+      else passwordRef.current?.focus()
       return
     }
 
+    setFieldErrors({})
     setSubmitting(true)
     try {
       await login(username, password)
       navigate(destination, { replace: true })
     } catch {
-      setError('Invalid Admin username or password.')
+      setError('Invalid username or password.')
       setPassword('')
+      passwordRef.current?.focus()
     } finally {
       setSubmitting(false)
     }
   }
 
-  const handleSsoLogin = async () => {
-    setError('')
-    setSsoSubmitting(true)
-    try {
-      await beginSsoLogin(destination)
-    } catch (ssoError) {
-      setError(ssoError?.message || 'GroundOps SSO could not be started.')
-      setSsoSubmitting(false)
-    }
-  }
-
   return (
-    <div className="login-page">
-      <div className="login-background" aria-hidden="true" />
-
-      <main className="login-card" aria-labelledby="login-title">
-        <div className="login-lockup" aria-label="i2v GroundOps">
-          <img src="/i2v-logo.png" alt="i2v" />
-          <span className="login-lockup-divider" aria-hidden="true" />
-          <span className="login-lockup-title">GroundOps</span>
-        </div>
-
-        <div className="login-heading">
-          <span className="login-kicker">FIELD OPERATIONS PLATFORM</span>
-          <h1 id="login-title">Welcome back</h1>
-          <p className="login-subtitle">
-            Sign in with GroundOps SSO, or use an Admin username and password.
-          </p>
-        </div>
-
-        {error ? (
-          <p className="login-callback-error" role="alert" aria-live="polite">
-            {error}
-          </p>
-        ) : null}
-
-        <button
-          type="button"
-          className="login-button login-sso-button"
-          onClick={handleSsoLogin}
-          disabled={ssoSubmitting}
+    <LoginShell labelledBy="login-welcome-title" minimal>
+      {error ? (
+        <div
+          className="login-callback-error login-alert"
+          id="login-error"
+          role="alert"
+          aria-live="polite"
         >
-          {ssoSubmitting ? 'Connecting to SSO…' : (
-            <>Sign in with GroundOps SSO <ArrowRight size={17} aria-hidden="true" /></>
-          )}
-        </button>
-
-        <div className="login-divider" aria-hidden="true">
-          <span>or use an Admin username</span>
+          <AlertCircle size={17} aria-hidden="true" />
+          <span>{error}</span>
         </div>
+      ) : null}
 
-        <form className="login-form" onSubmit={handleSubmit} noValidate autoComplete="off">
-          <div className={`login-field ${error ? 'has-error' : ''}`}>
-            <label htmlFor="username">Username <span>*</span></label>
+      <form
+        className="login-form"
+        onSubmit={handleSubmit}
+        noValidate
+        autoComplete="off"
+        aria-label="Sign in"
+      >
+        <div
+          className={`login-form-field ${
+            fieldErrors.username || error ? 'has-error' : ''
+          }`}
+        >
+          <label className="login-field-label" htmlFor="username">
+            Username <span className="login-required" aria-hidden="true">*</span>
+          </label>
+          <div className="login-input-wrap">
+            <User className="login-input-icon" size={18} aria-hidden="true" />
             <input
+              ref={usernameRef}
               id="username"
+              name="username"
               type="text"
+              placeholder="Enter your username"
               autoComplete="off"
               autoCapitalize="none"
               spellCheck="false"
               value={username}
               onChange={(event) => {
                 setUsername(event.target.value)
-                if (error) setError('')
+                clearError()
+                if (fieldErrors.username) {
+                  setFieldErrors((current) => ({ ...current, username: '' }))
+                }
               }}
+              aria-invalid={Boolean(fieldErrors.username || error)}
+              aria-describedby={
+                fieldErrors.username
+                  ? 'username-error'
+                  : error
+                    ? 'login-error'
+                    : undefined
+              }
             />
           </div>
+          {fieldErrors.username ? (
+            <span className="login-field-error" id="username-error">
+              {fieldErrors.username}
+            </span>
+          ) : null}
+        </div>
 
-          <div className={`login-field login-password-field ${error ? 'has-error' : ''}`}>
-            <label htmlFor="password">Password <span>*</span></label>
+        <div
+          className={`login-form-field ${
+            fieldErrors.password || error ? 'has-error' : ''
+          }`}
+        >
+          <label className="login-field-label" htmlFor="password">
+            Password <span className="login-required" aria-hidden="true">*</span>
+          </label>
+          <div className="login-input-wrap login-input-wrap-password">
+            <LockKeyhole className="login-input-icon" size={18} aria-hidden="true" />
             <input
+              ref={passwordRef}
               id="password"
+              name="password"
               type={showPassword ? 'text' : 'password'}
+              placeholder="Enter your password"
               autoComplete="new-password"
               value={password}
               onChange={(event) => {
                 setPassword(event.target.value)
-                if (error) setError('')
+                clearError()
+                if (fieldErrors.password) {
+                  setFieldErrors((current) => ({ ...current, password: '' }))
+                }
               }}
+              aria-invalid={Boolean(fieldErrors.password || error)}
+              aria-describedby={
+                fieldErrors.password
+                  ? 'password-error'
+                  : error
+                    ? 'login-error'
+                    : undefined
+              }
             />
             <button
               type="button"
@@ -135,23 +180,35 @@ export default function LoginPage() {
               aria-label={showPassword ? 'Hide password' : 'Show password'}
               aria-pressed={showPassword}
             >
-              {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
+          {fieldErrors.password ? (
+            <span className="login-field-error" id="password-error">
+              {fieldErrors.password}
+            </span>
+          ) : null}
+        </div>
 
-          <button
-            type="submit"
-            className="login-button login-button-secondary"
-            disabled={submitting}
-          >
-            {submitting ? 'Signing in…' : <>Sign in <ArrowRight size={17} aria-hidden="true" /></>}
-          </button>
-        </form>
-
-        <p className="login-subtitle login-admin-note">
-          Employee access uses GroundOps SSO. The Admin form is for administrators only.
-        </p>
-      </main>
-    </div>
+        <button
+          type="submit"
+          className="login-button login-button-admin"
+          disabled={submitting}
+          aria-busy={submitting}
+        >
+          {submitting ? (
+            <>
+              <RefreshCw className="login-spinner" size={17} aria-hidden="true" />
+              <span>Signing in…</span>
+            </>
+          ) : (
+            <>
+              <span>Sign in</span>
+              <ArrowRight size={17} aria-hidden="true" />
+            </>
+          )}
+        </button>
+      </form>
+    </LoginShell>
   )
 }

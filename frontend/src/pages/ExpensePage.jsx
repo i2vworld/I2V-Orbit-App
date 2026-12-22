@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import {
   CalendarDays,
   ChartNoAxesCombined,
@@ -6,20 +7,18 @@ import {
   FileBarChart2,
   LayoutDashboard,
   Receipt,
-  Sparkles,
-  SlidersHorizontal,
   Wallet,
 } from 'lucide-react'
 import ExpenseDashboard from './ExpenseDashboard'
 import ExpenseWorkspaceViews from './ExpenseWorkspaceViews'
-import { expensesApi } from '../api/client'
-import { useApiQuery } from '../hooks/useApiQuery'
-import { formatCurrency, formatNumber } from '../utils/format'
+import { isAdminRole, isManagerRole } from '../auth/roles'
+import { useAuth } from '../context/AuthContext'
 import '../styles-expense-operations.css'
 import '../styles-expense-readability.css'
 
 const PRIMARY_TABS = [
   { key: 'operations', label: 'Expenses', icon: ChartNoAxesCombined, title: 'Expense operations' },
+  { key: 'analysis', label: 'Expenses', icon: Receipt, title: 'Expense analysis' },
   { key: 'report', label: 'Report', icon: FileBarChart2, title: 'Spend report' },
 ]
 
@@ -28,6 +27,20 @@ const OPERATIONS_TABS = [
   { key: 'wallets', label: 'Cashbook wallets', icon: Wallet },
   { key: 'spend-approvals', label: 'Cashbook spends', icon: Receipt },
   { key: 'expense-review', label: 'Expense review & approval', icon: ClipboardCheck },
+]
+
+const TEAM_OPERATIONS_TABS = [
+  { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { key: 'wallets', label: 'Team wallets', icon: Wallet },
+  { key: 'spend-approvals', label: 'Team card spends', icon: Receipt },
+  { key: 'expense-review', label: 'Expense claims', icon: ClipboardCheck },
+]
+
+const PERSONAL_OPERATIONS_TABS = [
+  { key: 'dashboard', label: 'Overview', icon: LayoutDashboard },
+  { key: 'wallets', label: 'My wallet', icon: Wallet },
+  { key: 'spend-approvals', label: 'My card spends', icon: Receipt },
+  { key: 'expense-review', label: 'My claims', icon: ClipboardCheck },
 ]
 
 const DATE_PRESETS = [
@@ -67,9 +80,55 @@ function displayDate(isoDate) {
   }).format(date)
 }
 
+function expenseViewTarget(view, financeWorkspace) {
+  switch (view) {
+    case 'dashboard':
+      return { section: 'operations', tab: 'dashboard' }
+    case 'wallets':
+      return { section: 'operations', tab: 'wallets' }
+    case 'spend-approvals':
+      return { section: 'operations', tab: 'spend-approvals' }
+    case 'expense-review':
+      return { section: 'operations', tab: 'expense-review' }
+    case 'analysis':
+      return financeWorkspace
+        ? { section: 'analysis', tab: 'dashboard' }
+        : { section: 'operations', tab: 'dashboard' }
+    case 'report':
+      return financeWorkspace
+        ? { section: 'report', tab: 'dashboard' }
+        : { section: 'operations', tab: 'dashboard' }
+    default:
+      return null
+  }
+}
+
 export default function ExpensePage() {
-  const [section, setSection] = useState('operations')
-  const [operationsTab, setOperationsTab] = useState('dashboard')
+  const { user } = useAuth()
+  const [searchParams] = useSearchParams()
+  const location = useLocation()
+  const requestedView = searchParams.get('view')
+  const scopeMode = isAdminRole(user?.role)
+    ? 'finance'
+    : isManagerRole(user?.role)
+      ? 'team'
+      : 'personal'
+  const financeWorkspace = scopeMode === 'finance'
+  const operationsTabs = scopeMode === 'personal'
+    ? PERSONAL_OPERATIONS_TABS
+    : scopeMode === 'team'
+      ? TEAM_OPERATIONS_TABS
+      : OPERATIONS_TABS
+  const initialViewTarget = expenseViewTarget(requestedView, financeWorkspace)
+  const [section, setSection] = useState(initialViewTarget?.section || 'operations')
+  const [operationsTab, setOperationsTab] = useState(initialViewTarget?.tab || 'dashboard')
+
+  useEffect(() => {
+    const target = expenseViewTarget(requestedView, financeWorkspace)
+    if (!target) return
+    setSection(target.section)
+    setOperationsTab(target.tab)
+  }, [requestedView, financeWorkspace, location.key])
   const [period, setPeriod] = useState('ytd')
   const [range, setRange] = useState(() => presetRange('ytd'))
   const [customFrom, setCustomFrom] = useState('')
@@ -143,49 +202,37 @@ export default function ExpensePage() {
       )}
     </section>
   )
-  const queueUsesSidebar = section === 'operations'
+  const activeSection = financeWorkspace ? section : 'operations'
+  const queueUsesSidebar = activeSection === 'operations'
     && ['spend-approvals', 'expense-review'].includes(operationsTab)
-  const dashboardUsesSidebar = section === 'operations' && operationsTab === 'dashboard'
-  const glanceQuery = useApiQuery(
-    (signal) => expensesApi.wallets(range, signal),
-    [range.startDate, range.endDate],
-    { enabled: dashboardUsesSidebar },
-  )
-  const glanceWallets = glanceQuery.data?.wallets || []
-  const glanceActiveSpenders = glanceWallets.filter((wallet) => wallet.spendCount > 0).length
-  const glanceSpendCount = glanceWallets.reduce((sum, wallet) => sum + wallet.spendCount, 0)
-  const glanceTotalSpent = glanceWallets.reduce((sum, wallet) => sum + wallet.spent, 0)
-  const glanceAverageSpend = glanceSpendCount > 0 ? glanceTotalSpent / glanceSpendCount : 0
-  const glanceAverageSpender = glanceActiveSpenders > 0 ? glanceTotalSpent / glanceActiveSpenders : 0
-  const glanceReady = Boolean(glanceQuery.data)
-  const glanceValue = (value, formatter = formatNumber) =>
-    glanceReady ? formatter(value) : '—'
 
   return (
     <div className="expense-workspace">
-      <nav className="expense-workspace-tabs" aria-label="Expense sections">
-        {PRIMARY_TABS.map((tab) => {
-          const Icon = tab.icon
-          return (
-            <button
-              key={tab.key}
-              type="button"
-              className={section === tab.key ? 'is-active' : ''}
-              aria-current={section === tab.key ? 'page' : undefined}
-              aria-label={tab.title}
-              title={tab.title}
-              onClick={() => setSection(tab.key)}
-            >
-              <Icon size={15} aria-hidden="true" />
-              {tab.label}
-            </button>
-          )
-        })}
-      </nav>
+      {financeWorkspace && (
+        <nav className="expense-workspace-tabs" aria-label="Expense sections">
+          {PRIMARY_TABS.map((tab) => {
+            const Icon = tab.icon
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                className={section === tab.key ? 'is-active' : ''}
+                aria-current={section === tab.key ? 'page' : undefined}
+                aria-label={tab.title}
+                title={tab.title}
+                onClick={() => setSection(tab.key)}
+              >
+                <Icon size={15} aria-hidden="true" />
+                {tab.label}
+              </button>
+            )
+          })}
+        </nav>
+      )}
 
-      {section === 'operations' && (
+      {activeSection === 'operations' && (
         <nav className="expense-workspace-subtabs" aria-label="Expense operations">
-          {OPERATIONS_TABS.map((tab) => {
+          {operationsTabs.map((tab) => {
             const Icon = tab.icon
             return (
               <button
@@ -203,68 +250,28 @@ export default function ExpensePage() {
         </nav>
       )}
 
-      {section !== 'report' && !queueUsesSidebar && !dashboardUsesSidebar && dateControls}
+      {activeSection !== 'report' && !queueUsesSidebar && dateControls}
 
-      {dashboardUsesSidebar ? (
-        <div className="expense-dashboard-layout">
-          <aside className="expense-filter-rail" aria-label="Expense filters and summary">
-            <div className="expense-filter-rail-heading">
-              <SlidersHorizontal size={15} />
-              Filters
-            </div>
-            {dateControls}
-            <section className="expense-glance-side" aria-label="Expense at a glance">
-              <div className="expense-glance-side-heading">
-                <Sparkles size={15} />
-                At a glance
-              </div>
-              <dl>
-                <div>
-                  <dt>Supervisors</dt>
-                  <dd>{glanceValue(glanceWallets.length, (value) => String(value))}</dd>
-                </div>
-                <div>
-                  <dt>Active spenders</dt>
-                  <dd>{glanceValue(glanceActiveSpenders, (value) => String(value))}</dd>
-                </div>
-                <div>
-                  <dt>Spends</dt>
-                  <dd>{glanceValue(glanceSpendCount, (value) => String(value))}</dd>
-                </div>
-                <div>
-                  <dt>Avg / spend</dt>
-                  <dd>{glanceValue(glanceAverageSpend, formatCurrency)}</dd>
-                </div>
-                <div>
-                  <dt>Avg / spender</dt>
-                  <dd>{glanceValue(glanceAverageSpender, formatCurrency)}</dd>
-                </div>
-              </dl>
-              {glanceQuery.error ? (
-                <p className="expense-glance-side-error">Summary unavailable.</p>
-              ) : null}
-            </section>
-          </aside>
-          <div className="expense-dashboard-main">
-            <ExpenseDashboard
-              range={range}
-              onNavigate={(target) => {
-                setSection('operations')
-                setOperationsTab(target)
-              }}
-            />
-          </div>
-        </div>
-      ) : section === 'operations' ? (
+      {activeSection === 'operations' && operationsTab === 'dashboard' ? (
+        <ExpenseDashboard
+          range={range}
+          scopeMode={scopeMode}
+          onNavigate={(target) => {
+            setSection('operations')
+            setOperationsTab(target)
+          }}
+        />
+      ) : activeSection === 'operations' ? (
         <ExpenseWorkspaceViews
           activeTab={operationsTab}
           range={range}
+          scopeMode={scopeMode}
           periodControls={queueUsesSidebar ? dateControls : null}
         />
-      ) : section === 'analysis' ? (
-        <ExpenseWorkspaceViews activeTab="expenses" range={range} />
+      ) : activeSection === 'analysis' ? (
+        <ExpenseWorkspaceViews activeTab="expenses" range={range} scopeMode={scopeMode} />
       ) : (
-        <ExpenseWorkspaceViews activeTab="report" range={range} />
+        <ExpenseWorkspaceViews activeTab="report" range={range} scopeMode={scopeMode} />
       )}
     </div>
   )

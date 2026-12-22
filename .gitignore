@@ -39,4 +39,4 @@ Thumbs.db
 Desktop.ini
 
 # Large local design reference (kept on disk, not in source control)
-reference/*.mp4
+reference/

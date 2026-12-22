@@ -277,3 +277,160 @@ export async function downloadReport(fileName, options) {
   }).toFile(fileName)
 }
 
+/* ---------------- Expense MIS workbook ---------------- */
+
+const MIS_TITLE_BG = '#002060'
+const MIS_HEADER_BG = '#0055a4'
+const MIS_BORDER = '#a6a6a6'
+const MIS_LEAP_VENDOR = 'I2V'
+
+const MIS_COLUMNS = [
+  { width: 14 }, // LEAP VENDOR
+  { width: 18 }, // SQUAD
+  { width: 18 }, // TERRITORY
+  { width: 12 }, // DATE
+  { width: 8 },  // MONTH
+  { width: 8 },  // YEAR
+  { width: 34 }, // CATEGORY
+  { width: 34 }, // DESCRIPTION
+  { width: 22 }, // VENDOR
+  { width: 12 }, // AMOUNT
+  { width: 8 },  // TAX
+  { width: 13 }, // TOTAL AMT
+]
+
+const MIS_HEADERS = [
+  'LEAP VENDOR',
+  'SQUAD',
+  'TERRITORY',
+  'DATE',
+  'MONTH',
+  'YEAR',
+  'CATEGORY',
+  'DESCRIPTION',
+  'VENDOR',
+  'AMOUNT',
+  'TAX',
+  'TOTAL AMT',
+]
+
+function misText(value, align = 'left') {
+  return {
+    value: value ?? '',
+    borderColor: MIS_BORDER,
+    align,
+  }
+}
+
+function misDate(value) {
+  if (!value) return { value: '', borderColor: MIS_BORDER, align: 'center' }
+  const [year, month, day] = String(value).split('-').map(Number)
+  return {
+    value: new Date(year, (month || 1) - 1, day || 1, 12, 0, 0),
+    type: Date,
+    format: 'm/d/yyyy',
+    borderColor: MIS_BORDER,
+    align: 'center',
+  }
+}
+
+function misNumber(value) {
+  return {
+    value: Math.round(Number(value) || 0),
+    type: Number,
+    format: INT_FORMAT,
+    borderColor: MIS_BORDER,
+    align: 'right',
+  }
+}
+
+function misSheet(monthRows) {
+  const first = monthRows[0]
+  const title = `EXPENSES DETAILS ${String(first.month).toUpperCase()}'${first.year}`
+  const rows = [
+    [{
+      value: title,
+      columnSpan: MIS_HEADERS.length,
+      backgroundColor: MIS_TITLE_BG,
+      textColor: WHITE,
+      borderColor: MIS_BORDER,
+      fontWeight: 'bold',
+      fontSize: 14,
+      height: 28,
+      align: 'center',
+      alignVertical: 'center',
+    }],
+    MIS_HEADERS.map((label) => ({
+      value: label,
+      backgroundColor: MIS_HEADER_BG,
+      textColor: WHITE,
+      borderColor: MIS_BORDER,
+      fontWeight: 'bold',
+      align: 'center',
+      alignVertical: 'center',
+      wrap: true,
+    })),
+    ...monthRows.map((row) => [
+      misText(MIS_LEAP_VENDOR),
+      misText(row.squad),
+      misText(row.territory),
+      misDate(row.date),
+      misText(row.month, 'center'),
+      misText(row.year, 'center'),
+      misText(row.category),
+      misText(row.description),
+      misText(row.vendor),
+      misNumber(row.amount),
+      misText('-', 'right'),
+      misNumber(row.amount),
+    ]),
+  ]
+
+  return {
+    data: rows,
+    sheet: `${first.month} ${first.year}`,
+    columns: MIS_COLUMNS,
+    showGridLines: false,
+    orientation: 'landscape',
+    stickyRowsCount: 2,
+  }
+}
+
+/**
+ * Build the finance MIS workbook from the flat ExpenseTracker rows returned by
+ * GET /api/expenses/mis. A multi-month filter gets one sheet per month.
+ */
+export async function downloadExpenseMis({
+  rows = [],
+  startDate = '',
+  endDate = '',
+} = {}) {
+  if (!rows.length) {
+    throw new Error('No expense tracker rows match the selected period.')
+  }
+
+  const groups = new Map()
+  for (const row of rows) {
+    const key = `${row.year}-${String(row.month).toUpperCase()}`
+    if (!groups.has(key)) {
+      groups.set(key, [])
+    }
+    groups.get(key).push(row)
+  }
+
+  const sheets = [...groups.values()]
+    .sort((first, second) => String(first[0].date).localeCompare(String(second[0].date)))
+    .map(misSheet)
+
+  const first = rows[0]
+  const fileName = sheets.length === 1
+    ? `expense-mis-${String(first.month).toLowerCase()}-${first.year}.xlsx`
+    : `expense-mis-${startDate || first.date}-to-${endDate || rows[rows.length - 1].date}.xlsx`
+
+  const { default: writeExcelFile } = await import('write-excel-file/browser')
+  await writeExcelFile(sheets, {
+    fontFamily: 'Calibri',
+    fontSize: 10,
+  }).toFile(fileName)
+}
+

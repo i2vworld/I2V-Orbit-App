@@ -12,6 +12,8 @@ import RecordsTable from '../components/RecordsTable'
 import SummaryStrip from '../components/SummaryStrip'
 import TerritoryPanel from '../components/TerritoryPanel'
 import { attendanceApi } from '../api/client'
+import { isManagerRole } from '../auth/roles'
+import { useAuth } from '../context/AuthContext'
 import { useMeta } from '../context/MetaContext'
 import { useApiQuery } from '../hooks/useApiQuery'
 import { formatDate, formatDateRange, formatLocalIsoDate } from '../utils/format'
@@ -19,6 +21,7 @@ import { formatDate, formatDateRange, formatLocalIsoDate } from '../utils/format
 const DEFAULT_PAGE_SIZE = 20
 
 export default function AttendancePage() {
+  const { user } = useAuth()
   const {
     meta,
     loading: metaLoading,
@@ -42,8 +45,17 @@ export default function AttendancePage() {
 
   useEffect(() => {
     if (!meta || rangeInitialized) return
-    const today = formatLocalIsoDate()
-    setRange({ startDate: today, endDate: today })
+    if (!meta.latestDate) {
+      // An empty scope should render its empty state without triggering the
+      // heavy units/summary/records requests against today's date.
+      setRangeInitialized(true)
+      return
+    }
+    // Open on the latest attendance date that exists for the signed-in
+    // employee's workspace, rather than today's calendar date (which may have
+    // no rows yet or may be after the latest uploaded attendance day).
+    const initialDate = meta.latestDate
+    setRange({ startDate: initialDate, endDate: initialDate })
     setRangeInitialized(true)
   }, [meta, rangeInitialized])
 
@@ -83,7 +95,7 @@ export default function AttendancePage() {
         signal,
       ),
     [range?.startDate, range?.endDate, refreshKey],
-    { enabled: view === 'day' && rangeValid },
+    { enabled: view === 'day' && rangeValid, globalLoading: false },
   )
 
   const squadsQuery = useApiQuery(
@@ -97,7 +109,7 @@ export default function AttendancePage() {
         signal,
       ),
     [unitId, range?.startDate, range?.endDate, refreshKey],
-    { enabled: view === 'day' && rangeValid && Boolean(unitId) },
+    { enabled: view === 'day' && rangeValid && Boolean(unitId), globalLoading: false },
   )
 
   const territoriesQuery = useApiQuery(
@@ -111,7 +123,7 @@ export default function AttendancePage() {
         signal,
       ),
     [squadId, range?.startDate, range?.endDate, refreshKey],
-    { enabled: view === 'day' && rangeValid && Boolean(squadId) },
+    { enabled: view === 'day' && rangeValid && Boolean(squadId), globalLoading: false },
   )
 
   const summaryQuery = useApiQuery(
@@ -138,7 +150,7 @@ export default function AttendancePage() {
       search,
       refreshKey,
     ],
-    { enabled: view === 'day' && rangeValid },
+    { enabled: view === 'day' && rangeValid, globalLoading: false },
   )
 
   const recordsQuery = useApiQuery(
@@ -169,7 +181,7 @@ export default function AttendancePage() {
       pageSize,
       refreshKey,
     ],
-    { enabled: view === 'day' && rangeValid },
+    { enabled: view === 'day' && rangeValid, globalLoading: false },
   )
 
   // Employees with no Unit/Squad row cannot appear in the hierarchy, so the
@@ -202,7 +214,7 @@ export default function AttendancePage() {
       search,
       refreshKey,
     ],
-    { enabled: view === 'day' && rangeValid },
+    { enabled: view === 'day' && rangeValid, globalLoading: false },
   )
 
   const otherPresentCount = useMemo(() => {
@@ -305,8 +317,8 @@ export default function AttendancePage() {
   }
 
   const clearAll = () => {
-    const today = formatLocalIsoDate()
-    setRange({ startDate: today, endDate: today })
+    const resetDate = meta?.latestDate || formatLocalIsoDate()
+    setRange({ startDate: resetDate, endDate: resetDate })
     setStatus('')
     setSearchInput('')
     setSearch('')
@@ -321,9 +333,10 @@ export default function AttendancePage() {
 
   const latestDate = meta?.latestDate || ''
   const todayDate = formatLocalIsoDate()
+  const defaultDate = latestDate || todayDate
   const dateChanged =
     Boolean(range?.startDate) &&
-    (range.startDate !== todayDate || range.endDate !== todayDate)
+    (range.startDate !== defaultDate || range.endDate !== defaultDate)
   const statusLabel =
     meta?.statuses?.find((option) => option.value === status)?.label || status
   const hasActiveFilters = Boolean(
@@ -405,7 +418,7 @@ export default function AttendancePage() {
     )
   }
 
-  if (!range) {
+  if (!range && !(meta && !meta.latestDate)) {
     return (
       <div className="page-loading">
         <span className="loading-mark">
@@ -418,12 +431,16 @@ export default function AttendancePage() {
   }
 
   if (!meta?.latestDate) {
+    const isManager = isManagerRole(user?.role)
+    const employeeLabel = String(user?.displayName || user?.username || 'your account').trim()
     return (
       <div className="attendance-state-card">
         <EmptyState
           icon={CalendarX2}
-          title="No attendance dates available"
-          description="The attendance table does not contain any dated records."
+          title={isManager ? 'No attendance dates available' : 'No attendance records found for your account'}
+          description={isManager
+            ? 'No attendance records are linked to this workspace yet.'
+            : `No attendance entries are mapped to ${employeeLabel} yet. If you expect attendance here, ask your supervisor or HR to verify your employee ID in the attendance register.`}
         />
       </div>
     )

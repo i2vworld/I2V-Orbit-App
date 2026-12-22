@@ -10,7 +10,7 @@ import java.util.List;
 public class SsoProperties {
 
     private String issuer = "http://localhost:9000";
-    private String displayName = "Organization Identity";
+    private String displayName = "I2V Orbit";
     private final Security security = new Security();
     private final Cors cors = new Cors();
     private final Bootstrap bootstrap = new Bootstrap();
@@ -223,7 +223,7 @@ public class SsoProperties {
 
     public static class Mfa {
 
-        private String issuer = "Organization Identity";
+        private String issuer = "I2V Orbit";
         private boolean requiredForPrivileged = true;
         private int recoveryCodeCount = 10;
         private int timeStepSeconds = 30;
@@ -569,7 +569,7 @@ public class SsoProperties {
     public static class Mail {
 
         private String from = "no-reply@i2vworld.com";
-        private String passwordResetSubject = "Reset your organization password";
+        private String passwordResetSubject = "Reset your I2V Orbit password";
 
         public String getFrom() {
             return from;

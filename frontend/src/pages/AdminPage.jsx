@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { Layers3, List, Settings, ShieldCheck, Users as UsersIcon } from 'lucide-react'
 import EmptyState from '../components/EmptyState'
 import ErrorState from '../components/ErrorState'
@@ -43,9 +44,22 @@ const EMPTY_SECTIONS = {
 }
 
 export default function AdminPage() {
-  const [topTab, setTopTab] = useState('management')
-  const [section, setSection] = useState('users')
+  const [searchParams] = useSearchParams()
+  const location = useLocation()
+  const requestedTopTab = searchParams.get('tab')
+  const requestedSection = searchParams.get('section')
+  const [topTab, setTopTab] = useState(() =>
+    TOP_TABS.some((tab) => tab.key === requestedTopTab) ? requestedTopTab : 'management',
+  )
+  const [section, setSection] = useState(() =>
+    SECTIONS.some((item) => item.key === requestedSection) ? requestedSection : 'users',
+  )
   const [userModal, setUserModal] = useState(null)
+
+  useEffect(() => {
+    if (TOP_TABS.some((tab) => tab.key === requestedTopTab)) setTopTab(requestedTopTab)
+    if (SECTIONS.some((item) => item.key === requestedSection)) setSection(requestedSection)
+  }, [requestedTopTab, requestedSection, location.key])
   const [roleModal, setRoleModal] = useState(null)
   const [passwordModal, setPasswordModal] = useState(null)
 
@@ -103,11 +117,18 @@ export default function AdminPage() {
     }))
   }, [adminUsersQuery.data])
 
-  const roleNames = useMemo(
-    () => [...new Set(rows.map((row) => row.role).filter((role) => role && role !== '—'))]
-      .sort((a, b) => a.localeCompare(b)),
-    [rows],
-  )
+  const roleNames = useMemo(() => {
+    const names = new Set(
+      (rolesQuery.data || [])
+        .filter((role) => role.active !== false)
+        .map((role) => String(role.name || '').trim())
+        .filter(Boolean),
+    )
+    rows.forEach((row) => {
+      if (row.role && row.role !== '—') names.add(row.role)
+    })
+    return [...names].sort((a, b) => a.localeCompare(b))
+  }, [rolesQuery.data, rows])
 
   const renderEmpty = (key) => {
     const config = EMPTY_SECTIONS[key]

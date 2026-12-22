@@ -1,0 +1,381 @@
+/* ==========================================================================
+   I2V Orbit — One consistent compact summary/KPI card size across modules
+   --------------------------------------------------------------------------
+   Every summary metric box uses the same 64px-high card geometry, matching
+   the compact Advances summary boxes.
+   ========================================================================== */
+
+.app-shell :is(
+  .dash-kpi-grid,
+  .demo-kpis,
+  .expense-kpi-grid,
+  .expense-ops-metrics,
+  .act-kpi-grid,
+  .spend-cards
+) {
+  gap: 10px;
+}
+
+.app-shell .summary-metrics {
+  gap: 8px;
+}
+
+.app-shell :is(
+  .dash-kpi,
+  .demo-kpi,
+  .act-kpi,
+  .act-kpi.is-green,
+  .act-kpi.is-blue,
+  .act-kpi.is-orange,
+  .act-kpi.is-purple,
+  .act-kpi.is-teal,
+  .act-kpi.is-indigo,
+  .expense-kpi,
+  .expense-kpi.is-dark,
+  .expense-kpi.is-amber,
+  .expense-kpi.is-green,
+  .expense-ops-metric,
+  .summary-metric,
+  .spend-metric
+) {
+  height: 64px;
+  min-height: 64px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(21, 25, 35, 0.03);
+  overflow: hidden;
+}
+
+/* Hide decorative icons inside compact cards so label, value and note stay
+   readable at the shared compact size. */
+.app-shell .dash-kpi-icon,
+.app-shell .expense-kpi-icon,
+.app-shell .expense-ops-metric-icon,
+.app-shell .summary-metric .metric-icon {
+  display: none;
+}
+
+/* Home KPI cards ---------------------------------------------------------- */
+
+.app-shell .dash-kpi {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  align-items: center;
+  gap: 3px 8px;
+}
+
+.app-shell .dash-kpi-head {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+}
+
+.app-shell .dash-kpi-label {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 11.5px;
+  font-weight: 700 !important;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-shell .dash-kpi-value-row {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 0;
+  margin: 0;
+  justify-content: flex-end;
+}
+
+.app-shell .dash-kpi-value {
+  font-size: 20px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.app-shell .dash-kpi-skeleton {
+  width: 68px;
+  height: 20px;
+}
+
+.app-shell .dash-kpi-note {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--font-size-2xs);
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Demo KPI cards ---------------------------------------------------------- */
+
+.app-shell .demo-kpi {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  align-items: center;
+  gap: 3px 8px;
+}
+
+.app-shell .demo-kpi-label {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-shell .demo-kpi strong {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0 !important;
+  overflow: visible;
+  font-size: 20px !important;
+  line-height: 1;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+.app-shell .demo-kpi small {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-width: 0;
+  margin: 0 !important;
+  overflow: hidden;
+  font-size: var(--font-size-2xs) !important;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-shell .demo-kpi .skeleton-value {
+  width: 64px;
+  height: 20px;
+  margin: 0;
+}
+
+/* Activities KPI cards ---------------------------------------------------- */
+
+.app-shell .act-kpi {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.app-shell .act-kpi-label {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-shell .act-kpi-value {
+  margin: 0;
+  font-size: 20px !important;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Expense dashboard KPI cards --------------------------------------------- */
+
+.app-shell .expense-kpi {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  align-items: center;
+  gap: 3px 8px;
+}
+
+.app-shell .expense-kpi-label {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-shell .expense-kpi > strong {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  font-size: 18px !important;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.app-shell .expense-kpi-note {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--font-size-2xs) !important;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-shell .expense-kpi-foot {
+  display: none;
+}
+
+.app-shell .expense-kpi.is-skeleton {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* Expense operations metric cards ----------------------------------------- */
+
+.app-shell .expense-ops-metric {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  align-items: center;
+  gap: 3px 8px;
+}
+
+.app-shell .expense-ops-metric-label {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-shell .expense-ops-metric > strong {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  font-size: 18px !important;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.app-shell .expense-ops-metric > small {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--font-size-2xs) !important;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Attendance snapshot metric cards ---------------------------------------- */
+
+.app-shell .summary-metric {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 0;
+}
+
+.app-shell .summary-metric .metric-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 2px;
+  min-width: 0;
+}
+
+.app-shell .summary-metric .metric-label {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-shell .summary-metric .metric-copy strong {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  font-size: 19px !important;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.app-shell .summary-metric .metric-hint {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--font-size-2xs) !important;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Map spend insight metric cards ------------------------------------------ */
+
+.app-shell .spend-metric {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  align-items: center;
+  gap: 3px 8px;
+}
+
+.app-shell .spend-metric-label {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-shell .spend-metric strong {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  font-size: 19px !important;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.app-shell .spend-metric small {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--font-size-2xs) !important;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

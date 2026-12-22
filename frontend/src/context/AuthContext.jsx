@@ -2,7 +2,9 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react'
 import { authApi, clearApiGetCache } from '../api/client'
@@ -13,17 +15,90 @@ const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(readAuthSession)
+  const [avatarSrc, setAvatarSrc] = useState(null)
+  const avatarCheckedTokenRef = useRef(null)
+
+  useEffect(() => {
+    const current = user
+    if (!current || current.avatarResolved === 2) {
+      return undefined
+    }
+    if (avatarCheckedTokenRef.current === current.accessToken) {
+      return undefined
+    }
+    avatarCheckedTokenRef.current = current.accessToken
+    const controller = new AbortController()
+    authApi
+      .me(controller.signal)
+      .then((profile) => {
+        if (!profile) return
+        setUser((previous) => {
+          if (!previous || previous.accessToken !== current.accessToken) return previous
+          const next = {
+            ...previous,
+            displayName: profile.displayName || previous.displayName,
+            role: profile.role || previous.role,
+            avatarUrl: profile.avatarUrl || previous.avatarUrl || null,
+            avatarResolved: 2,
+          }
+          saveAuthSession(next)
+          return next
+        })
+      })
+      .catch((error) => {
+        if (error?.name === 'AbortError') return
+        setUser((previous) => {
+          if (!previous || previous.accessToken !== current.accessToken) return previous
+          const next = {
+            ...previous,
+            avatarUrl: previous.avatarUrl || null,
+            avatarResolved: 2,
+          }
+          saveAuthSession(next)
+          return next
+        })
+      })
+    return () => controller.abort()
+  }, [user])
+
+  useEffect(() => {
+    const avatarUrl = user?.avatarUrl
+    const accessToken = user?.accessToken
+    if (!avatarUrl || !accessToken) {
+      setAvatarSrc(null)
+      return undefined
+    }
+    const controller = new AbortController()
+    let objectUrl = null
+    authApi
+      .avatar(controller.signal)
+      .then((blob) => {
+        if (controller.signal.aborted || !blob || blob.size === 0) return
+        objectUrl = URL.createObjectURL(blob)
+        setAvatarSrc(objectUrl)
+      })
+      .catch((error) => {
+        if (error?.name !== 'AbortError') setAvatarSrc(null)
+      })
+    return () => {
+      controller.abort()
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
+    }
+  }, [user?.avatarUrl, user?.accessToken])
 
   const login = useCallback(async (username, password) => {
     const session = await authApi.login({ username: username.trim(), password })
-    saveAuthSession(session)
-    setUser(session)
-    return session
+    const resolved = { ...session, avatarResolved: 2 }
+    clearApiGetCache()
+    saveAuthSession(resolved)
+    setUser(resolved)
+    return resolved
   }, [])
 
   const logout = useCallback(() => {
     clearAuthSession()
     clearApiGetCache()
+    setAvatarSrc(null)
     setUser(null)
     beginSsoLogout()
   }, [])
@@ -32,10 +107,11 @@ export function AuthProvider({ children }) {
     () => ({
       user,
       isAuthenticated: Boolean(user),
+      avatarSrc,
       login,
       logout,
     }),
-    [login, logout, user],
+    [avatarSrc, login, logout, user],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

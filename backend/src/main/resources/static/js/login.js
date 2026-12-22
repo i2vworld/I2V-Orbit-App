@@ -8,7 +8,6 @@
     toggle.addEventListener('click', function () {
       var showing = input.getAttribute('type') === 'text';
       input.setAttribute('type', showing ? 'password' : 'text');
-      toggle.textContent = showing ? 'Show' : 'Hide';
       toggle.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
       toggle.setAttribute('aria-pressed', String(!showing));
       input.focus();
@@ -18,6 +17,7 @@
   if (form && button) {
     form.addEventListener('submit', function () {
       button.disabled = true;
+      button.classList.add('is-loading');
       button.textContent = 'Signing in...';
     });
   }

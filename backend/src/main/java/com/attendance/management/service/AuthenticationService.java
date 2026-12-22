@@ -1,5 +1,6 @@
 package com.attendance.management.service;
 
+import com.attendance.management.dto.CurrentEmployeeDto;
 import com.attendance.management.dto.LoginRequest;
 import com.attendance.management.dto.LoginUserDto;
 import com.attendance.management.exception.InvalidCredentialsException;
@@ -10,9 +11,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.util.Locale;
 
-/** Authenticates active administrator accounts against dbo.UserDetails in Azure SQL. */
+/** Authenticates active employee accounts against dbo.UserDetails in Azure SQL. */
 @Service
 public class AuthenticationService {
 
@@ -36,25 +36,9 @@ public class AuthenticationService {
             throw new InvalidCredentialsException();
         }
 
-        Account account = jdbc.query("""
-                SELECT TOP 1 _id, UserName, FirstName, LastName, RoleName, IsActive, Password
-                FROM dbo.UserDetails
-                WHERE LOWER(LTRIM(RTRIM(UserName))) = LOWER(?)
-                """, rs -> rs.next()
-                ? new Account(
-                        rs.getString("_id"),
-                        rs.getString("UserName"),
-                        rs.getString("FirstName"),
-                        rs.getString("LastName"),
-                        rs.getString("RoleName"),
-                        rs.getString("IsActive"),
-                        rs.getString("Password"))
-                : null,
-                request.username().trim());
-
+        Account account = findAccount(request.username());
         if (account == null
                 || !isActive(account.active())
-                || !isAdministrator(account.role())
                 || !passwordMatches(request.password(), account.password())) {
             throw new InvalidCredentialsException();
         }
@@ -73,7 +57,45 @@ public class AuthenticationService {
                 clean(account.role()),
                 accessToken,
                 "Bearer",
-                expiresAt);
+                expiresAt,
+                EmployeeAvatarService.AVATAR_ENDPOINT);
+    }
+
+    @Transactional(readOnly = true)
+    public CurrentEmployeeDto currentEmployee(String username) {
+        Account account = findAccount(username);
+        if (account == null) {
+            return null;
+        }
+        return new CurrentEmployeeDto(
+                clean(account.id()),
+                clean(account.username()),
+                displayName(account.firstName(), account.lastName(), account.username()),
+                clean(account.role()),
+                EmployeeAvatarService.AVATAR_ENDPOINT);
+    }
+
+    private Account findAccount(String username) {
+        if (isBlank(username)) {
+            return null;
+        }
+        return jdbc.query("""
+                SELECT TOP 1 _id, UserName, FirstName, LastName, RoleName, IsActive, Password, UserDP
+                FROM dbo.UserDetails
+                WHERE LOWER(LTRIM(RTRIM(UserName))) = LOWER(LTRIM(RTRIM(?)))
+                ORDER BY CASE WHEN LOWER(LTRIM(RTRIM(IsActive))) IN ('1', 'true', 'yes') THEN 0 ELSE 1 END, _id
+                """, rs -> rs.next()
+                ? new Account(
+                        rs.getString("_id"),
+                        rs.getString("UserName"),
+                        rs.getString("FirstName"),
+                        rs.getString("LastName"),
+                        rs.getString("RoleName"),
+                        rs.getString("IsActive"),
+                        rs.getString("Password"),
+                        rs.getString("UserDP"))
+                : null,
+                username.trim());
     }
 
     private static boolean passwordMatches(String supplied, String stored) {
@@ -83,14 +105,6 @@ public class AuthenticationService {
         return MessageDigest.isEqual(
                 supplied.getBytes(StandardCharsets.UTF_8),
                 stored.getBytes(StandardCharsets.UTF_8));
-    }
-
-    private static boolean isAdministrator(String role) {
-        if (role == null) {
-            return false;
-        }
-        String normalized = role.trim().toLowerCase(Locale.ROOT);
-        return normalized.equals("admin") || normalized.equals("administrator");
     }
 
     private static boolean isActive(String value) {
@@ -124,6 +138,7 @@ public class AuthenticationService {
             String lastName,
             String role,
             String active,
-            String password) {
+            String password,
+            String avatarUrl) {
     }
 }

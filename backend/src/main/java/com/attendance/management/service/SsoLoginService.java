@@ -142,7 +142,8 @@ public class SsoLoginService {
                 role,
                 groundOpsToken,
                 "Bearer",
-                expiresAt);
+                expiresAt,
+                EmployeeAvatarService.AVATAR_ENDPOINT);
     }
 
     private static String resolveGroundOpsRole(Jwt jwt, SsoUser user) {

@@ -61,9 +61,17 @@ function buildQuery(params = {}) {
   return query ? `?${query}` : ''
 }
 
-async function request(path, { method = 'GET', body, signal } = {}) {
-  const cacheKey = `${API_BASE}${path}`
-  const cacheable = method === 'GET'
+async function request(path, { method = 'GET', body, signal, fresh = false } = {}) {
+  const url = `${API_BASE}${path}`
+  const isGet = method === 'GET'
+  const cacheable = isGet && !fresh
+  const accessToken =
+    path === '/auth/login' || path === '/auth/sso/exchange'
+      ? null
+      : getAccessToken()
+  // Never reuse a cached response across different signed-in sessions. The
+  // URL alone is not unique to a user (e.g. after switching Field Officer -> Admin).
+  const cacheKey = `${accessToken || 'anon'}|${url}`
   if (cacheable) {
     const cached = cacheGet(cacheKey)
     if (cached !== undefined) return cached
@@ -71,11 +79,7 @@ async function request(path, { method = 'GET', body, signal } = {}) {
 
   let response
   try {
-    const accessToken =
-      path === '/auth/login' || path === '/auth/sso/exchange'
-        ? null
-        : getAccessToken()
-    response = await fetch(cacheKey, {
+    response = await fetch(url, {
       method,
       headers: {
         Accept: 'application/json',
@@ -109,18 +113,66 @@ async function request(path, { method = 'GET', body, signal } = {}) {
     let message =
       detail || `The attendance API returned an error (HTTP ${response.status}).`
     if (response.status >= 500) {
-      message =
-        'The database could not be reached — your internet IP may not be allowed by the Azure firewall. Add your current IP (api.ipify.org) on the Azure SQL server and try again.'
+      if (!(response.status === 503 && typeof detail === 'string' && detail.trim())) {
+        message =
+          'The database could not be reached — your internet IP may not be allowed by the Azure firewall. Add your current IP (api.ipify.org) on the Azure SQL server and try again.'
+      }
     }
     throw new ApiError(message, response.status, payload)
   }
 
   if (cacheable) {
     cacheSet(cacheKey, payload)
-  } else {
+  } else if (!isGet) {
     getCache.clear()
   }
 
+  return payload
+}
+
+async function uploadRequest(path, { method = 'POST', formData, signal } = {}) {
+  const url = `${API_BASE}${path}`
+  const accessToken = getAccessToken()
+  let response
+  try {
+    response = await fetch(url, {
+      method,
+      headers: {
+        Accept: 'application/json',
+        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+      },
+      body: formData,
+      signal,
+    })
+  } catch (error) {
+    if (error.name === 'AbortError') throw error
+    throw new ApiError(
+      'The attendance API could not be reached. Make sure the Spring Boot backend is running on port 8080.',
+      0,
+      error,
+    )
+  }
+  let payload = null
+  const contentType = response.headers.get('content-type') || ''
+  if (contentType.includes('application/json')) {
+    try {
+      payload = await response.json()
+    } catch {
+      payload = null
+    }
+  }
+  if (!response.ok) {
+    const detail = payload?.detail || payload?.message || payload?.title
+    let message = detail || `The request could not be completed (HTTP ${response.status}).`
+    if (response.status >= 500) {
+      if (!(response.status === 503 && typeof detail === 'string' && detail.trim())) {
+        message =
+          'The database could not be reached — your internet IP may not be allowed by the Azure firewall. Add your current IP (api.ipify.org) on the Azure SQL server and try again.'
+      }
+    }
+    throw new ApiError(message, response.status, payload)
+  }
+  getCache.clear()
   return payload
 }
 
@@ -137,6 +189,28 @@ export const authApi = {
       method: 'POST',
       body: { code, codeVerifier, redirectUri },
       signal,
+    })
+  },
+  me(signal) {
+    return request('/auth/me', { signal })
+  },
+  avatar(signal) {
+    const accessToken = getAccessToken()
+    return fetch(`${API_BASE}/auth/avatar`, {
+      headers: {
+        Accept: 'image/*',
+        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+      },
+      cache: 'no-store',
+      signal,
+    }).then((response) => {
+      if (!response.ok) {
+        throw new ApiError(
+          `Employee photo is not available (HTTP ${response.status}).`,
+          response.status,
+        )
+      }
+      return response.blob()
     })
   },
 }
@@ -243,6 +317,7 @@ export const attendanceApi = {
       status,
       page,
       size,
+      fresh = false,
     },
     signal,
   ) {
@@ -259,7 +334,7 @@ export const attendanceApi = {
         page,
         size,
       })}`,
-      { signal },
+      { signal, fresh },
     )
   },
 
@@ -280,6 +355,7 @@ export const attendanceApi = {
       approvedDate,
       page,
       size,
+      fresh = false,
     },
     signal,
   ) {
@@ -301,8 +377,12 @@ export const attendanceApi = {
         page,
         size,
       })}`,
-      { signal },
+      { signal, fresh },
     )
+  },
+
+  leaveNotifications(signal) {
+    return request('/attendance/leaves/notifications', { signal, fresh: true })
   },
 
   nightHalt(
@@ -374,11 +454,20 @@ export const expensesApi = {
   },
 
   claims(
-    { startDate, endDate, status, search, page = 0, size = 25 } = {},
+    { startDate, endDate, status, search, userId, page = 0, size = 25, fresh = false } = {},
     signal,
   ) {
     return request(
-      `/expenses/claims${buildQuery({ startDate, endDate, status, search, page, size })}`,
+      `/expenses/claims${buildQuery({
+        startDate, endDate, status, search, userId, page, size,
+      })}`,
+      { signal, fresh },
+    )
+  },
+
+  mis({ startDate, endDate } = {}, signal) {
+    return request(
+      `/expenses/mis${buildQuery({ startDate, endDate })}`,
       { signal },
     )
   },
@@ -620,5 +709,193 @@ export const adminApi = {
       method: 'PUT',
       body: { password },
     })
+  },
+}
+
+export const dashboardApi = {
+  attendanceTrend({ startDate, endDate } = {}, signal) {
+    return request(
+      `/dashboard/attendance-trend${buildQuery({ startDate, endDate })}`,
+      { signal },
+    )
+  },
+
+  fieldOps({ startDate, endDate } = {}, signal) {
+    return request(
+      `/dashboard/field-ops${buildQuery({ startDate, endDate })}`,
+      { signal },
+    )
+  },
+}
+
+export const supplyRequestsApi = {
+  list({ search, fresh = false } = {}, signal) {
+    return request(
+      `/supply-requests${buildQuery({ search })}`,
+      { signal, fresh },
+    )
+  },
+  create(payload) {
+    return request('/supply-requests', { method: 'POST', body: payload }).then((result) => {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('i2v:workflow-changed'))
+      }
+      return result
+    })
+  },
+}
+
+function advanceFormData(payload, files = []) {
+  const formData = new FormData()
+  formData.append('payload', JSON.stringify(payload))
+  ;(files || []).forEach((file) => formData.append('files', file))
+  return formData
+}
+
+function announceAdvanceChange() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('i2v:advances-changed'))
+  }
+}
+
+function afterAdvanceChange(promise) {
+  return promise.then((result) => {
+    announceAdvanceChange()
+    return result
+  })
+}
+
+export const advancesApi = {
+  counts(signal) {
+    return request('/advances/counts', { signal })
+  },
+  notifications(signal) {
+    return request('/advances/notifications', { signal, fresh: true })
+  },
+  locations(signal) {
+    return request('/advances/locations', { signal })
+  },
+  vendors({ search } = {}, signal) {
+    return request(`/advances/vendors${buildQuery({ search })}`, { signal })
+  },
+  list({ scope, statuses, fotId, fromDate, toDate, search, page, pageSize } = {}, signal) {
+    return request(
+      `/advances${buildQuery({ scope, status: statuses, fotId, fromDate, toDate, search, page, pageSize })}`,
+      { signal },
+    )
+  },
+  detail(id, signal) {
+    return request(`/advances/${encodeURIComponent(id)}`, { signal })
+  },
+  activities(id, { search } = {}, signal) {
+    return request(
+      `/advances/${encodeURIComponent(id)}/activities${buildQuery({ search })}`,
+      { signal },
+    )
+  },
+  create({ payload, files }, signal) {
+    return afterAdvanceChange(
+      uploadRequest('/advances', {
+        method: 'POST',
+        formData: advanceFormData(payload, files),
+        signal,
+      }),
+    )
+  },
+  update(id, { payload, files }, signal) {
+    return afterAdvanceChange(
+      uploadRequest(`/advances/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        formData: advanceFormData(payload, files),
+        signal,
+      }),
+    )
+  },
+  submit(id) {
+    return afterAdvanceChange(
+      request(`/advances/${encodeURIComponent(id)}/submit`, { method: 'POST' }),
+    )
+  },
+  remove(id) {
+    return afterAdvanceChange(
+      request(`/advances/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    )
+  },
+  decide(id, payload) {
+    return afterAdvanceChange(
+      request(`/advances/${encodeURIComponent(id)}/decision`, {
+        method: 'POST',
+        body: payload,
+      }),
+    )
+  },
+  addDisbursement(id, payload) {
+    return afterAdvanceChange(
+      request(`/advances/${encodeURIComponent(id)}/disbursements`, {
+        method: 'POST',
+        body: payload,
+      }),
+    )
+  },
+  addVendorPayment(id, { payload, files }, signal) {
+    return afterAdvanceChange(
+      uploadRequest(`/advances/${encodeURIComponent(id)}/vendor-payments`, {
+        method: 'POST',
+        formData: advanceFormData(payload, files),
+        signal,
+      }),
+    )
+  },
+  deleteVendorPayment(id, paymentId) {
+    return afterAdvanceChange(
+      request(
+        `/advances/${encodeURIComponent(id)}/vendor-payments/${encodeURIComponent(paymentId)}`,
+        { method: 'DELETE' },
+      ),
+    )
+  },
+  submitSettlement(id, payload) {
+    return afterAdvanceChange(
+      request(`/advances/${encodeURIComponent(id)}/settlement`, {
+        method: 'POST',
+        body: payload || {},
+      }),
+    )
+  },
+  close(id, payload) {
+    return afterAdvanceChange(
+      request(`/advances/${encodeURIComponent(id)}/close`, {
+        method: 'POST',
+        body: payload || {},
+      }),
+    )
+  },
+  async file(id, fileId, signal) {
+    const accessToken = getAccessToken()
+    const response = await fetch(
+      `${API_BASE}/advances/${encodeURIComponent(id)}/files/${encodeURIComponent(fileId)}`,
+      {
+        headers: {
+          Accept: '*/*',
+          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        },
+        cache: 'no-store',
+        signal,
+      },
+    )
+    if (!response.ok) {
+      let detail = ''
+      try {
+        const payload = await response.json()
+        detail = payload?.detail || payload?.message || payload?.title || ''
+      } catch {
+        detail = ''
+      }
+      throw new ApiError(
+        detail || `The file could not be loaded (HTTP ${response.status}).`,
+        response.status,
+      )
+    }
+    return response.blob()
   },
 }

@@ -8,6 +8,7 @@ public record LoginUserDto(
         String role,
         String accessToken,
         String tokenType,
-        long expiresAt
+        long expiresAt,
+        String avatarUrl
 ) {
 }

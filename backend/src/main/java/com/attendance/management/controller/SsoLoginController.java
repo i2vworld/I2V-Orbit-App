@@ -23,7 +23,7 @@ public class SsoLoginController {
     }
 
     @PostMapping("/exchange")
-    @Operation(summary = "Exchange an SSO authorization code for a GroundOps session", security = {})
+    @Operation(summary = "Exchange an SSO authorization code for an I2V Orbit session", security = {})
     @SecurityRequirements
     public ResponseEntity<LoginUserDto> exchange(@RequestBody SsoExchangeRequest request) {
         return ResponseEntity.ok(ssoLoginService.exchange(request));

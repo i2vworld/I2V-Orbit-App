@@ -3,8 +3,13 @@ package com.attendance.management.service;
 import com.attendance.management.dto.ExpenseTransactionDto;
 import com.attendance.management.dto.ExpenseWalletsDto;
 import com.attendance.management.repository.ExpenseQueryRepository;
+import com.attendance.management.security.WorkspaceAccess;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -18,6 +23,18 @@ class ExpenseOperationsServiceTest {
     private final ExpenseQueryRepository repository = mock(ExpenseQueryRepository.class);
     private final ExpenseOperationsService service =
             new ExpenseOperationsService(repository, new ObjectMapper());
+
+    @BeforeEach
+    @AfterEach
+    void clearWorkspaceScope() {
+        SecurityContextHolder.clearContext();
+    }
+
+    private static void useEmployeeScope(String username) {
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(
+                        WorkspaceAccess.employee(username), "test-token"));
+    }
 
     @Test
     void walletBalancesCombineOpeningFundingReturnsAndCardSpend() {
@@ -81,6 +98,55 @@ class ExpenseOperationsServiceTest {
         assertThat(row.expenseType()).isEqualTo("Travel");
         assertThat(row.amount()).isEqualTo(200);
         assertThat(row.splitStatus()).isZero();
+    }
+
+    @Test
+    void nonManagerEmployeeSeesOnlyOwnWalletFundingAdvancesAndCardSpends() {
+        when(repository.findAllWalletTransactions()).thenReturn(List.of(
+                transaction("1", "u1", "Asha", "2026-01-10T04:00:00.000+0000",
+                        "200", 0, ""),
+                transaction("2", "u2", "Ravi", "2026-01-11T04:00:00.000+0000",
+                        "350", 2, "")));
+        when(repository.findAllWalletFunding()).thenReturn(List.of(
+                funding("u1", "Asha", "2026-01-09T11:00:00.000+0000", "500",
+                        "virtual_account.transfer.out"),
+                funding("u2", "Ravi", "2026-01-09T11:00:00.000+0000", "900",
+                        "virtual_account.transfer.out")));
+        when(repository.findAllAdvances()).thenReturn(List.of(
+                advance("u1", "Asha", "2026-01-10T12:00:00.000+0000", "300", "0"),
+                advance("u2", "Ravi", "2026-01-10T12:00:00.000+0000", "800", "0")));
+        when(repository.findUserRoles()).thenReturn(List.of(
+                new ExpenseQueryRepository.UserRoleRecord("u1", "Supervisor"),
+                new ExpenseQueryRepository.UserRoleRecord("u2", "Supervisor")));
+
+        useEmployeeScope("u1");
+
+        ExpenseWalletsDto wallets = service.wallets(
+                LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31));
+        assertThat(wallets.summary().walletCount()).isEqualTo(1);
+        assertThat(wallets.summary().deposits()).isEqualTo(500);
+        assertThat(wallets.summary().spent()).isEqualTo(200);
+        assertThat(wallets.summary().advanceCount()).isEqualTo(1);
+        assertThat(wallets.summary().advancesIssued()).isEqualTo(300);
+        assertThat(wallets.wallets()).extracting(ExpenseWalletsDto.Wallet::employeeId)
+                .containsExactly("u1");
+        assertThat(wallets.advances()).extracting(ExpenseWalletsDto.Advance::employeeId)
+                .containsExactly("u1");
+
+        var analytics = service.walletAnalytics(
+                LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31));
+        assertThat(analytics.spendCount()).isEqualTo(1);
+        assertThat(analytics.totalSpent()).isEqualTo(200);
+        assertThat(analytics.activeSpenders()).isEqualTo(1);
+        assertThat(analytics.employees()).extracting(e -> e.employeeId())
+                .containsExactly("u1");
+
+        var transactions = service.transactions(
+                LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31),
+                null, null, 0, 25);
+        assertThat(transactions.totalElements()).isEqualTo(1);
+        assertThat(transactions.content()).extracting(ExpenseTransactionDto::employeeId)
+                .containsExactly("u1");
     }
 
     private static ExpenseQueryRepository.WalletTransactionRecord transaction(

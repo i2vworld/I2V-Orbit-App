@@ -7,7 +7,7 @@ import { useLoadingState } from '../context/LoadingContext'
  * response can never be shown against newer filters.
  */
 export function useApiQuery(loader, dependencies, options = {}) {
-  const { enabled = true, globalLoading = true } = options
+  const { enabled = true, globalLoading = true, keepPreviousData = false } = options
   const requestKey = useMemo(
     () => `${JSON.stringify(dependencies)}|${enabled}`,
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -49,7 +49,12 @@ export function useApiQuery(loader, dependencies, options = {}) {
     }
 
     const controller = new AbortController()
-    setState({ key: requestKey, data: null, error: null, loading: true })
+    setState((previous) => ({
+      key: requestKey,
+      data: keepPreviousData && previous.key === requestKey ? previous.data : null,
+      error: null,
+      loading: true,
+    }))
 
     loaderRef
       .current(controller.signal)
@@ -59,7 +64,12 @@ export function useApiQuery(loader, dependencies, options = {}) {
       })
       .catch((error) => {
         if (controller.signal.aborted || error.name === 'AbortError') return
-        setState({ key: requestKey, data: null, error, loading: false })
+        setState((previous) => ({
+          key: requestKey,
+          data: keepPreviousData && previous.key === requestKey ? previous.data : null,
+          error,
+          loading: false,
+        }))
       })
 
     return () => controller.abort()

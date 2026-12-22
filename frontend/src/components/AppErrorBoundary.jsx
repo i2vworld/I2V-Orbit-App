@@ -25,10 +25,10 @@ export default class AppErrorBoundary extends Component {
     }
 
     return (
-      <div style={{ padding: '40px 32px', fontFamily: 'system-ui, sans-serif', color: '#19241e' }}>
+      <div style={{ padding: '40px 32px', fontFamily: 'Inter, system-ui, sans-serif', color: '#151923' }}>
         <h1 style={{ fontSize: 22, margin: '0 0 6px' }}>Something went wrong</h1>
-        <p style={{ color: '#66736b', margin: '0 0 18px' }}>
-          The workspace hit an unexpected error. Reload the page to try again.
+        <p style={{ color: '#697386', margin: '0 0 18px' }}>
+          The I2V Orbit workspace hit an unexpected error. Reload the page to try again.
         </p>
         <pre
           style={{
@@ -36,8 +36,8 @@ export default class AppErrorBoundary extends Component {
             overflow: 'auto',
             padding: 16,
             borderRadius: 10,
-            background: '#f4f6f2',
-            border: '1px solid #e3e7dc',
+            background: '#f6f7fa',
+            border: '1px solid #e7e9ef',
             fontSize: 12,
             lineHeight: 1.5,
           }}
@@ -52,7 +52,7 @@ export default class AppErrorBoundary extends Component {
             padding: '11px 20px',
             border: 0,
             borderRadius: 9,
-            background: '#2c7258',
+            background: '#e31837',
             color: '#ffffff',
             fontSize: 14,
             fontWeight: 600,

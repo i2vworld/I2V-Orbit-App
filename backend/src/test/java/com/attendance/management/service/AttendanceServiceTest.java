@@ -15,6 +15,8 @@ import com.attendance.management.repository.projection.HierarchyStatsProjection;
 import com.attendance.management.repository.projection.MetaProjection;
 import com.attendance.management.repository.projection.StatusCountProjection;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.attendance.management.security.WorkspaceAccess;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -24,6 +26,8 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -44,15 +48,101 @@ class AttendanceServiceTest {
     @Mock
     private UserDetailsRepository userDetailsRepository;
 
+    @Mock
+    private AttendanceScopeSnapshotStore snapshotStore;
+
     private AttendanceService service;
 
     @BeforeEach
     void setUp() {
+        SecurityContextHolder.clearContext();
         service = new AttendanceService(
                 repository,
                 userDetailsRepository,
                 new AttendanceStatusClassifier(),
-                new SnapshotCache(new ObjectMapper(), "", 300_000L, 40));
+                new SnapshotCache(new ObjectMapper(), "", 300_000L, 40),
+                snapshotStore);
+    }
+
+    @AfterEach
+    void clearWorkspaceScope() {
+        SecurityContextHolder.clearContext();
+    }
+
+    private static void useScope(WorkspaceAccess access) {
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(access, "test-token"));
+    }
+
+    private static AttendanceScopeSnapshotStore.Row snapshotRow(
+            String id,
+            String date,
+            String status,
+            String user,
+            String name,
+            String l2Id,
+            String l2Name,
+            String l3Id,
+            String l3Name,
+            String l4Id,
+            String l4Name,
+            String l5Id,
+            String l5Name) {
+        return new AttendanceScopeSnapshotStore.Row(
+                id, date, status, "2026-09-29T09:00:00", "2026-09-29T18:00:00", "09:00",
+                user, name, user + "-local", "INDIA", "INDIA",
+                l2Id, l2Name, l3Id, l3Name, l4Id, l4Name, l5Id, l5Name,
+                "19.1", "74.1", "19.2", "74.2");
+    }
+
+    @Test
+    void scopedEmployeeAttendanceIsServedFromTheScopedSnapshot() {
+        AttendanceScopeSnapshotStore.Snapshot snapshot = new AttendanceScopeSnapshotStore.Snapshot(List.of(
+                snapshotRow("a1", "2026-09-29", "FullDay", "u1", "Asha",
+                        "L2002", "WEST 1", "L3001", "PUNE", "L4001", "Hinjawadi", "L5001", "Beat 1"),
+                snapshotRow("a2", "2026-09-28", "Absent", "u1", "Asha",
+                        "L2002", "WEST 1", "L3001", "PUNE", "L4001", "Hinjawadi", "L5001", "Beat 1")));
+        when(snapshotStore.get(any())).thenReturn(snapshot);
+        useScope(WorkspaceAccess.employee("u1"));
+
+        AttendanceMetaDto meta = service.getMeta();
+        assertThat(meta.minDate()).isEqualTo(LocalDate.of(2026, 9, 28));
+        assertThat(meta.maxDate()).isEqualTo(LocalDate.of(2026, 9, 29));
+        assertThat(meta.latestDate()).isEqualTo(LocalDate.of(2026, 9, 29));
+        assertThat(meta.recordCount()).isEqualTo(2L);
+        assertThat(meta.employeeCount()).isEqualTo(1L);
+        assertThat(meta.statuses()).extracting(option -> option.value())
+                .contains("FullDay", "Absent");
+
+        List<HierarchyNodeDto> units = service.getUnits(
+                LocalDate.of(2026, 9, 29), LocalDate.of(2026, 9, 29));
+        assertThat(units).hasSize(1);
+        assertThat(units.getFirst().id()).isEqualTo("L2002");
+        assertThat(units.getFirst().name()).isEqualTo("WEST 1");
+        assertThat(units.getFirst().employeeCount()).isEqualTo(1L);
+        assertThat(units.getFirst().recordCount()).isEqualTo(1L);
+
+        AttendanceSummaryDto summary = service.getSummary(
+                null, null, null, null, null,
+                LocalDate.of(2026, 9, 29), LocalDate.of(2026, 9, 29));
+        assertThat(summary.employeeCount()).isEqualTo(1L);
+        assertThat(summary.recordCount()).isEqualTo(1L);
+        assertThat(summary.presentCount()).isEqualTo(1L);
+
+        var records = service.getRecords(
+                null, null, null, false, "asha", "FullDay",
+                LocalDate.of(2026, 9, 29), LocalDate.of(2026, 9, 29), 0, 20);
+        assertThat(records.totalElements()).isEqualTo(1L);
+        assertThat(records.content()).hasSize(1);
+        AttendanceRecordDto record = records.content().getFirst();
+        assertThat(record.employeeId()).isEqualTo("u1");
+        assertThat(record.employeeName()).isEqualTo("Asha");
+        assertThat(record.attendanceDate()).isEqualTo(LocalDate.of(2026, 9, 29));
+        assertThat(record.statusCategory()).isEqualTo("present");
+        assertThat(record.punchInTime()).isEqualTo("09:00 AM");
+        assertThat(record.unitName()).isEqualTo("WEST 1");
+
+        org.mockito.Mockito.verifyNoInteractions(repository);
     }
 
     @Test

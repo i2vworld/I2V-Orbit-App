@@ -9,7 +9,7 @@ export default function NotFoundPage() {
         <Compass size={30} />
       </div>
       <h1>This page is not on the route map</h1>
-      <p>The page you requested does not exist in this workspace.</p>
+      <p>The page you requested does not exist in the I2V Orbit workspace.</p>
       <div className="not-found-actions">
         <Link to="/" className="button button-secondary">
           Go home

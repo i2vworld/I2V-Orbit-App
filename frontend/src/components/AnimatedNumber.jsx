@@ -1,81 +1,124 @@
 import { useEffect, useRef, useState } from 'react'
-import { useMotionReady } from '../context/MotionReadyContext'
 
-const easeOutCubic = (progress) => 1 - (1 - progress) ** 3
+const defaultFormat = (number) => String(Math.round(number))
 
-function reducedMotionPreferred() {
+function prefersReducedMotion() {
   return (
     typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
   )
 }
 
 /**
- * Lightweight KPI counter. It starts at zero on mount, then settles on the
- * supplied value with a short ease-out curve. Later value changes animate from
- * the previous rendered number instead of restarting at zero.
+ * Formats a numeric KPI and counts up once when it becomes visible.
+ * Off-screen values remain settled/readable until scrolled into view, then
+ * animate from zero. Reduced-motion users see the final value immediately.
  */
 export default function AnimatedNumber({
   value,
-  format = (number) => String(Math.round(number)),
-  duration = 650,
+  format = defaultFormat,
+  duration = 700,
   className,
   round = true,
+  startOnView = true,
 }) {
   const numericValue = Number(value)
-  const hasValue = Number.isFinite(numericValue)
-  const motionReady = useMotionReady()
-  const previousValue = useRef(hasValue ? 0 : null)
-  const [displayValue, setDisplayValue] = useState(() => {
-    if (!hasValue) return null
-    return motionReady && reducedMotionPreferred() ? numericValue : 0
-  })
+  const hasValue =
+    value !== null &&
+    value !== undefined &&
+    value !== '' &&
+    Number.isFinite(numericValue)
+  const target = hasValue ? numericValue : 0
+  const elementRef = useRef(null)
+  const displayedRef = useRef(0)
+  const hasBeenVisibleRef = useRef(false)
+  const [display, setDisplay] = useState(() =>
+    prefersReducedMotion() ? target : 0,
+  )
 
   useEffect(() => {
-    if (!hasValue) {
-      setDisplayValue(null)
-      previousValue.current = null
+    if (!hasValue) return undefined
+    const reduced = prefersReducedMotion()
+    const formatNumber = (current) => (round ? Math.round(current) : current)
+    const finish = () => {
+      displayedRef.current = target
+      setDisplay(target)
+    }
+
+    if (reduced || duration <= 0) {
+      hasBeenVisibleRef.current = true
+      finish()
       return undefined
     }
 
-    if (!motionReady) {
-      setDisplayValue(0)
-      previousValue.current = 0
-      return undefined
-    }
+    let rafId = 0
+    let observer = null
 
-    if (reducedMotionPreferred() || duration <= 0) {
-      setDisplayValue(numericValue)
-      previousValue.current = numericValue
-      return undefined
-    }
-
-    const from = Number.isFinite(previousValue.current) ? previousValue.current : 0
-    const startedAt = performance.now()
-    let frameId = 0
-
-    const tick = (now) => {
-      const progress = Math.min(1, (now - startedAt) / duration)
-      const next = from + (numericValue - from) * easeOutCubic(progress)
-      setDisplayValue(next)
-      previousValue.current = next
-      if (progress < 1) {
-        frameId = window.requestAnimationFrame(tick)
-      } else {
-        previousValue.current = numericValue
+    const startAnimation = (from) => {
+      displayedRef.current = from
+      setDisplay(formatNumber(from))
+      const delta = target - from
+      if (delta === 0) {
+        finish()
+        return
       }
+      const startedAt = performance.now()
+      const step = (now) => {
+        const t = Math.min(1, (now - startedAt) / duration)
+        const eased = 1 - Math.pow(1 - t, 3)
+        const current = from + delta * eased
+        displayedRef.current = current
+        setDisplay(formatNumber(current))
+        if (t < 1) {
+          rafId = requestAnimationFrame(step)
+        } else {
+          finish()
+        }
+      }
+      rafId = requestAnimationFrame(step)
     }
 
-    frameId = window.requestAnimationFrame(tick)
-    return () => window.cancelAnimationFrame(frameId)
-  }, [duration, hasValue, motionReady, numericValue])
+    if (!startOnView || typeof IntersectionObserver === 'undefined') {
+      hasBeenVisibleRef.current = true
+      startAnimation(0)
+    } else if (elementRef.current) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries.some((entry) => entry.isIntersecting)
+          if (visible) {
+            observer?.disconnect()
+            observer = null
+            const from = hasBeenVisibleRef.current ? displayedRef.current : 0
+            hasBeenVisibleRef.current = true
+            startAnimation(from)
+          } else if (!hasBeenVisibleRef.current && displayedRef.current !== target) {
+            // Keep off-screen KPIs settled so they are always readable and
+            // print/screenshot cleanly until the user scrolls them into view.
+            displayedRef.current = target
+            setDisplay(target)
+          }
+        },
+        { threshold: 0.2 },
+      )
+      observer.observe(elementRef.current)
+    } else {
+      hasBeenVisibleRef.current = true
+      startAnimation(0)
+    }
+
+    return () => {
+      if (observer) observer.disconnect()
+      if (rafId) cancelAnimationFrame(rafId)
+    }
+  }, [duration, hasValue, round, startOnView, target])
 
   if (!hasValue) return <span className={className}>-</span>
 
-  const renderedValue = displayValue ?? 0
+  const rendered = round ? Math.round(display) : display
   return (
-    <span className={className}>
-      {format(round ? Math.round(renderedValue) : renderedValue)}
+    <span ref={elementRef} className={className} data-animated-number="true">
+      {format(rendered)}
     </span>
   )
 }

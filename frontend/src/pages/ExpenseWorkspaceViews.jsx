@@ -130,7 +130,9 @@ function LoadingPanel({ label = 'Loading expense records…' }) {
   )
 }
 
-function CashbookWallets({ range }) {
+function CashbookWallets({ range, scopeMode = 'finance' }) {
+  const personalWorkspace = scopeMode === 'personal'
+  const teamWorkspace = scopeMode === 'team'
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(0)
   const [exporting, setExporting] = useState(false)
@@ -154,7 +156,7 @@ function CashbookWallets({ range }) {
     setExporting(true)
     try {
       await downloadReport(`cashbook-wallets-${data.startDate}-to-${data.endDate}.xlsx`, {
-        title: 'Cashbook wallet balances',
+        title: personalWorkspace ? 'My wallet balances' : teamWorkspace ? 'Team wallet balances' : 'Cashbook wallet balances',
         subtitle: `${data.startDate} to ${data.endDate} · ${filtered.length} employees`,
         columns: [28, 18, 17, 17, 20, 17, 17, 17, 17, 12],
         sections: [
@@ -183,9 +185,13 @@ function CashbookWallets({ range }) {
   return (
     <div className="expense-ops-page">
       <SectionHeader
-        eyebrow="Cash position · read-only"
-        title="Cashbook wallets"
-        note={`${formatNumber(summary.walletCount)} known-role wallets with activity in this period. Unmapped accounts are excluded.`}
+        eyebrow={personalWorkspace ? 'My wallet · read-only' : teamWorkspace ? 'Team cash position · read-only' : 'Cash position · read-only'}
+        title={personalWorkspace ? 'My wallet' : teamWorkspace ? 'Team wallets' : 'Cashbook wallets'}
+        note={personalWorkspace
+          ? 'Your wallet funding and card activity for the selected period.'
+          : teamWorkspace
+            ? `${formatNumber(summary.walletCount)} team wallets with activity in this period. Unmapped accounts are excluded.`
+            : `${formatNumber(summary.walletCount)} known-role wallets with activity in this period. Unmapped accounts are excluded.`}
         action={<div className="expense-ops-heading-actions"><SearchField value={search} onChange={(value) => { setSearch(value); setPage(0) }} /><button type="button" className="expense-ops-export-button" onClick={exportWallets} disabled={!data || exporting}><Download size={14} />{exporting ? 'Preparing…' : 'Export'}</button></div>}
       />
 
@@ -201,7 +207,7 @@ function CashbookWallets({ range }) {
         <div className="expense-ops-panel-head">
           <div>
             <span>Wallet ledger</span>
-            <h2>Balances by employee</h2>
+            <h2>{personalWorkspace ? 'My wallet balances' : teamWorkspace ? 'Team wallet balances' : 'Balances by employee'}</h2>
           </div>
           <span className="expense-ops-count">{formatNumber(filtered.length)} wallets</span>
         </div>
@@ -799,7 +805,7 @@ function ReportWorkspace({ range }) {
           }))
       if (!data && !usingUpload) return
       await downloadReport(`expense-report-${data?.startDate || 'uploaded'}.xlsx`, {
-        title: 'GroundOps expense report',
+        title: 'I2V Orbit expense report',
         subtitle: usingUpload ? `${fileName} · ${uploadedRows.length} imported rows` : `${data.startDate} to ${data.endDate} · source report`,
         columns: [14, 30, 18, 24, 18, 26, 18],
         sections: [
@@ -1443,8 +1449,8 @@ function normalizeUploadMonthYear(monthValue, yearValue) {
   return `${year}-${String(month).padStart(2, '0')}-01`
 }
 
-export default function ExpenseWorkspaceViews({ activeTab, range, periodControls }) {
-  if (activeTab === 'wallets') return <CashbookWallets range={range} />
+export default function ExpenseWorkspaceViews({ activeTab, range, periodControls, scopeMode = 'finance' }) {
+  if (activeTab === 'wallets') return <CashbookWallets range={range} scopeMode={scopeMode} />
   if (activeTab === 'spend-approvals') return <SpendApprovals range={range} periodControls={periodControls} />
   if (activeTab === 'expense-review') return <ExpenseReview range={range} periodControls={periodControls} />
   if (activeTab === 'expenses') return <ExpensesAnalysis range={range} />

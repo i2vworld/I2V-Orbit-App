@@ -1,9 +1,7 @@
+import { useEffect } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
-import {
-  Package,
-} from 'lucide-react'
 import AppShell from './components/AppShell'
-import { canViewFieldModules, isAdminRole, isManagerRole } from './auth/roles'
+import { canViewAdvances, canViewFieldModules, isAdminRole, isManagerRole } from './auth/roles'
 import { useAuth } from './context/AuthContext'
 import { MetaProvider } from './context/MetaContext'
 import AttendanceLayout from './pages/AttendanceLayout'
@@ -11,10 +9,13 @@ import AttendancePage from './pages/AttendancePage'
 import CorrectionsPage from './pages/CorrectionsPage'
 import DemoPage from './pages/DemoPage'
 import ExpensePage from './pages/ExpensePage'
+import AdvancesPage from './pages/AdvancesPage'
+import AdvanceDetailPage from './pages/AdvanceDetailPage'
+import AdvanceFormPage from './pages/AdvanceFormPage'
 import HomePage from './pages/HomePage'
 import LeavesPage from './pages/LeavesPage'
 import LoginPage from './pages/LoginPage'
-import ModulePlaceholderPage from './pages/ModulePlaceholderPage'
+import HrSuppliesPage from './pages/HrSuppliesPage'
 import SsoCallbackPage from './pages/SsoCallbackPage'
 import ActivitiesPage from './pages/ActivitiesPage'
 import AdminPage from './pages/AdminPage'
@@ -69,6 +70,16 @@ function RequireFieldModules() {
   return <Outlet />
 }
 
+function RequireAdvances() {
+  const { user } = useAuth()
+
+  if (!canViewAdvances(user?.role)) {
+    return <Navigate to="/" replace />
+  }
+
+  return <Outlet />
+}
+
 function AuthenticatedShell() {
   return (
     <MetaProvider>
@@ -78,6 +89,23 @@ function AuthenticatedShell() {
 }
 
 export default function App() {
+  useEffect(() => {
+    // Mouse-wheel scrolling must never edit a focused number/amount field.
+    const handleWheel = (event) => {
+      const target = event.target
+      if (
+        target instanceof HTMLInputElement &&
+        target.type === 'number' &&
+        document.activeElement === target
+      ) {
+        event.preventDefault()
+        target.blur()
+      }
+    }
+    document.addEventListener('wheel', handleWheel, { capture: true, passive: false })
+    return () => document.removeEventListener('wheel', handleWheel, { capture: true })
+  }, [])
+
   return (
     <Routes>
       <Route path="login" element={<LoginPage />} />
@@ -97,21 +125,17 @@ export default function App() {
             </Route>
           </Route>
 
-          <Route
-            path="hr-supplies"
-            element={
-              <ModulePlaceholderPage
-                title="HO Supplies"
-                eyebrow="People operations"
-                description="Equipment, uniforms and field supplies issued to teams will live here."
-                icon={Package}
-              />
-            }
-          />
+          <Route path="hr-supplies" element={<HrSuppliesPage />} />
           <Route element={<RequireFieldModules />}>
             <Route path="expense" element={<ExpensePage />} />
             <Route path="activities" element={<ActivitiesPage />} />
             <Route path="demo" element={<DemoPage />} />
+          </Route>
+          <Route element={<RequireAdvances />}>
+            <Route path="advances" element={<AdvancesPage />} />
+            <Route path="advances/new" element={<AdvanceFormPage />} />
+            <Route path="advances/:id" element={<AdvanceDetailPage />} />
+            <Route path="advances/:id/edit" element={<AdvanceFormPage />} />
           </Route>
           <Route path="map" element={<MapPage />} />
           <Route element={<RequireAdmin />}>

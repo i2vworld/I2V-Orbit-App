@@ -4,6 +4,7 @@ import {
   CalendarDays,
   ChevronRight,
   Download,
+  FileSpreadsheet,
   Receipt,
   RefreshCw,
   ShieldCheck,
@@ -15,7 +16,7 @@ import EmptyState from '../components/EmptyState'
 import ErrorState from '../components/ErrorState'
 import { expensesApi } from '../api/client'
 import { useApiQuery } from '../hooks/useApiQuery'
-import { downloadReport, amountCell, countCell, emptyCell, labelCell, shareCell } from '../utils/exportExcel'
+import { downloadReport, downloadExpenseMis, amountCell, countCell, emptyCell, labelCell, shareCell } from '../utils/exportExcel'
 import {
   avatarTone,
   formatCurrency,
@@ -26,13 +27,13 @@ import {
 import '../styles-expense.css'
 
 const SEGMENT_COLORS = [
-  'var(--green-600)',
-  'var(--green-500)',
-  'var(--green-200)',
-  'var(--expense-amber)',
-  'var(--red-600)',
-  'var(--blue-700)',
-  'var(--muted-2)',
+  'var(--i2v-red)',
+  'var(--i2v-charcoal)',
+  'var(--i2v-gray-500)',
+  'var(--i2v-gray-400)',
+  'var(--border-strong)',
+  'var(--i2v-green)',
+  'var(--i2v-red-hover)',
 ]
 
 function share(value, total) {
@@ -146,18 +147,10 @@ function BarList({ items = [], total = 0, tone = 'green' }) {
 }
 
 function WalletTrend({ points = [], mode, onModeChange, totalSpent, averagePerDay }) {
-  const [activeBar, setActiveBar] = useState(null)
   const data = aggregateWalletTrend(points, mode)
   const max = Math.max(...data.map((item) => item.total), 1)
   const peak = data.reduce((best, item) => (item.total > best.total ? item : best), data[0] || { total: 0, label: '—' })
-  const maxAxisLabels = 6
-  const axisIndices = data.length <= maxAxisLabels
-    ? data.map((_, index) => index)
-    : Array.from(
-        { length: maxAxisLabels },
-        (_, index) => Math.round((index * (data.length - 1)) / (maxAxisLabels - 1)),
-      )
-  const axisIndexSet = new Set(axisIndices)
+  const labelEvery = data.length > 9 ? Math.ceil(data.length / 8) : 1
 
   return (
     <>
@@ -183,52 +176,17 @@ function WalletTrend({ points = [], mode, onModeChange, totalSpent, averagePerDa
           ))}
         </div>
       </div>
-      <div
-        className="expense-wallet-bars"
-        role="img"
-        aria-label="Wallet spend by period and source status"
-        style={{ gap: data.length > 80 ? '1px' : data.length > 30 ? '2px' : '4px' }}
-      >
+      <div className="expense-wallet-bars" role="img" aria-label="Wallet spend by period and source status">
         {data.map((item, index) => (
-          <div
-            className={`expense-wallet-bar ${index === 0 ? 'is-first' : ''} ${index === data.length - 1 ? 'is-last' : ''}`}
-            key={item.key}
-            aria-label={`${item.label}: pending ${formatCurrency(item.pending)}, approved ${formatCurrency(item.approved)}, rejected ${formatCurrency(item.rejected)}, total ${formatCurrency(item.total)}`}
-            onMouseEnter={() => setActiveBar(item.key)}
-            onMouseLeave={() => setActiveBar(null)}
-          >
+          <div className="expense-wallet-bar" key={item.key}>
             <div className="expense-wallet-bar-stack">
               <span className="is-rejected" style={{ height: `${(item.rejected / max) * 100}%` }} />
               <span className="is-approved" style={{ height: `${(item.approved / max) * 100}%` }} />
               <span className="is-pending" style={{ height: `${(item.pending / max) * 100}%` }} />
             </div>
-            {activeBar === item.key ? (
-              <div className="expense-wallet-tooltip" role="tooltip">
-                <strong>{item.label}</strong>
-                <span><i className="is-pending" /> Pending <b>{formatCurrency(item.pending)}</b></span>
-                <span><i className="is-approved" /> Approved <b>{formatCurrency(item.approved)}</b></span>
-                <span><i className="is-rejected" /> Rejected <b>{formatCurrency(item.rejected)}</b></span>
-                <span className="is-total">Total <b>{formatCurrency(item.total)}</b></span>
-              </div>
-            ) : null}
+            {(index % labelEvery === 0 || index === data.length - 1) && <small>{item.label}</small>}
           </div>
         ))}
-      </div>
-      <div className="expense-wallet-axis" aria-hidden="true">
-        {data.map((item, index) => {
-          if (!axisIndexSet.has(index)) return null
-          const position = data.length <= 1 ? 50 : (index / (data.length - 1)) * 100
-          const positionClass = index === 0 ? 'is-first' : index === data.length - 1 ? 'is-last' : ''
-          return (
-            <span
-              className={positionClass}
-              key={`axis-${item.key}`}
-              style={{ left: `${position}%` }}
-            >
-              {item.label}
-            </span>
-          )
-        })}
       </div>
     </>
   )
@@ -253,7 +211,7 @@ function TrendChart({ points = [], mode = 'spend' }) {
     .map((point, index) => `${index === 0 ? 'M' : 'L'}${x(index)},${y(values[index])}`)
     .join(' ')
   const area = `${line} L${x(points.length - 1)},${height - padding.bottom} L${x(0)},${height - padding.bottom} Z`
-  const stroke = mode === 'spend' ? 'var(--green-600)' : 'var(--amber-700)'
+  const stroke = mode === 'spend' ? 'var(--i2v-red)' : 'var(--i2v-charcoal)'
   const gradientId = `expense-trend-${mode}`
   const labelEvery = points.length > 9 ? Math.ceil(points.length / 6) : 1
 
@@ -287,12 +245,12 @@ function TrendChart({ points = [], mode = 'spend' }) {
             </g>
           )
         })}
-        <path className="expense-chart-area" d={area} fill={`url(#${gradientId})`} />
+        <path d={area} fill={`url(#${gradientId})`} />
         <path
-          className="expense-chart-line"
           d={line}
-          fill="none"
+          className="expense-chart-line"
           pathLength="1"
+          fill="none"
           stroke={stroke}
           strokeWidth="2.5"
           strokeLinecap="round"
@@ -432,10 +390,16 @@ function ExpenseSkeleton() {
   )
 }
 
-export default function ExpenseDashboard({ range, onNavigate }) {
+export default function ExpenseDashboard({ range, onNavigate, scopeMode = 'finance' }) {
+  const personalWorkspace = scopeMode === 'personal'
+  const teamWorkspace = scopeMode === 'team'
+  const financeWorkspace = scopeMode === 'finance'
+  const scopedWorkspace = !financeWorkspace
   const [trendMode, setTrendMode] = useState('spend')
   const [walletTrendMode, setWalletTrendMode] = useState('day')
   const [exporting, setExporting] = useState(false)
+  const [misExporting, setMisExporting] = useState(false)
+  const [misError, setMisError] = useState('')
 
   const query = useApiQuery(
     (signal) => expensesApi.dashboard(range, signal),
@@ -514,24 +478,20 @@ export default function ExpenseDashboard({ range, onNavigate }) {
       .slice(0, 8),
     [cashQuery.data],
   )
-  const inCreditWalletRows = allCashWallets.filter((wallet) => wallet.closingBalance > 0)
-  const overdrawnWalletRows = allCashWallets.filter((wallet) => wallet.closingBalance < 0)
-  const idleWalletRows = allCashWallets.filter((wallet) => wallet.spendCount === 0)
-  const inCreditTotal = inCreditWalletRows.reduce((sum, wallet) => sum + wallet.closingBalance, 0)
-  const overdrawnTotal = Math.abs(overdrawnWalletRows.reduce((sum, wallet) => sum + wallet.closingBalance, 0))
-  const idleTotal = idleWalletRows.reduce((sum, wallet) => sum + wallet.closingBalance, 0)
-  const lowestBalances = useMemo(
-    () => [...(cashQuery.data?.wallets || [])]
-      .sort((first, second) => first.closingBalance - second.closingBalance)
-      .slice(0, 6),
-    [cashQuery.data],
-  )
   const attentionStatuses = (data?.statuses || [])
     .filter((status) => ['pending_submission', 'submitted', 'ops', 'rejected'].includes(status.key))
     .filter((status) => status.count > 0)
 
   const coverageLabel = useMemo(() => {
     if (!data) return 'Reading expense ledgers from Azure SQL…'
+    if (!financeWorkspace) {
+      const parts = []
+      if (data.earliestClaimDate && data.latestClaimDate) {
+        parts.push(`Claims ${formatDate(data.earliestClaimDate)} – ${formatDate(data.latestClaimDate)}`)
+      }
+      parts.push(personalWorkspace ? 'Scoped to your employee account' : 'Scoped to your team')
+      return parts.join(' · ')
+    }
     const parts = []
     if (data.earliestSpendDate && data.latestSpendDate) {
       parts.push(`Tracked spend ${formatDate(data.earliestSpendDate)} – ${formatDate(data.latestSpendDate)}`)
@@ -540,10 +500,13 @@ export default function ExpenseDashboard({ range, onNavigate }) {
       parts.push(`Claims ${formatDate(data.earliestClaimDate)} – ${formatDate(data.latestClaimDate)}`)
     }
     return parts.length > 0 ? parts.join(' · ') : 'No dated expense records found.'
-  }, [data])
+  }, [data, financeWorkspace, personalWorkspace])
 
+  // Non-finance scopes do not receive company-wide dbo.ExpenseTracker rows;
+  // when no personal/team wallet spend exists, chart their claims instead.
+  const effectiveTrendMode = scopedWorkspace ? 'claims' : trendMode
   const trendPoints = data?.monthlyTrend || []
-  const trendValues = trendPoints.map((point) => (trendMode === 'spend' ? point.spend : point.claims))
+  const trendValues = trendPoints.map((point) => (effectiveTrendMode === 'spend' ? point.spend : point.claims))
   const trendTotal = trendValues.reduce((sum, value) => sum + value, 0)
   const trendAverage = trendPoints.length > 0 ? trendTotal / trendPoints.length : 0
   const peakIndex = trendValues.length > 0 ? trendValues.indexOf(Math.max(...trendValues)) : -1
@@ -653,9 +616,9 @@ export default function ExpenseDashboard({ range, onNavigate }) {
       await downloadReport(
         `expense-dashboard-${data.startDate}-to-${data.endDate}.xlsx`,
         {
-          title: 'Expense Dashboard',
+          title: scopedWorkspace ? (personalWorkspace ? 'My Expense Snapshot' : 'Team Expense Snapshot') : 'Expense Dashboard',
           subtitle: `Period: ${periodLabel(data.startDate)} to ${periodLabel(data.endDate)}`
-            + ` · ${allCashWallets.length} supervisor wallets · ${allSpendCount} spends`,
+            + ` · ${allCashWallets.length} ${scopedWorkspace ? `wallet${allCashWallets.length === 1 ? '' : 's'}` : 'supervisor wallets'} · ${allSpendCount} spends`,
           columns: [42, 20, 10, 10],
           variant: 'banded',
           showGenerated: false,
@@ -712,7 +675,7 @@ export default function ExpenseDashboard({ range, onNavigate }) {
               title: 'At a glance',
               header: ['Measure', 'Amount', 'Count', 'Share'],
               rows: [
-                measure('Supervisor wallets', null, allCashWallets.length),
+                measure(scopedWorkspace ? 'Wallet accounts' : 'Supervisor wallets', null, allCashWallets.length),
                 measure('Active spenders', null, activeSpenders),
                 measure('Total spends', allSpent, allSpendCount),
                 measure('Average / spend', averageSpend),
@@ -751,23 +714,53 @@ export default function ExpenseDashboard({ range, onNavigate }) {
     }
   }
 
-  const isEmpty = data && claims?.count === 0 && spend?.rows === 0
+  const handleMisExport = async () => {
+    if (misExporting) return
+    setMisExporting(true)
+    setMisError('')
+    try {
+      const rows = await expensesApi.mis(range)
+      await downloadExpenseMis({
+        rows,
+        startDate: range.startDate,
+        endDate: range.endDate,
+      })
+    } catch (error) {
+      setMisError(error?.message || 'The MIS report could not be generated.')
+    } finally {
+      setMisExporting(false)
+    }
+  }
+
+  const isEmpty = Boolean(
+    data &&
+    claims?.count === 0 &&
+    spend?.rows === 0 &&
+    (!scopedWorkspace || (
+      (walletAnalytics?.spendCount || 0) === 0 &&
+      (cashQuery.data?.wallets?.length || 0) === 0
+    )),
+  )
 
   return (
     <div className="expense-page">
       <header className="expense-head">
         <div className="expense-head-copy">
-          <span className="expense-kicker"><Receipt size={14} /> Finance workspace</span>
-          <h1>Expense pulse</h1>
+          <span className="expense-kicker">
+            <Receipt size={14} />
+            {financeWorkspace ? 'Finance workspace' : teamWorkspace ? 'Team workspace' : 'My workspace'}
+          </span>
+          <h1>{financeWorkspace ? 'Expense pulse' : teamWorkspace ? 'Team expense pulse' : 'My expenses'}</h1>
           <p>
-            Tracked field spend, reimbursement claims and the approvals still moving
-            through the pipeline.
+            {financeWorkspace
+              ? 'Tracked field spend, reimbursement claims and the approvals still moving through the pipeline.'
+              : teamWorkspace
+                ? 'Reimbursement claims and wallet card spend for your team, with the approvals still in progress.'
+                : 'Your reimbursement claims and wallet card spend, with the approvals still in progress.'}
           </p>
           <div className="expense-coverage">
             <span className="expense-live-dot" />
-            {data
-              ? `${formatDate(data.startDate)} – ${formatDate(data.endDate)} · ${formatNumber(allCashWallets.length)} supervisors · ${formatNumber(spendCount)} spends`
-              : coverageLabel}
+            {coverageLabel}
           </div>
         </div>
         <div className="expense-head-actions">
@@ -789,8 +782,25 @@ export default function ExpenseDashboard({ range, onNavigate }) {
             <Download size={16} />
             {exporting ? 'Preparing…' : 'Export snapshot'}
           </button>
+          {financeWorkspace && (
+            <button
+              type="button"
+              className="expense-export-button expense-mis-button"
+              onClick={handleMisExport}
+              disabled={misExporting}
+              aria-busy={misExporting}
+              title="Download the selected period's MIS report"
+            >
+              <FileSpreadsheet size={16} />
+              {misExporting ? 'Preparing MIS...' : 'Download MIS'}
+            </button>
+          )}
         </div>
       </header>
+
+      {misError ? (
+        <p className="expense-mis-error" role="alert">{misError}</p>
+      ) : null}
 
       {query.error ? (
         <ErrorState
@@ -811,12 +821,14 @@ export default function ExpenseDashboard({ range, onNavigate }) {
       <section className="expense-kpi-grid" aria-label="Expense summary">
             <article className="expense-kpi is-dark">
               <span className="expense-kpi-icon"><Wallet size={18} /></span>
-              <span className="expense-kpi-label">{walletMode ? 'Wallet card spend' : 'Tracked field spend'}</span>
-              <strong><AnimatedNumber value={bucketTotal} format={formatCurrency} /></strong>
+              <span className="expense-kpi-label">{walletMode || scopedWorkspace ? 'Wallet card spend' : 'Tracked field spend'}</span>
+              <strong><AnimatedNumber value={bucketTotal} format={formatCurrency} duration={720} /></strong>
               <span className="expense-kpi-note">
                 {walletMode
-                  ? `${formatNumber(walletAnalytics.spendCount)} card spends · ${formatNumber(walletAnalytics.activeSpenders)} spenders`
-                  : `${formatNumber(spend.rows)} lines · ${formatNumber(spend.categories)} categories`}
+                  ? `${formatNumber(walletAnalytics.spendCount)} card spends · ${formatNumber(walletAnalytics.activeSpenders)} ${walletAnalytics.activeSpenders === 1 ? 'spender' : 'spenders'}`
+                  : scopedWorkspace
+                    ? 'No card spends in this period'
+                    : `${formatNumber(spend.rows)} lines · ${formatNumber(spend.categories)} categories`}
               </span>
               <span className="expense-kpi-foot">{formatCurrency(bucketTotal)}</span>
             </article>
@@ -824,9 +836,9 @@ export default function ExpenseDashboard({ range, onNavigate }) {
             <article className="expense-kpi">
               <span className="expense-kpi-icon is-green"><Receipt size={18} /></span>
               <span className="expense-kpi-label">Reimbursement claims</span>
-              <strong><AnimatedNumber value={claims.total} format={formatCurrency} /></strong>
+              <strong><AnimatedNumber value={claims.total} format={formatCurrency} duration={720} /></strong>
               <span className="expense-kpi-note">
-                {formatNumber(claims.count)} claims · {formatNumber(claims.activeSpenders)} spenders
+                {formatNumber(claims.count)} claims · {formatNumber(claims.activeSpenders)} {claims.activeSpenders === 1 ? 'spender' : 'spenders'}
               </span>
               <span className="expense-kpi-foot">Average {formatCurrency(claims.average)}</span>
             </article>
@@ -834,7 +846,7 @@ export default function ExpenseDashboard({ range, onNavigate }) {
             <article className="expense-kpi is-amber">
               <span className="expense-kpi-icon is-amber"><ArrowUpRight size={18} /></span>
               <span className="expense-kpi-label">Awaiting approval</span>
-              <strong><AnimatedNumber value={claims.pending} format={formatCurrency} /></strong>
+              <strong><AnimatedNumber value={claims.pending} format={formatCurrency} duration={720} /></strong>
               <span className="expense-kpi-note">
                 {formatNumber(claims.pendingCount)} claims · {pendingShare}% of claimed value
               </span>
@@ -844,7 +856,7 @@ export default function ExpenseDashboard({ range, onNavigate }) {
             <article className="expense-kpi is-green">
               <span className="expense-kpi-icon is-green"><ShieldCheck size={18} /></span>
               <span className="expense-kpi-label">Finance approved</span>
-              <strong><AnimatedNumber value={claims.approved} format={formatCurrency} /></strong>
+              <strong><AnimatedNumber value={claims.approved} format={formatCurrency} duration={720} /></strong>
               <span className="expense-kpi-note">
                 {formatNumber(claims.approvedCount)} claims · {approvedShare}% of claimed value
               </span>
@@ -858,7 +870,7 @@ export default function ExpenseDashboard({ range, onNavigate }) {
             <PanelHead
               kicker="Cash position"
               title="Wallet balance for the selected period"
-              action={<span className="expense-pill">Across all supervisor wallets for the period</span>}
+              action={<span className="expense-pill">{personalWorkspace ? 'Your wallet for the period' : teamWorkspace ? 'Across team wallets for the period' : 'Across all supervisor wallets for the period'}</span>}
             />
             {cashQuery.error ? (
               <p className="expense-muted-note">Wallet cash position is currently unavailable.</p>
@@ -874,7 +886,7 @@ export default function ExpenseDashboard({ range, onNavigate }) {
                 <i>−</i>
                 <div><span>Total spent</span><strong>{formatCurrency(dashboardCash.spent)}</strong><small>{formatNumber(spendCount)} spends</small></div>
                 <i>=</i>
-                <div className="is-available"><span>Available balance</span><strong>{formatCurrency(dashboardCash.availableBalance)}</strong><small>Cash with supervisors now</small></div>
+                <div className="is-available"><span>Available balance</span><strong>{formatCurrency(dashboardCash.availableBalance)}</strong><small>{personalWorkspace ? 'Available wallet balance' : teamWorkspace ? 'Cash with team now' : 'Cash with supervisors now'}</small></div>
               </div>
             )}
             {cash && (
@@ -886,95 +898,33 @@ export default function ExpenseDashboard({ range, onNavigate }) {
             )}
             {cash && (
               <div className="expense-cash-footnote">
-                Only wallets linked to a known employee role are included; unmapped accounts are excluded.
+                {personalWorkspace
+                  ? 'Your wallet activity is matched to your employee ID; unmapped accounts are excluded.'
+                  : teamWorkspace
+                    ? 'Wallet activity is limited to your team and known employee roles; unmapped accounts are excluded.'
+                    : 'Only wallets linked to a known employee role are included; unmapped accounts are excluded.'}{' '}
                 Opening balance is reconstructed from available wallet history and may differ from the source wallet snapshot.
                 Cash advances are tracked separately: {formatNumber(dashboardCash.advanceCount)} issued · {formatCurrency(dashboardCash.advancesIssued)}.
               </div>
             )}
           </section>
 
-          <section className="expense-summary-grid" aria-label="Expense ledger summaries">
-            <article className="expense-panel expense-summary-card">
-              <div className="expense-summary-head">
-                <div>
-                  <span className="expense-panel-kicker">Cashbook wallets</span>
-                  <h2>Wallet balances</h2>
-                </div>
-                <button type="button" className="expense-inline-link" onClick={() => onNavigate?.('wallets')}>
-                  Open cashbook
-                </button>
-              </div>
-              <div className="expense-summary-mini-grid">
-                <div className="is-green"><span>In credit</span><strong>{formatCurrency(inCreditTotal)}</strong><small>{formatNumber(inCreditWalletRows.length)} supervisors</small></div>
-                <div className="is-red"><span>Overdrawn</span><strong>{formatCurrency(overdrawnTotal)}</strong><small>{formatNumber(overdrawnWalletRows.length)} supervisors</small></div>
-                <div className="is-muted"><span>Idle</span><strong>{formatCurrency(idleTotal)}</strong><small>{formatNumber(idleWalletRows.length)} with no spend</small></div>
-              </div>
-            </article>
-
-            <article className="expense-panel expense-summary-card">
-              <div className="expense-summary-head">
-                <div>
-                  <span className="expense-panel-kicker">Cashbook spends</span>
-                  <h2>Approval status</h2>
-                </div>
-                <button type="button" className="expense-inline-link" onClick={() => onNavigate?.('spend-approvals')}>
-                  Open cashbook spends
-                </button>
-              </div>
-              <div className="expense-summary-mini-grid">
-                <div className="is-green"><span>Approved</span><strong>{formatCurrency(walletApproved.amount)}</strong><small>{formatNumber(walletApproved.count)} spends</small></div>
-                <div className="is-amber"><span>Pending</span><strong>{formatCurrency(walletPending.amount)}</strong><small>{formatNumber(walletPending.count)} spends</small></div>
-                <div className="is-red"><span>Rejected</span><strong>{formatCurrency(walletRejected.amount)}</strong><small>{formatNumber(walletRejected.count)} spends</small></div>
-              </div>
-            </article>
-
-            <article className="expense-panel expense-summary-card">
-              <div className="expense-summary-head">
-                <div>
-                  <span className="expense-panel-kicker">Expense review &amp; approval</span>
-                  <h2>{formatNumber(claims?.count || 0)} claims</h2>
-                </div>
-                <button type="button" className="expense-inline-link" onClick={() => onNavigate?.('expense-review')}>
-                  Open review
-                </button>
-              </div>
-              <div className="expense-summary-mini-grid">
-                <div className="is-green"><span>Approved</span><strong>{formatCurrency(claims?.approved || 0)}</strong><small>{formatNumber(claims?.approvedCount || 0)} claims</small></div>
-                <div className="is-amber"><span>In review</span><strong>{formatCurrency(claims?.pending || 0)}</strong><small>{formatNumber(claims?.pendingCount || 0)} claims</small></div>
-                <div className="is-red"><span>Rejected</span><strong>{formatCurrency(claims?.rejected || 0)}</strong><small>{formatNumber(claims?.rejectedCount || 0)} claims</small></div>
-              </div>
-            </article>
-          </section>
-
-          {lowestBalances.length > 0 ? (
-            <section className="expense-panel expense-lowest-panel">
+          {cash && (
+            <section className="expense-panel expense-glance-panel">
               <PanelHead
-                kicker="Cashbook wallets"
-                title="Lowest balances"
-                action={<button type="button" className="expense-inline-link" onClick={() => onNavigate?.('wallets')}>Open cashbook</button>}
+                kicker="At a glance"
+                title="Wallet activity in this period"
+                action={<span className="expense-pill">{formatDate(data.startDate)} – {formatDate(data.endDate)}</span>}
               />
-              <div className="expense-ops-table-scroll">
-                <table className="expense-ops-table expense-lowest-table">
-                  <thead><tr><th>Employee</th><th className="is-right">Funds</th><th className="is-right">Spent</th><th className="is-right">Closing</th></tr></thead>
-                  <tbody>
-                    {lowestBalances.map((wallet) => (
-                      <tr key={wallet.employeeId || wallet.employeeName}>
-                        <td>
-                          <div className="expense-ops-person">
-                            <Avatar name={wallet.employeeName} id={wallet.employeeId} />
-                            <span><strong>{wallet.employeeName}</strong><small>{wallet.employeeId || wallet.territory || 'ID unavailable'}</small></span>
-                          </div>
-                        </td>
-                        <td className="is-right">{formatCurrency(wallet.closingBalance + wallet.spent)}</td>
-                        <td className="is-right">{formatCurrency(wallet.spent)}</td>
-                        <td className={`is-right ${wallet.closingBalance < 0 ? 'is-negative' : 'is-positive'}`}>{formatCurrency(wallet.closingBalance)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="expense-glance-grid">
+                <div><span>Active wallet users</span><strong>{formatNumber(activeSpenders)}</strong></div>
+                <div><span>Active spenders</span><strong>{formatNumber(activeSpenders)}</strong></div>
+                <div><span>Card spends</span><strong>{formatNumber(spendCount)}</strong></div>
+                <div><span>Average / spend</span><strong>{formatCurrency(averageSpend)}</strong></div>
+                <div><span>Average / spender</span><strong>{formatCurrency(averageSpender)}</strong></div>
               </div>
             </section>
-          ) : null}
+          )}
 
           {isEmpty && (
             <div className="expense-period-empty-note">
@@ -986,8 +936,8 @@ export default function ExpenseDashboard({ range, onNavigate }) {
             <section className="expense-panel expense-trend-panel">
               <PanelHead
                 kicker={walletMode ? 'Wallet activity' : 'Momentum'}
-                title={walletMode ? 'Wallet spend trend' : trendMode === 'spend' ? 'Tracked spend rhythm' : 'Claim value rhythm'}
-                action={walletMode ? undefined : (
+                title={walletMode ? 'Wallet spend trend' : effectiveTrendMode === 'spend' ? 'Tracked spend rhythm' : 'Claim value rhythm'}
+                action={walletMode || scopedWorkspace ? undefined : (
                   <div className="expense-toggle" role="group" aria-label="Trend series">
                     <button
                       type="button"
@@ -1018,7 +968,7 @@ export default function ExpenseDashboard({ range, onNavigate }) {
                 <>
                   <div className="expense-chart-summary">
                     <span>
-                      <small>{trendMode === 'spend' ? 'Tracked' : 'Claimed'}</small>
+                      <small>{effectiveTrendMode === 'spend' ? 'Tracked' : 'Claimed'}</small>
                       <strong>{formatCurrency(trendTotal)}</strong>
                     </span>
                     <span>
@@ -1030,12 +980,16 @@ export default function ExpenseDashboard({ range, onNavigate }) {
                       <strong>{peak ? `${monthLabel(peak.month)} · ${formatCurrency(trendValues[peakIndex])}` : '—'}</strong>
                     </span>
                   </div>
-                  <TrendChart points={trendPoints} mode={trendMode} />
+                  <TrendChart points={trendPoints} mode={effectiveTrendMode} />
                   <div className="expense-chart-note">
-                    <span className={`expense-trend-dot is-${trendMode}`} />
-                    {trendMode === 'spend'
+                    <span className={`expense-trend-dot is-${effectiveTrendMode}`} />
+                    {effectiveTrendMode === 'spend'
                       ? 'Tracked spend from dbo.ExpenseTracker, grouped by IST month.'
-                      : 'Claim value from dbo.Expense, grouped by IST month.'}
+                      : personalWorkspace
+                        ? 'Your reimbursement claims from dbo.Expense, grouped by IST month.'
+                        : teamWorkspace
+                          ? 'Team reimbursement claims from dbo.Expense, grouped by IST month.'
+                          : 'Claim value from dbo.Expense, grouped by IST month.'}
                   </div>
                 </>
               )}
@@ -1175,6 +1129,8 @@ export default function ExpenseDashboard({ range, onNavigate }) {
               )}
             </section>
 
+            {(!scopedWorkspace || walletMode) && (
+              <>
             <section className="expense-panel expense-category-panel">
               <PanelHead
                 kicker="Category"
@@ -1236,6 +1192,8 @@ export default function ExpenseDashboard({ range, onNavigate }) {
                 </div>
               )}
             </section>
+              </>
+            )}
 
             <section className="expense-panel expense-claims-panel">
               <PanelHead
@@ -1327,29 +1285,27 @@ export default function ExpenseDashboard({ range, onNavigate }) {
               ) : (
                 <div className="expense-ops-table-scroll">
                   <table className="expense-ops-table expense-employee-table">
-                    <thead><tr><th>Employee</th><th>Unit / squad</th><th>Territory</th><th className="is-right">Transactions</th><th className="is-right">Funds</th><th className="is-right">Spent</th><th className="is-right">Funds used</th><th className="is-right">Closing</th></tr></thead>
-                    <tbody>{employeeSpends.map((employee) => {
-                      const funds = employee.closingBalance + employee.spent
-                      const usedPercent = funds > 0 ? (employee.spent / funds) * 100 : 0
-                      return (
-                        <tr key={employee.employeeId || employee.employeeName}>
-                          <td><div className="expense-ops-person"><Avatar name={employee.employeeName} id={employee.employeeId} /><span><strong>{employee.employeeName}</strong><small>{employee.employeeId || 'ID unavailable'}</small></span></div></td>
-                          <td>{employee.unit}<small className="expense-ops-secondary">{employee.squad}</small></td>
-                          <td>{employee.territory}</td>
-                          <td className="is-right">{formatNumber(employee.spendCount)}</td>
-                          <td className="is-right">{formatCurrency(funds)}</td>
-                          <td className="is-right is-positive">{formatCurrency(employee.spent)}</td>
-                          <td className="is-right">{usedPercent.toFixed(0)}%</td>
-                          <td className={`is-right ${employee.closingBalance < 0 ? 'is-negative' : 'is-positive'}`}>{formatCurrency(employee.closingBalance)}</td>
-                        </tr>
-                      )
-                    })}</tbody>
+                    <thead><tr><th>Employee</th><th>Unit / squad</th><th>Territory</th><th className="is-right">Transactions</th><th className="is-right">Total spent</th><th className="is-right">Available</th></tr></thead>
+                    <tbody>{employeeSpends.map((employee) => <tr key={employee.employeeId || employee.employeeName}><td><div className="expense-ops-person"><Avatar name={employee.employeeName} id={employee.employeeId} /><span><strong>{employee.employeeName}</strong><small>{employee.employeeId || 'ID unavailable'}</small></span></div></td><td>{employee.unit}<small className="expense-ops-secondary">{employee.squad}</small></td><td>{employee.territory}</td><td className="is-right">{formatNumber(employee.spendCount)}</td><td className="is-right is-positive">{formatCurrency(employee.spent)}</td><td className="is-right">{formatCurrency(employee.closingBalance)}</td></tr>)}</tbody>
                   </table>
                 </div>
               )}
             </section>
           </div>
 
+          <footer className="expense-data-note">
+            <span className="expense-data-icon"><ShieldCheck size={17} /></span>
+            <p>
+              <strong>Read-only workspace.</strong>{' '}
+              {personalWorkspace
+                ? 'Your wallet card spend and reimbursement claims are shown for your employee account only.'
+                : teamWorkspace
+                  ? 'Wallet activity and reimbursement claims are limited to your team; claims and approval states come from dbo.Expense.'
+                  : 'Tracked spend is read from dbo.ExpenseTracker; claims and approval states are read from dbo.Expense.'}{' '}
+              No expense records are changed here.
+            </p>
+            <span className="expense-data-range">{coverageLabel}</span>
+          </footer>
         </>
       )}
     </div>
