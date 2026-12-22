@@ -140,6 +140,17 @@ public class AdminCatalogService {
         return sortedByName(rows, BrandDto::name);
     }
 
+    /** Active product-category names from dbo.ProductCategory. */
+    public List<String> productCategories() {
+        return brandRepository.findActiveProductCategoryNames().stream()
+                .map(AdminCatalogService::parseMultilingual)
+                .filter(name -> name != null && !name.isBlank())
+                .map(String::trim)
+                .distinct()
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .toList();
+    }
+
     /** Roles from dbo.Role with the number of users currently assigned. */
     public List<RoleDto> roles() {
         Map<String, Long> counts = userDetailsRepository.findAll().stream()

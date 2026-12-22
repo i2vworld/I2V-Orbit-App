@@ -42,6 +42,18 @@ class AdminCatalogControllerTest {
     }
 
     @Test
+    void productCategoriesReturnTheActiveMasterNames() throws Exception {
+        when(adminCatalogService.productCategories())
+                .thenReturn(List.of("HERBICIDES", "INSECTICIDES", "SEED TREATMENT"));
+
+        mockMvc.perform(get("/api/admin/product-categories"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(3))
+                .andExpect(jsonPath("$[0]").value("HERBICIDES"))
+                .andExpect(jsonPath("$[2]").value("SEED TREATMENT"));
+    }
+
+    @Test
     void geoReturnsRowsForTheRequestedLevel() throws Exception {
         when(adminCatalogService.geo("units"))
                 .thenReturn(List.of(new CatalogRowDto("L2001", "INDIA", "WEST 1", "WT1", true)));

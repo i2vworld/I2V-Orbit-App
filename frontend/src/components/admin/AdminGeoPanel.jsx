@@ -20,6 +20,13 @@ const SECTIONS = [
   { key: 'fots', label: 'FOT', singular: 'FOT', parentLabel: 'Territory' },
 ]
 
+const PARENT_SECTIONS = {
+  units: null,
+  squads: 'units',
+  territories: 'squads',
+  fots: 'territories',
+}
+
 const CODE_LABELS = {
   units: 'Short code',
   squads: 'Code',
@@ -61,36 +68,46 @@ export default function AdminGeoPanel() {
   const [modal, setModal] = useState(null)
 
   const unitsQuery = useApiQuery((signal) => adminApi.geo('units', signal), [], {
-    enabled: section === 'units',
+    enabled: section === 'units' || section === 'squads',
   })
   const squadsQuery = useApiQuery((signal) => adminApi.geo('squads', signal), [], {
-    enabled: section === 'squads',
+    enabled: section === 'squads' || section === 'territories',
   })
   const territoriesQuery = useApiQuery(
     (signal) => adminApi.geo('territories', signal),
     [],
-    { enabled: section === 'territories' },
+    { enabled: section === 'territories' || section === 'fots' },
   )
   const fotsQuery = useApiQuery((signal) => adminApi.geo('fots', signal), [], {
     enabled: section === 'fots',
   })
 
-  const activeQuery = {
+  const sectionQueries = {
     units: unitsQuery,
     squads: squadsQuery,
     territories: territoriesQuery,
     fots: fotsQuery,
-  }[section]
+  }
+  const activeQuery = sectionQueries[section]
 
   const config = SECTIONS.find((item) => item.key === section)
   const rows = useMemo(() => activeQuery.data || [], [activeQuery.data])
 
-  const parents = useMemo(
-    () => [...new Set(rows.map((row) => row.parent).filter(Boolean))].sort((a, b) =>
-      a.localeCompare(b),
-    ),
-    [rows],
-  )
+  const parentSection = PARENT_SECTIONS[section]
+  const parentRows = parentSection ? sectionQueries[parentSection].data : null
+  const parents = useMemo(() => {
+    const names = new Set()
+    if (parentSection) {
+      const availableParents = parentRows || []
+      availableParents.forEach((row) => {
+        if (row.name) names.add(row.name)
+      })
+    }
+    rows.forEach((row) => {
+      if (row.parent) names.add(row.parent)
+    })
+    return [...names].sort((a, b) => a.localeCompare(b))
+  }, [parentSection, parentRows, rows])
 
   const filtered = useMemo(
     () => rows.filter((row) => matches(row, search)),

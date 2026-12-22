@@ -33,6 +33,11 @@ public class AdminCatalogController {
         return adminCatalogService.brands();
     }
 
+    @GetMapping("/product-categories")
+    public List<String> productCategories() {
+        return adminCatalogService.productCategories();
+    }
+
     @GetMapping("/lookup-categories")
     public List<CatalogRowDto> lookupCategories() {
         return adminCatalogService.lookupCategories();

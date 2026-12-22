@@ -2,6 +2,7 @@ package com.attendance.management.repository.specification;
 
 import com.attendance.management.entity.GeneralActivity;
 import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Path;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
@@ -52,18 +53,37 @@ public final class ActivitySpecifications {
             addEquals(predicates, cb, root.get("fotName"), fot);
 
             if (activityTypes != null && !activityTypes.isEmpty()) {
-                List<String> normalised = activityTypes.stream()
+                List<String> canonicalKeys = activityTypes.stream()
                         .filter(value -> value != null && !value.isBlank())
-                        .map(value -> value.trim().toLowerCase(Locale.ROOT))
+                        .map(ActivitySpecifications::typeKey)
+                        .filter(value -> !value.isEmpty())
+                        .distinct()
                         .toList();
-                if (!normalised.isEmpty()) {
-                    predicates.add(cb.lower(cb.trim(root.get("activityValue")))
-                            .in(normalised));
+                if (!canonicalKeys.isEmpty()) {
+                    Expression<String> normalised =
+                            cb.lower(cb.trim(root.<String>get("activityValue")));
+                    for (String character : List.of(" ", "/", "-", "_", ".", "&", "(", ")", ",")) {
+                        normalised = cb.function(
+                                "replace", String.class, normalised,
+                                cb.literal(character), cb.literal(""));
+                    }
+                    List<Predicate> typePredicates = new ArrayList<>();
+                    typePredicates.add(normalised.in(canonicalKeys));
+                    if (canonicalKeys.contains("others")) {
+                        typePredicates.add(cb.isNull(root.get("activityValue")));
+                        typePredicates.add(cb.equal(cb.trim(root.get("activityValue")), ""));
+                    }
+                    predicates.add(cb.or(typePredicates.toArray(Predicate[]::new)));
                 }
             }
 
             return cb.and(predicates.toArray(Predicate[]::new));
         };
+    }
+
+    /** Mirrors ActivityService.typeKey: lower-case letters and digits only. */
+    private static String typeKey(String value) {
+        return value.trim().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
     }
 
     private static void addEquals(List<Predicate> predicates,

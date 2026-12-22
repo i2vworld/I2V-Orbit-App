@@ -114,8 +114,17 @@ public class ActivityService {
      */
     public ActivityMetaDto meta() {
         WorkspaceScopeFilter.activateCurrent();
-        return snapshotCache.get(
+        ActivityMetaDto snapshot = snapshotCache.get(
                 META_KEY + KEY_SEPARATOR + scopeKey(), metaType, this::loadMeta, true);
+        if (snapshot == null) {
+            return null;
+        }
+        return new ActivityMetaDto(
+                snapshot.latestDate(),
+                snapshot.totalRecords(),
+                canonicalActivityTypes(snapshot.activityTypes()),
+                snapshot.brands(),
+                snapshot.crops());
     }
 
     private ActivityMetaDto loadMeta() {
@@ -566,6 +575,20 @@ public class ActivityService {
         };
     }
 
+    /** One display label per stored type key, e.g. FarmerEngagement + Farmer Engagement. */
+    private static List<String> canonicalActivityTypes(List<String> values) {
+        Map<String, String> labelsByKey = new HashMap<>();
+        if (values != null) {
+            for (String value : values) {
+                labelsByKey.putIfAbsent(typeKey(value), typeLabel(value));
+            }
+        }
+        labelsByKey.putIfAbsent("others", "Others");
+        return labelsByKey.values().stream()
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .toList();
+    }
+
     private PageResponse<ActivityDto> computeActivities(
             ResolvedRange range,
             String unit,
@@ -715,7 +738,7 @@ public class ActivityService {
         Map<String, MutableBucket> byMonth = new LinkedHashMap<>();
 
         for (Object[] row : rows) {
-            String kind = text(row[0]);
+            String kind = typeLabel(text(row[0]));
             String squadName = text(row[2]);
             String dateText = text(row[3]);
             double rowExpense = parseDouble(row[4]);
@@ -725,11 +748,9 @@ public class ActivityService {
 
             reach += rowReach;
             expense += rowExpense;
-            if (kind != null) {
-                types.add(kind);
-            }
+            types.add(kind);
 
-            accumulate(byKind, kind == null ? "Others" : kind, rowReach, rowExpense);
+            accumulate(byKind, kind, rowReach, rowExpense);
             accumulate(bySquad, squadName == null ? "—" : squadName, rowReach, rowExpense);
             accumulate(byMonth, monthKey(dateText), rowReach, rowExpense);
 
@@ -822,10 +843,11 @@ public class ActivityService {
         addIfPresent(photos, row.getPhoto3());
 
         String dateText = text(row.getDateOfGeneralActivity());
-        String kind = text(row.getGeneralActivityValue());
-        if (kind == null) {
-            kind = text(row.getActivityValue());
+        String storedKind = text(row.getGeneralActivityValue());
+        if (storedKind == null) {
+            storedKind = text(row.getActivityValue());
         }
+        String kind = typeLabel(storedKind);
         ActivityPayload payload = parsePayload(
                 row.getJsonData(), row.getBrand(), row.getCrop(), row.getGrowersText());
 
