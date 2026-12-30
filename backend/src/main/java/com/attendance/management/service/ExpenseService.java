@@ -150,8 +150,15 @@ public class ExpenseService {
     }
 
     /**
-     * Flat rows for the monthly MIS workbook. This deliberately mirrors the
-     * dbo.ExpenseTracker fields instead of the aggregated dashboard view.
+     * Flat rows for the monthly MIS workbook. This mirrors the exported
+     * dbo.ExpenseTracker columns instead of the aggregated dashboard view.
+     *
+     * <p>The legacy export contains exact duplicate business rows (different
+     * _id/CreatedDate only) and one row per FOT split share. Exact duplicates
+     * are removed first, then FOT shares for the same expense group
+     * (date/squad/territory/category/description/vendor) are merged and their
+     * amounts summed so the report shows one line per expense with the true
+     * total amount.</p>
      */
     public List<ExpenseMisRow> mis(LocalDate startDate, LocalDate endDate) {
         Dataset data = scopedDataset(dataset(), WorkspaceAccessContext.current());
@@ -159,23 +166,142 @@ public class ExpenseService {
         if (range.start() == null || range.end() == null) {
             return List.of();
         }
-        return data.spend().stream()
-                .filter(row -> !row.date().isBefore(range.start())
-                        && !row.date().isAfter(range.end()))
-                .map(row -> new ExpenseMisRow(
-                        row.date(),
-                        Month.of(row.reportMonth())
-                                .getDisplayName(TextStyle.SHORT, Locale.ENGLISH),
-                        row.reportYear(),
-                        row.squad(),
-                        row.territory(),
-                        row.category(),
-                        trimToNull(row.description()),
-                        "Unspecified".equalsIgnoreCase(row.vendor())
-                                ? null
-                                : trimToNull(row.vendor()),
-                        round(row.amount())))
+
+        // First remove exact duplicate source lines (same business values,
+        // different _id/CreatedDate). Then merge FOT splits into one row.
+        Set<MisSourceKey> seenSources = new HashSet<>();
+        Map<MisGroupKey, MisGroupAccumulator> grouped = new LinkedHashMap<>();
+        for (ParsedSpend row : data.spend()) {
+            if (row.date().isBefore(range.start()) || row.date().isAfter(range.end())) {
+                continue;
+            }
+            String description = trimToNull(row.description());
+            String vendor = "Unspecified".equalsIgnoreCase(row.vendor())
+                    ? null
+                    : trimToNull(row.vendor());
+            long amountCents = Math.round(row.amount() * 100.0);
+            MisSourceKey sourceKey = new MisSourceKey(
+                    row.date(),
+                    row.reportMonth(),
+                    row.reportYear(),
+                    normalizeKey(row.category()),
+                    normalizeKey(row.segment()),
+                    normalizeKey(row.unit()),
+                    normalizeKey(row.squad()),
+                    normalizeKey(row.territory()),
+                    normalizeKey(row.fot()),
+                    normalizeKey(row.activity()),
+                    normalizeKey(description),
+                    normalizeKey(row.product()),
+                    normalizeKey(row.crop()),
+                    normalizeKey(vendor),
+                    amountCents);
+            if (!seenSources.add(sourceKey)) {
+                continue;
+            }
+            MisGroupKey groupKey = new MisGroupKey(
+                    row.date(),
+                    row.reportMonth(),
+                    row.reportYear(),
+                    normalizeKey(row.squad()),
+                    normalizeKey(row.territory()),
+                    normalizeKey(row.category()),
+                    normalizeKey(description),
+                    normalizeKey(vendor));
+            grouped.computeIfAbsent(groupKey, ignored -> new MisGroupAccumulator(
+                            row.squad(),
+                            row.territory(),
+                            row.category(),
+                            description,
+                            vendor))
+                    .add(amountCents);
+        }
+
+        return grouped.entrySet().stream()
+                .map(entry -> {
+                    MisGroupKey key = entry.getKey();
+                    MisGroupAccumulator value = entry.getValue();
+                    return new ExpenseMisRow(
+                            key.date(),
+                            Month.of(key.reportMonth())
+                                    .getDisplayName(TextStyle.SHORT, Locale.ENGLISH),
+                            key.reportYear(),
+                            value.squad,
+                            value.territory,
+                            value.category,
+                            value.description,
+                            value.vendor,
+                            Math.round(value.amountCents) / 100.0);
+                })
+                .sorted(Comparator
+                        .comparing(ExpenseMisRow::date)
+                        .thenComparing(row -> nullToEmpty(row.squad()), String.CASE_INSENSITIVE_ORDER)
+                        .thenComparing(row -> nullToEmpty(row.territory()), String.CASE_INSENSITIVE_ORDER)
+                        .thenComparing(row -> nullToEmpty(row.category()), String.CASE_INSENSITIVE_ORDER)
+                        .thenComparing(row -> nullToEmpty(row.description()), String.CASE_INSENSITIVE_ORDER)
+                        .thenComparing(row -> nullToEmpty(row.vendor()), String.CASE_INSENSITIVE_ORDER))
                 .toList();
+    }
+
+    private record MisSourceKey(
+            LocalDate date,
+            int reportMonth,
+            int reportYear,
+            String category,
+            String segment,
+            String unit,
+            String squad,
+            String territory,
+            String fot,
+            String activity,
+            String description,
+            String product,
+            String crop,
+            String vendor,
+            long amountCents) {
+    }
+
+    private record MisGroupKey(
+            LocalDate date,
+            int reportMonth,
+            int reportYear,
+            String squad,
+            String territory,
+            String category,
+            String description,
+            String vendor) {
+    }
+
+    private static final class MisGroupAccumulator {
+        private final String squad;
+        private final String territory;
+        private final String category;
+        private final String description;
+        private final String vendor;
+        private long amountCents;
+
+        private MisGroupAccumulator(String squad,
+                                    String territory,
+                                    String category,
+                                    String description,
+                                    String vendor) {
+            this.squad = squad;
+            this.territory = territory;
+            this.category = category;
+            this.description = description;
+            this.vendor = vendor;
+        }
+
+        private void add(long cents) {
+            amountCents += cents;
+        }
+    }
+
+    private static String normalizeKey(String value) {
+        String trimmed = trimToNull(value);
+        return trimmed == null
+                ? null
+                : trimmed.replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
     }
 
     public ExpenseAnalyticsDto analytics(
@@ -1074,6 +1200,10 @@ public class ExpenseService {
         }
         String trimmed = value.trim();
         return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    private static String nullToEmpty(String value) {
+        return value == null ? "" : value;
     }
 
     private static String firstNonBlank(String... values) {

@@ -6,6 +6,10 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class BearerTokenInterceptorTest {
 
@@ -61,6 +65,42 @@ class BearerTokenInterceptorTest {
     }
 
     @Test
+    void operationsManagerCanUseVendorAndGeoApisOnly() throws Exception {
+        WorkspaceAccessService accessService = mock(WorkspaceAccessService.class);
+        WorkspaceAccess manager = new WorkspaceAccess(
+                "i00387", WorkspaceRole.OPERATIONS_MANAGER, false,
+                java.util.Set.of("i00387"), null, null);
+        when(accessService.resolve(eq("I00387"), anyString())).thenReturn(manager);
+        BearerTokenInterceptor scoped = new BearerTokenInterceptor(
+                jwtService, objectMapper, accessService, null);
+
+        assertThat(scoped.preHandle(
+                request("GET", "/api/admin/vendors", "Operations Manager"),
+                new MockHttpServletResponse(), new Object())).isTrue();
+        assertThat(scoped.preHandle(
+                request("GET", "/api/admin/vendors/context", "Operations Manager"),
+                new MockHttpServletResponse(), new Object())).isTrue();
+        assertThat(scoped.preHandle(
+                request("POST", "/api/admin/vendors", "Operations Manager"),
+                new MockHttpServletResponse(), new Object())).isTrue();
+        assertThat(scoped.preHandle(
+                request("GET", "/api/admin/geo", "Operations Manager"),
+                new MockHttpServletResponse(), new Object())).isTrue();
+
+        MockHttpServletResponse forbidden = new MockHttpServletResponse();
+        assertThat(scoped.preHandle(
+                request("GET", "/api/admin/users", "Operations Manager"),
+                forbidden, new Object())).isFalse();
+        assertThat(forbidden.getStatus()).isEqualTo(403);
+
+        MockHttpServletResponse writeGeoForbidden = new MockHttpServletResponse();
+        assertThat(scoped.preHandle(
+                request("POST", "/api/admin/geo/units", "Operations Manager"),
+                writeGeoForbidden, new Object())).isFalse();
+        assertThat(writeGeoForbidden.getStatus()).isEqualTo(403);
+    }
+
+    @Test
     void missingTokenIsRejected() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/attendance/meta");
         MockHttpServletResponse response = new MockHttpServletResponse();
@@ -70,7 +110,11 @@ class BearerTokenInterceptorTest {
     }
 
     private MockHttpServletRequest request(String path, String role) {
-        MockHttpServletRequest request = new MockHttpServletRequest("GET", path);
+        return request("GET", path, role);
+    }
+
+    private MockHttpServletRequest request(String method, String path, String role) {
+        MockHttpServletRequest request = new MockHttpServletRequest(method, path);
         String token = jwtService.issueToken("user-1", "I00387", role,
                 jwtService.expiresAtEpochMillis());
         request.addHeader("Authorization", "Bearer " + token);

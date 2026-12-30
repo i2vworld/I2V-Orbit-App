@@ -24,12 +24,55 @@ const MONEY_FORMAT = '[$$-409]#,##0'
 const DECIMAL_FORMAT = '#,##0.0'
 const PERCENT_FORMAT = '0.0%'
 
+const REPORT_NAME_ACRONYMS = {
+  hr: 'HR',
+  mis: 'MIS',
+  kpi: 'KPI',
+  fot: 'FOT',
+  fots: 'FOTs',
+  id: 'ID',
+}
+
+/**
+ * Converts any report filename into a readable Init Cap name while keeping
+ * date fragments such as 2026-12-28 intact:
+ *   expense-mis-2026-01-01-to-2026-12-28.xlsx
+ *     -> Expense MIS 2026-01-01 To 2026-12-28.xlsx
+ *   hr-attendance-sheet-2026-12.xlsx
+ *     -> HR Attendance Sheet 2026-12.xlsx
+ */
+export function initCapFileName(fileName) {
+  if (fileName === null || fileName === undefined) return fileName
+  const raw = String(fileName).trim()
+  if (!raw) return raw
+  const extensionMatch = raw.match(/\.[A-Za-z0-9]+$/)
+  const extension = extensionMatch ? extensionMatch[0].toLowerCase() : ''
+  const base = extensionMatch ? raw.slice(0, -extension.length) : raw
+  const protectedDates = base.replace(/(\d{4}-\d{2}-\d{2}|\d{4}-\d{2})/g, (date) =>
+    date.replaceAll('-', '\u0001'))
+  return protectedDates
+    .replace(/[-_]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .split(' ')
+    .filter(Boolean)
+    .map((token) => {
+      if (/^\d{4}\u0001\d{2}(?:\u0001\d{2})?$/.test(token)) {
+        return token.replaceAll('\u0001', '-')
+      }
+      const lower = token.toLowerCase()
+      if (REPORT_NAME_ACRONYMS[lower]) return REPORT_NAME_ACRONYMS[lower]
+      return lower.charAt(0).toUpperCase() + lower.slice(1)
+    })
+    .join(' ') + extension
+}
+
 export async function downloadXlsx(fileName, sheetData) {
   if (!sheetData || sheetData.length === 0) {
     throw new Error('There is nothing to export for the current filters.')
   }
   const { default: writeExcelFile } = await import('write-excel-file/browser')
-  await writeExcelFile(sheetData).toFile(fileName)
+  await writeExcelFile(sheetData).toFile(initCapFileName(fileName))
 }
 
 export function excelCell(value) {
@@ -274,7 +317,7 @@ export async function downloadReport(fileName, options) {
   const { default: writeExcelFile } = await import('write-excel-file/browser')
   await writeExcelFile(rows, {
     columns: columns.map((width) => ({ width })),
-  }).toFile(fileName)
+  }).toFile(initCapFileName(fileName))
 }
 
 /* ---------------- Expense MIS workbook ---------------- */
@@ -326,7 +369,7 @@ function misDate(value) {
   if (!value) return { value: '', borderColor: MIS_BORDER, align: 'center' }
   const [year, month, day] = String(value).split('-').map(Number)
   return {
-    value: new Date(year, (month || 1) - 1, day || 1, 12, 0, 0),
+    value: new Date(Date.UTC(year, (month || 1) - 1, day || 1, 0, 0, 0)),
     type: Date,
     format: 'm/d/yyyy',
     borderColor: MIS_BORDER,
@@ -431,6 +474,6 @@ export async function downloadExpenseMis({
   await writeExcelFile(sheets, {
     fontFamily: 'Calibri',
     fontSize: 10,
-  }).toFile(fileName)
+  }).toFile(initCapFileName(fileName))
 }
 

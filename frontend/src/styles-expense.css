@@ -462,8 +462,8 @@
   box-shadow: var(--shadow-xs);
 }
 
-.expense-cash-position-panel,
-.expense-activity-territory-panel { grid-column: span 12; }
+.expense-cash-position-panel { grid-column: span 12; }
+.expense-activity-territory-panel { grid-column: span 8; }
 .expense-attention-panel,
 .expense-category-panel,
 .expense-activities-panel,
@@ -475,7 +475,7 @@
 .expense-employee-panel { grid-column: span 8; }
 
 .expense-trend-panel {
-  grid-column: span 8;
+  grid-column: span 12;
   display: flex;
   flex-direction: column;
 }
@@ -514,8 +514,8 @@
 .expense-attention-panel { grid-column: span 4; }
 .expense-recent-panel,
 .expense-employee-panel { grid-column: span 8; }
-.expense-cash-position-panel,
-.expense-activity-territory-panel { grid-column: span 12; }
+.expense-cash-position-panel { grid-column: span 12; }
+.expense-activity-territory-panel { grid-column: span 8; }
 
 .expense-inline-link {
   display: inline-flex;
@@ -1480,16 +1480,6 @@
    -------------------------------------------------------------------------- */
 
 @media (max-width: 1280px) {
-  .expense-trend-panel { grid-column: span 7; }
-  .expense-approval-panel { grid-column: span 5; }
-  .expense-category-panel,
-  .expense-activities-panel,
-  .expense-mix-panel,
-  .expense-products-panel,
-  .expense-crops-panel,
-  .expense-territory-panel { grid-column: span 6; }
-  .expense-attention-panel { grid-column: span 5; }
-  .expense-recent-panel { grid-column: span 7; }
   .expense-claims-panel { grid-column: span 12; }
   .expense-spenders-panel { grid-column: span 12; }
   .expense-employee-panel { grid-column: span 12; }
@@ -1733,5 +1723,463 @@
 @media (max-width: 1550px) {
   .expense-dashboard-layout .expense-summary-mini-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Wallet trend chart polish
+   Scoped to the trend panel so the shared summary and chart styles used by
+   the claims trend keep their existing layout.
+   -------------------------------------------------------------------------- */
+
+.expense-trend-panel .expense-chart-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 14px;
+}
+
+.expense-trend-panel .expense-chart-summary > span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 11px 13px 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--surface) 0%, var(--surface-soft) 100%);
+  box-shadow: none;
+}
+
+.expense-trend-panel .expense-chart-summary small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.09em !important;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.expense-trend-panel .expense-chart-summary strong {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 19px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.expense-trend-panel .expense-wallet-summary em {
+  overflow: hidden;
+  color: var(--muted-2);
+  font-size: 10.5px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.expense-trend-panel .expense-wallet-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin: 0 1px 10px;
+}
+
+.expense-trend-panel .expense-wallet-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+}
+
+.expense-trend-panel .expense-wallet-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.expense-trend-panel .expense-wallet-legend > span i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.expense-trend-panel .expense-wallet-toolbar .expense-toggle {
+  margin-left: auto;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-soft);
+}
+
+.expense-trend-panel .expense-wallet-toolbar .expense-toggle button {
+  min-height: 27px;
+  padding: 0 12px;
+  border-radius: 7px;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 1;
+}
+
+.expense-trend-panel .expense-wallet-toolbar .expense-toggle button.is-active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+}
+
+.expense-trend-panel .expense-wallet-chart-card {
+  padding: 14px 14px 7px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--surface-soft) 0%, var(--surface) 100%);
+}
+
+.expense-trend-panel .expense-wallet-chart {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-rows: 220px 24px;
+  column-gap: 10px;
+}
+
+.expense-trend-panel .expense-wallet-yaxis {
+  position: relative;
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.expense-trend-panel .expense-wallet-yaxis span {
+  position: absolute;
+  right: 0;
+  transform: translateY(50%);
+  color: var(--muted-2);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.expense-trend-panel .expense-wallet-plot {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.expense-trend-panel .expense-wallet-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.expense-trend-panel .expense-wallet-grid i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed var(--border);
+}
+
+.expense-trend-panel .expense-wallet-grid i.is-base {
+  border-top-style: solid;
+  border-top-color: var(--border-strong);
+}
+
+.expense-trend-panel .expense-wallet-bars {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--wallet-bar-count), minmax(0, 1fr));
+  gap: 3px;
+  align-items: stretch;
+  height: 100%;
+  min-height: 0;
+  max-width: none;
+  padding: 0;
+  overflow: visible;
+  border-bottom: 0;
+}
+
+.expense-trend-panel .expense-wallet-bar {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  height: 100%;
+  border-radius: 6px;
+  outline: none;
+}
+
+.expense-trend-panel .expense-wallet-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0 -1px;
+  border-radius: 6px;
+  background: var(--surface-muted);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+}
+
+.expense-trend-panel .expense-wallet-bar:hover,
+.expense-trend-panel .expense-wallet-bar:focus-visible {
+  z-index: 20;
+}
+
+.expense-trend-panel .expense-wallet-bar:hover::before,
+.expense-trend-panel .expense-wallet-bar:focus-visible::before {
+  opacity: 0.8;
+}
+
+.expense-trend-panel .expense-wallet-bar:focus-visible {
+  box-shadow: 0 0 0 2px var(--i2v-green);
+}
+
+.expense-trend-panel .expense-wallet-bar-stack {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  width: min(64%, 60px);
+  height: 100%;
+  overflow: hidden;
+  border-radius: 4px 4px 1px 1px;
+  background: transparent;
+  transition: filter 0.16s ease;
+}
+
+.expense-trend-panel .expense-wallet-bar:hover .expense-wallet-bar-stack {
+  filter: brightness(1.04) saturate(1.04);
+}
+
+.expense-trend-panel .expense-wallet-bar-stack > span {
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 0;
+}
+
+.expense-trend-panel .expense-wallet-bar-stack > span.is-pending {
+  background: var(--muted-2);
+}
+
+.expense-trend-panel .expense-wallet-bar-stack > span.is-approved {
+  background: var(--i2v-green);
+}
+
+.expense-trend-panel .expense-wallet-bar-stack > span.is-rejected {
+  background: var(--i2v-error);
+}
+
+.expense-trend-panel .expense-wallet-legend > span i.is-pending {
+  background: var(--muted-2);
+}
+
+.expense-trend-panel .expense-wallet-legend > span i.is-approved {
+  background: var(--i2v-green);
+}
+
+.expense-trend-panel .expense-wallet-legend > span i.is-rejected {
+  background: var(--i2v-error);
+}
+
+.expense-trend-panel .expense-wallet-xaxis {
+  position: relative;
+  grid-column: 2;
+  grid-row: 2;
+  height: 24px;
+}
+
+.expense-trend-panel .expense-wallet-xaxis span {
+  position: absolute;
+  top: 7px;
+  transform: translateX(-50%);
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.expense-trend-panel .expense-wallet-tooltip {
+  position: absolute;
+  left: 50%;
+  bottom: min(calc(var(--wallet-bar-height, 0%) + 10px), calc(100% - 94px));
+  z-index: 3;
+  width: max-content;
+  min-width: 190px;
+  max-width: 230px;
+  padding: 10px 11px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, 4px);
+  transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s ease;
+}
+
+.expense-trend-panel .expense-wallet-bar:hover .expense-wallet-tooltip,
+.expense-trend-panel .expense-wallet-bar:focus-visible .expense-wallet-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+.expense-trend-panel .expense-wallet-bar.is-dense.is-first .expense-wallet-tooltip {
+  left: -2px;
+  transform: translate(0, 4px);
+}
+
+.expense-trend-panel .expense-wallet-bar.is-dense.is-first:hover .expense-wallet-tooltip,
+.expense-trend-panel .expense-wallet-bar.is-dense.is-first:focus-visible .expense-wallet-tooltip {
+  transform: translate(0, 0);
+}
+
+.expense-trend-panel .expense-wallet-bar.is-dense.is-last .expense-wallet-tooltip {
+  left: auto;
+  right: -2px;
+  transform: translate(0, 4px);
+}
+
+.expense-trend-panel .expense-wallet-bar.is-dense.is-last:hover .expense-wallet-tooltip,
+.expense-trend-panel .expense-wallet-bar.is-dense.is-last:focus-visible .expense-wallet-tooltip {
+  transform: translate(0, 0);
+}
+
+.expense-trend-panel .expense-wallet-tooltip-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.expense-trend-panel .expense-wallet-tooltip-head strong {
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.expense-trend-panel .expense-wallet-tooltip-head > span {
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.expense-trend-panel .expense-wallet-tooltip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.expense-trend-panel .expense-wallet-tooltip-row > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.expense-trend-panel .expense-wallet-tooltip-row i {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.expense-trend-panel .expense-wallet-tooltip-row i.is-pending {
+  background: var(--muted-2);
+}
+
+.expense-trend-panel .expense-wallet-tooltip-row i.is-approved {
+  background: var(--i2v-green);
+}
+
+.expense-trend-panel .expense-wallet-tooltip-row i.is-rejected {
+  background: var(--i2v-error);
+}
+
+.expense-trend-panel .expense-wallet-tooltip-row b {
+  color: var(--ink-soft);
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.expense-trend-panel .expense-wallet-empty {
+  min-height: 190px;
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+
+.expense-trend-panel .expense-wallet-note {
+  gap: 6px;
+  margin-top: 10px;
+  color: var(--muted-2);
+  font-size: 10.5px !important;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.expense-trend-panel .expense-trend-dot.is-wallet {
+  flex: 0 0 auto;
+  background: var(--muted-2);
+}
+
+@media (max-width: 560px) {
+  .expense-trend-panel .expense-chart-summary {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .expense-trend-panel .expense-wallet-toolbar {
+    align-items: flex-start;
+  }
+
+  .expense-trend-panel .expense-wallet-toolbar .expense-toggle {
+    margin-left: 0;
+  }
+
+  .expense-trend-panel .expense-wallet-chart {
+    grid-template-columns: 40px minmax(0, 1fr);
+    grid-template-rows: 180px 24px;
+    column-gap: 8px;
   }
 }

@@ -109,7 +109,7 @@ export default function HomePage() {
     reload: reloadMeta,
   } = useMeta()
 
-  const canViewFieldData = canViewFieldModules(user?.role)
+  const canViewFieldData = canViewFieldModules(user?.role, user?.features)
   const canReviewLeaves = isManagerRole(user?.role)
   const currentUsername = String(user?.username || '').trim()
   const currentUsernameKey = currentUsername.toLowerCase()

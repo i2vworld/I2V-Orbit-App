@@ -19,17 +19,22 @@ import {
   Settings,
   ShieldCheck,
   Sprout,
+  Store,
   Users as UsersIcon,
   Wallet,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import {
   canCreateAdvances,
+  canViewActivities,
   canViewAdvances,
-  canViewFieldModules,
+  canViewAttendanceReports,
+  canViewDemo,
+  canViewExpenses,
+  canViewNightHalt,
   isAdminRole,
   isAdvanceApproverRole,
-  isManagerRole,
+  isOperationsManagerRole,
 } from '../auth/roles'
 import { useAuth } from '../context/AuthContext'
 import { usePresence } from '../hooks/usePresence'
@@ -244,6 +249,17 @@ const ADMIN_VIEWS = [
   },
 ]
 
+const VENDOR_VIEWS = [
+  {
+    label: 'Vendors',
+    to: '/admin/vendors',
+    icon: Store,
+    category: 'Vendors',
+    keywords:
+      'vendors vendor master suppliers supplies service squad territory add vendor edit vendor',
+  },
+]
+
 /**
  * Global topbar search. Searches every available module, subview and workflow
  * action and jumps to the selected destination with keyboard or pointer
@@ -265,15 +281,20 @@ export default function GlobalSearch() {
 
   const accessibleItems = useMemo(() => {
     const role = user?.role
-    const canViewExpense = canViewFieldModules(role)
+    const features = user?.features
+    const canExpense = canViewExpenses(role, features)
+    const canActivities = canViewActivities(role, features)
+    const canDemoPage = canViewDemo(role, features)
     const isAdmin = isAdminRole(role)
+    const isOperationsManager = isOperationsManagerRole(role)
     const visibleNav = navigationItems
       .filter((item) => {
-        if (item.to === '/admin') return isAdminRole(role)
-        if (item.to === '/advances') return canViewAdvances(role)
-        if (['/expense', '/activities', '/demo'].includes(item.to)) {
-          return canViewFieldModules(role)
-        }
+        if (item.vendorManagerOnly) return isOperationsManager
+        if (item.to === '/admin') return isAdmin
+        if (item.to === '/advances') return canViewAdvances(role, features)
+        if (item.to === '/expense') return canExpense
+        if (item.to === '/activities') return canActivities
+        if (item.to === '/demo') return canDemoPage
         return true
       })
       .map((item) => ({
@@ -284,19 +305,24 @@ export default function GlobalSearch() {
         keywords: item.to === '/' ? 'dashboard home overview' : item.label,
         primary: true,
       }))
-    const actions = isManagerRole(role)
-      ? WORKSPACE_ACTIONS.map(({ managerOnly, ...item }) => ({ ...item, primary: true }))
-      : []
-    const expenseViews = canViewExpense
+    const canReports = canViewAttendanceReports(role, features)
+    const canNight = canViewNightHalt(role, features)
+    const actions = WORKSPACE_ACTIONS
+      .filter((item) => {
+        if (item.to === '/attendance/night-halt') return canNight
+        return canReports
+      })
+      .map(({ managerOnly, ...item }) => ({ ...item, primary: true }))
+    const expenseViews = canExpense
       ? EXPENSE_VIEWS.filter((item) => !item.adminOnly || isAdmin).map((item) => ({
           ...item,
           primary: false,
         }))
       : []
-    const activityViews = canViewExpense
+    const activityViews = canActivities
       ? ACTIVITY_VIEWS.map((item) => ({ ...item, primary: false }))
       : []
-    const demoViews = canViewExpense
+    const demoViews = canDemoPage
       ? DEMO_VIEWS.map((item) => ({ ...item, primary: false }))
       : []
     const supplyViews = SUPPLY_VIEWS.map((item) => ({ ...item, primary: false }))
@@ -329,6 +355,9 @@ export default function GlobalSearch() {
     const adminViews = isAdmin
       ? ADMIN_VIEWS.map((item) => ({ ...item, primary: false }))
       : []
+    const vendorViews = isAdmin
+      ? VENDOR_VIEWS.map((item) => ({ ...item, primary: false }))
+      : []
     return [
       ...visibleNav,
       ...actions,
@@ -337,9 +366,10 @@ export default function GlobalSearch() {
       ...demoViews,
       ...supplyViews,
       ...advanceViews,
+      ...vendorViews,
       ...adminViews,
     ]
-  }, [user?.role])
+  }, [user?.role, user?.features])
 
   const results = useMemo(() => {
     const term = query.trim().toLowerCase()

@@ -14,10 +14,24 @@ public record CatalogRowDto(
         boolean active,
         String country,
         String unit,
-        String squad
+        String squad,
+        String config,
+        String expenseThreshold
 ) {
 
     public CatalogRowDto(String id, String parent, String name, String code, boolean active) {
-        this(id, parent, name, code, active, null, null, null);
+        this(id, parent, name, code, active, null, null, null, null, null);
+    }
+
+    public CatalogRowDto(
+            String id,
+            String parent,
+            String name,
+            String code,
+            boolean active,
+            String country,
+            String unit,
+            String squad) {
+        this(id, parent, name, code, active, country, unit, squad, null, null);
     }
 }

@@ -24,8 +24,18 @@ public record WorkspaceAccess(
         boolean allEmployees,
         Set<String> visibleUserNames,
         String supervisorId,
-        String operationsManagerId
+        String operationsManagerId,
+        boolean allAttendance
 ) {
+
+    public WorkspaceAccess(String username,
+                           WorkspaceRole role,
+                           boolean allEmployees,
+                           Set<String> visibleUserNames,
+                           String supervisorId,
+                           String operationsManagerId) {
+        this(username, role, allEmployees, visibleUserNames, supervisorId, operationsManagerId, false);
+    }
 
     public WorkspaceAccess {
         visibleUserNames = visibleUserNames == null
@@ -35,14 +45,19 @@ public record WorkspaceAccess(
 
     public static WorkspaceAccess admin(String username) {
         return new WorkspaceAccess(
-                normalize(username), WorkspaceRole.ADMIN, true, Set.of(), null, null);
+                normalize(username), WorkspaceRole.ADMIN, true, Set.of(), null, null, false);
     }
 
     public static WorkspaceAccess employee(String username) {
         String normalized = normalize(username);
         return new WorkspaceAccess(
                 normalized, WorkspaceRole.EMPLOYEE, false,
-                normalized == null ? Set.of() : Set.of(normalized), null, null);
+                normalized == null ? Set.of() : Set.of(normalized), null, null, false);
+    }
+
+    /** True when the role has the FIELDFORCE feature and can read all attendance reports. */
+    public boolean canViewAllAttendance() {
+        return allEmployees || allAttendance;
     }
 
     public boolean canView(String employeeUserName) {
@@ -69,6 +84,7 @@ public record WorkspaceAccess(
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             digest.update(String.valueOf(role).getBytes(StandardCharsets.UTF_8));
             digest.update((byte) 0);
+            digest.update((byte) (allAttendance ? 1 : 0));
             for (String value : visibleUserNames.stream().sorted().toList()) {
                 digest.update(value.getBytes(StandardCharsets.UTF_8));
                 digest.update((byte) 0);

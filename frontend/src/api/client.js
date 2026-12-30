@@ -130,6 +130,47 @@ async function request(path, { method = 'GET', body, signal, fresh = false } = {
   return payload
 }
 
+async function requestBlob(path, { signal } = {}) {
+  const url = `${API_BASE}${path}`
+  const accessToken = getAccessToken()
+  let response
+  try {
+    response = await fetch(url, {
+      headers: {
+        Accept: '*/*',
+        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+      },
+      signal,
+    })
+  } catch (error) {
+    if (error.name === 'AbortError') throw error
+    throw new ApiError(
+      'The attendance API could not be reached. Make sure the Spring Boot backend is running on port 8080.',
+      0,
+      error,
+    )
+  }
+  if (!response.ok) {
+    let payload = null
+    try {
+      payload = await response.json()
+    } catch {
+      payload = null
+    }
+    const detail = payload?.detail || payload?.message || payload?.title
+    throw new ApiError(
+      detail || `The file could not be opened (HTTP ${response.status}).`,
+      response.status,
+      payload,
+    )
+  }
+  const blob = await response.blob()
+  return {
+    blob,
+    contentType: response.headers.get('content-type') || blob.type || 'application/octet-stream',
+  }
+}
+
 async function uploadRequest(path, { method = 'POST', formData, signal } = {}) {
   const url = `${API_BASE}${path}`
   const accessToken = getAccessToken()
@@ -193,6 +234,9 @@ export const authApi = {
   },
   me(signal) {
     return request('/auth/me', { signal })
+  },
+  features(signal) {
+    return request('/auth/features', { signal })
   },
   avatar(signal) {
     const accessToken = getAccessToken()
@@ -279,6 +323,13 @@ export const attendanceApi = {
   employeeStats({ startDate, endDate }, signal) {
     return request(
       `/attendance/employee-stats${buildQuery({ startDate, endDate })}`,
+      { signal },
+    )
+  },
+
+  hrSheet({ startDate, endDate }, signal) {
+    return request(
+      `/attendance/hr-sheet${buildQuery({ startDate, endDate })}`,
       { signal },
     )
   },
@@ -651,6 +702,14 @@ export const adminApi = {
     return request('/admin/features', { signal })
   },
 
+  vendors(signal) {
+    return request('/admin/vendors', { signal })
+  },
+
+  vendorContext(signal) {
+    return request('/admin/vendors/context', { signal })
+  },
+
   createBrand(payload) {
     return request('/admin/brands', { method: 'POST', body: payload })
   },
@@ -695,6 +754,33 @@ export const adminApi = {
   },
   updateFeature(id, payload) {
     return request(`/admin/features/${encodeURIComponent(id)}`, { method: 'PUT', body: payload })
+  },
+  roleFeatureCatalog(signal) {
+    return request('/admin/role-features', { signal })
+  },
+  roleFeatures(roleId, signal) {
+    return request(`/admin/role-features/${encodeURIComponent(roleId)}`, { signal })
+  },
+  saveRoleFeatures(roleId, payload) {
+    return request(`/admin/role-features/${encodeURIComponent(roleId)}`, {
+      method: 'PUT',
+      body: payload,
+    })
+  },
+  createVendor(payload) {
+    return request('/admin/vendors', { method: 'POST', body: payload })
+  },
+  updateVendor(id, payload) {
+    return request(`/admin/vendors/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: payload,
+    })
+  },
+  vendorBillFile(vendorId, billId, signal) {
+    return requestBlob(
+      `/admin/vendors/${encodeURIComponent(vendorId)}/bills/${encodeURIComponent(billId)}/file`,
+      { signal },
+    )
   },
   createRole(payload) {
     return request('/admin/roles', { method: 'POST', body: payload })

@@ -13,10 +13,24 @@ import { beginSsoLogout } from '../auth/sso'
 
 const AuthContext = createContext(null)
 
+function normalizeFeatures(list) {
+  if (!Array.isArray(list)) return []
+  const seen = new Set()
+  const result = []
+  list.forEach((item) => {
+    const value = String(item || '').trim().toUpperCase()
+    if (!value || seen.has(value)) return
+    seen.add(value)
+    result.push(value)
+  })
+  return result
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(readAuthSession)
   const [avatarSrc, setAvatarSrc] = useState(null)
   const avatarCheckedTokenRef = useRef(null)
+  const featuresCheckedTokenRef = useRef(null)
 
   useEffect(() => {
     const current = user
@@ -60,6 +74,41 @@ export function AuthProvider({ children }) {
       })
     return () => controller.abort()
   }, [user])
+
+  useEffect(() => {
+    const token = user?.accessToken
+    if (!token || featuresCheckedTokenRef.current === token) {
+      return undefined
+    }
+    featuresCheckedTokenRef.current = token
+    const controller = new AbortController()
+    authApi
+      .features(controller.signal)
+      .then((list) => {
+        if (controller.signal.aborted) return
+        const features = normalizeFeatures(list)
+        setUser((previous) => {
+          if (!previous || previous.accessToken !== token) return previous
+          const next = { ...previous, features, featuresResolved: true }
+          saveAuthSession(next)
+          return next
+        })
+      })
+      .catch((error) => {
+        if (error?.name === 'AbortError') return
+        setUser((previous) => {
+          if (!previous || previous.accessToken !== token) return previous
+          const next = {
+            ...previous,
+            features: Array.isArray(previous.features) ? previous.features : [],
+            featuresResolved: true,
+          }
+          saveAuthSession(next)
+          return next
+        })
+      })
+    return () => controller.abort()
+  }, [user?.accessToken])
 
   useEffect(() => {
     const avatarUrl = user?.avatarUrl

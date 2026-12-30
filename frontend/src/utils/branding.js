@@ -13,6 +13,7 @@ const PAGE_TITLES = {
   '/demo': 'Demo',
   '/map': 'Maps',
   '/admin': 'Admin',
+  '/admin/vendors': 'Vendors',
 }
 
 export function currentPageTitle(pathname) {

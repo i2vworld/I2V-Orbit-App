@@ -1,5 +1,7 @@
 package com.attendance.management.repository;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
@@ -25,6 +27,8 @@ import java.util.Locale;
  */
 @Repository
 public class AdvanceRepository {
+
+    private static final ObjectMapper JSON = new ObjectMapper();
 
     private static final String EVENT_COLUMNS = """
             _id, EventCode, Title, Purpose, FotId, FotName, TerritoryName, SquadName, UnitName,
@@ -360,6 +364,34 @@ public class AdvanceRepository {
                 timestamp(LocalDateTime.now()), vendor.active());
     }
 
+    /**
+     * Active and inactive vendors from the Admin/OM vendor master. Mobile and
+     * GSTIN live inside the extended JSON profile; legacy rows simply have no
+     * profile and return null for those fields.
+     */
+    public List<VendorRecord> findAllMasterVendors() {
+        return jdbc.query("""
+                        SELECT _id, VendorName, IsActive, __mongo_raw
+                        FROM dbo.Vendors
+                        ORDER BY LOWER(LTRIM(RTRIM(COALESCE(VendorName, '')))), _id
+                        """,
+                (rs, rowNum) -> masterVendorRecord(rs));
+    }
+
+    public VendorRecord findMasterVendorById(String id) {
+        if (id == null || id.isBlank()) {
+            return null;
+        }
+        List<VendorRecord> rows = jdbc.query("""
+                        SELECT _id, VendorName, IsActive, __mongo_raw
+                        FROM dbo.Vendors
+                        WHERE _id = ?
+                        """,
+                (rs, rowNum) -> masterVendorRecord(rs),
+                id.trim());
+        return rows.isEmpty() ? null : rows.get(0);
+    }
+
     // ----------------------------------------------------------------- lookups
 
     public List<LocationRecord> findLocations() {
@@ -537,6 +569,37 @@ public class AdvanceRepository {
         }
         String lower = normalized.toLowerCase(Locale.ROOT);
         return lower.equals("1") || lower.equals("true") || lower.equals("yes");
+    }
+
+    private static VendorRecord masterVendorRecord(ResultSet rs) throws SQLException {
+        String raw = rs.getString("__mongo_raw");
+        String mobile = null;
+        String gstin = null;
+        if (raw != null && raw.contains("__vendorProfileVersion")) {
+            try {
+                JsonNode node = JSON.readTree(raw);
+                if (node != null) {
+                    mobile = jsonText(node, "mobile");
+                    gstin = jsonText(node, "gstNumber");
+                }
+            } catch (Exception ignored) {
+                // Legacy raw payloads are not JSON; treat them as having no extended profile.
+            }
+        }
+        return new VendorRecord(
+                trim(rs.getString("_id")),
+                trim(rs.getString("VendorName")),
+                mobile,
+                gstin,
+                isActive(rs.getString("IsActive")));
+    }
+
+    private static String jsonText(JsonNode node, String field) {
+        JsonNode child = node.get(field);
+        if (child == null || child.isNull()) {
+            return null;
+        }
+        return trim(child.asText());
     }
 
     private static String joinName(String first, String last) {

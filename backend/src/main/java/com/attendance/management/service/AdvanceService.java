@@ -32,6 +32,7 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -315,12 +316,32 @@ public class AdvanceService {
         String needle = search == null ? null : search.trim().toLowerCase(Locale.ROOT);
         if (needle != null && needle.isEmpty()) needle = null;
         final String match = needle;
-        return repository.findAllVendors().stream()
-                .filter(VendorRecord::active)
+
+        // Vendors added/edited in Admin -> Vendors are the primary master list.
+        // Keep active dbo.AdvanceVendors records for existing Advances payees,
+        // skipping names already present in the master to avoid duplicate options.
+        Map<String, VendorRecord> merged = new LinkedHashMap<>();
+        Set<String> masterNames = new HashSet<>();
+        for (VendorRecord vendor : repository.findAllMasterVendors()) {
+            if (!vendor.active()) continue;
+            merged.put("id:" + safe(vendor.id()), vendor);
+            String nameKey = vendor.name() == null ? "" : vendor.name().trim().toLowerCase(Locale.ROOT);
+            if (!nameKey.isEmpty()) masterNames.add(nameKey);
+        }
+        for (VendorRecord vendor : repository.findAllVendors()) {
+            if (!vendor.active()) continue;
+            String nameKey = vendor.name() == null ? "" : vendor.name().trim().toLowerCase(Locale.ROOT);
+            if (!nameKey.isEmpty() && masterNames.contains(nameKey)) continue;
+            merged.putIfAbsent("id:" + safe(vendor.id()), vendor);
+        }
+        return merged.values().stream()
                 .filter(v -> match == null
                         || contains(v.name(), match)
                         || contains(v.mobile(), match)
                         || contains(v.gstin(), match))
+                .sorted(Comparator
+                        .comparing((VendorRecord v) -> safe(v.name()), String.CASE_INSENSITIVE_ORDER)
+                        .thenComparing(v -> safe(v.id()), String.CASE_INSENSITIVE_ORDER))
                 .map(v -> new AdvanceDtos.VendorOption(v.id(), v.name(), v.mobile(), v.gstin()))
                 .toList();
     }
@@ -978,6 +999,9 @@ public class AdvanceService {
         String vendorId = trimToNull(request.vendorId());
         if (vendorId != null) {
             VendorRecord vendor = repository.findVendorById(vendorId);
+            if (vendor == null) {
+                vendor = repository.findMasterVendorById(vendorId);
+            }
             if (vendor == null || !vendor.active()) {
                 throw badRequest("Selected vendor was not found.");
             }
@@ -988,11 +1012,18 @@ public class AdvanceService {
         String name = requiredText(request.vendorName(), "Vendor name", 200);
         String mobile = optionalText(request.vendorMobile(), "Vendor mobile", 30);
         String gstin = optionalText(request.vendorGstin(), "Vendor GSTIN", 40);
-        VendorRecord existing = repository.findAllVendors().stream()
+        VendorRecord existing = repository.findAllMasterVendors().stream()
                 .filter(VendorRecord::active)
                 .filter(v -> v.name() != null && v.name().equalsIgnoreCase(name))
                 .findFirst()
                 .orElse(null);
+        if (existing == null) {
+            existing = repository.findAllVendors().stream()
+                    .filter(VendorRecord::active)
+                    .filter(v -> v.name() != null && v.name().equalsIgnoreCase(name))
+                    .findFirst()
+                    .orElse(null);
+        }
         if (existing != null) {
             return new VendorResolution(
                     existing.id(), existing.name(),

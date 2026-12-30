@@ -90,9 +90,9 @@ public class AttendanceService {
      * background thread refreshes it, and persists it across restarts.
      */
     public AttendanceMetaDto getMeta() {
-        WorkspaceScopeFilter.activateCurrent();
+        WorkspaceScopeFilter.activateAttendanceCurrent();
         WorkspaceAccess access = WorkspaceAccessContext.current();
-        if (!access.allEmployees()) {
+        if (!access.canViewAllAttendance()) {
             // Scoped workspaces read their small matching slice once into
             // memory instead of rescanning the legacy heap for every request.
             return buildSnapshotMeta(loadScopedSnapshot(access));
@@ -121,13 +121,13 @@ public class AttendanceService {
     }
 
     public List<HierarchyNodeDto> getUnits(LocalDate startDate, LocalDate endDate) {
-        WorkspaceScopeFilter.activateCurrent();
+        WorkspaceScopeFilter.activateAttendanceCurrent();
         DateRange range = resolveRange(startDate, endDate);
         if (range == null) {
             return List.of();
         }
         WorkspaceAccess access = WorkspaceAccessContext.current();
-        if (!access.allEmployees()) {
+        if (!access.canViewAllAttendance()) {
             return computeSnapshotUnits(loadScopedSnapshot(access), range);
         }
         String key = hierarchyKey("attendance-units", range, null);
@@ -149,14 +149,14 @@ public class AttendanceService {
     }
 
     public List<HierarchyNodeDto> getSquads(String unitId, LocalDate startDate, LocalDate endDate) {
-        WorkspaceScopeFilter.activateCurrent();
+        WorkspaceScopeFilter.activateAttendanceCurrent();
         String normalizedUnitId = requireId(unitId, "unitId");
         DateRange range = resolveRange(startDate, endDate);
         if (range == null) {
             return List.of();
         }
         WorkspaceAccess access = WorkspaceAccessContext.current();
-        if (!access.allEmployees()) {
+        if (!access.canViewAllAttendance()) {
             return computeSnapshotSquads(loadScopedSnapshot(access), normalizedUnitId, range);
         }
         String key = hierarchyKey("attendance-squads", range, normalizedUnitId);
@@ -179,14 +179,14 @@ public class AttendanceService {
     }
 
     public List<HierarchyNodeDto> getTerritories(String squadId, LocalDate startDate, LocalDate endDate) {
-        WorkspaceScopeFilter.activateCurrent();
+        WorkspaceScopeFilter.activateAttendanceCurrent();
         String normalizedSquadId = requireId(squadId, "squadId");
         DateRange range = resolveRange(startDate, endDate);
         if (range == null) {
             return List.of();
         }
         WorkspaceAccess access = WorkspaceAccessContext.current();
-        if (!access.allEmployees()) {
+        if (!access.canViewAllAttendance()) {
             return computeSnapshotTerritories(loadScopedSnapshot(access), normalizedSquadId, range);
         }
         String key = hierarchyKey("attendance-territories", range, normalizedSquadId);
@@ -220,7 +220,7 @@ public class AttendanceService {
             int page,
             int size) {
 
-        WorkspaceScopeFilter.activateCurrent();
+        WorkspaceScopeFilter.activateAttendanceCurrent();
         int safePage = Math.max(page, 0);
         int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
         DateRange range = resolveRange(startDate, endDate);
@@ -235,7 +235,7 @@ public class AttendanceService {
         String searchTerm = blankToNull(search);
 
         WorkspaceAccess access = WorkspaceAccessContext.current();
-        if (!access.allEmployees()) {
+        if (!access.canViewAllAttendance()) {
             return computeSnapshotRecords(
                     loadScopedSnapshot(access), range,
                     normalizedUnitId, normalizedSquadId, normalizedTerritoryId,
@@ -308,7 +308,7 @@ public class AttendanceService {
             LocalDate startDate,
             LocalDate endDate) {
 
-        WorkspaceScopeFilter.activateCurrent();
+        WorkspaceScopeFilter.activateAttendanceCurrent();
         DateRange range = resolveRange(startDate, endDate);
         if (range == null) {
             return emptySummary(null, null);
@@ -321,7 +321,7 @@ public class AttendanceService {
         StatusFilter statusFilter = normalizeStatusFilter(status);
 
         WorkspaceAccess access = WorkspaceAccessContext.current();
-        if (!access.allEmployees()) {
+        if (!access.canViewAllAttendance()) {
             return computeSnapshotSummary(
                     loadScopedSnapshot(access), range,
                     normalizedUnitId, normalizedSquadId, normalizedTerritoryId,
@@ -444,7 +444,7 @@ public class AttendanceService {
      * waits for the scan instead of starting a second one.
      */
     public void refreshDefaultSnapshot() {
-        WorkspaceScopeFilter.activateCurrent();
+        WorkspaceScopeFilter.activateAttendanceCurrent();
         LocalDate latest = parseDate(repository.findLatestDate());
         if (latest == null) {
             return;

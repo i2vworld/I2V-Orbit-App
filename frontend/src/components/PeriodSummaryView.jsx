@@ -16,6 +16,7 @@ import { attendanceApi } from '../api/client'
 import { useApiQuery } from '../hooks/useApiQuery'
 import useLeaveStats from '../hooks/useLeaveStats'
 import { downloadReport, intCell, textCell } from '../utils/exportExcel'
+import { downloadHrAttendanceSheet } from '../utils/exportHrAttendanceSheet'
 import { formatLocalIsoDate, formatNumber, formatShortDate } from '../utils/format'
 
 const EMPTY_FILTERS = { country: '', unit: '', squad: '', territory: '', fot: '' }
@@ -298,6 +299,41 @@ export default function PeriodSummaryView({ mode, meta, onSwitchView }) {
     setExportError(null)
     try {
       if (kind === 'rows') {
+        if (isHr) {
+          const sheet = await attendanceApi.hrSheet({
+            startDate: period.start,
+            endDate: period.end,
+          })
+          const byKey = new Map(
+            (sheet.employees || []).map((employee) => [
+              String(employee.userId || '').trim().toLowerCase(),
+              employee,
+            ]),
+          )
+          const orderedEmployees = filteredRows
+            .map((row) => byKey.get(String(row.key || '').trim().toLowerCase()))
+            .filter(Boolean)
+          const activeFilters = []
+          if (applied.country) activeFilters.push(`Country: ${applied.country}`)
+          if (applied.unit) activeFilters.push(`Unit: ${applied.unit}`)
+          if (applied.squad) activeFilters.push(`Squad: ${applied.squad}`)
+          if (applied.territory) activeFilters.push(`Territory: ${applied.territory}`)
+          if (applied.fot) activeFilters.push(`FOT: ${applied.fot}`)
+          Object.entries(columnSearch).forEach(([key, value]) => {
+            const search = String(value || '').trim()
+            if (!search) return
+            const label = columns.find((column) => column.key === key)?.label || key
+            activeFilters.push(`${label}: ${search}`)
+          })
+          await downloadHrAttendanceSheet({
+            sheet,
+            employees: orderedEmployees,
+            filterSummary: activeFilters.length
+              ? `Filters — ${activeFilters.join(' · ')}`
+              : 'All employees in view',
+          })
+          return
+        }
         await downloadReport(
           `attendance-${mode}-${period.start}-to-${period.end}.xlsx`,
           {
@@ -518,8 +554,12 @@ export default function PeriodSummaryView({ mode, meta, onSwitchView }) {
               className="excel-button"
               onClick={() => runExport('rows')}
               disabled={exporting !== null || filteredRows.length === 0 || !periodValid}
-              title={`Download the ${isHr ? 'HR' : 'Admin'} employee table as .xlsx`}
-              aria-label="Download employee table as Excel"
+              title={isHr
+                ? 'Download HR monthly attendance sheet as .xlsx'
+                : 'Download the Admin employee table as .xlsx'}
+              aria-label={isHr
+                ? 'Download HR monthly attendance sheet as Excel'
+                : 'Download employee table as Excel'}
             >
               {exporting === 'rows' ? (
                 <LoaderCircle size={17} className="is-spinning" />

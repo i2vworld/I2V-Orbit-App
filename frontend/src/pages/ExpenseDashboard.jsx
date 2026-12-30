@@ -20,8 +20,11 @@ import { downloadReport, downloadExpenseMis, amountCell, countCell, emptyCell, l
 import {
   avatarTone,
   formatCurrency,
+  formatCurrencyCompact,
   formatDate,
+  formatMonth,
   formatNumber,
+  formatShortDate,
   initials,
 } from '../utils/format'
 import '../styles-expense.css'
@@ -146,29 +149,77 @@ function BarList({ items = [], total = 0, tone = 'green' }) {
   )
 }
 
+function walletAxis(maxValue, tickCount = 4) {
+  const value = Math.max(Number(maxValue) || 0, 1)
+  const rawStep = value / tickCount
+  const magnitude = 10 ** Math.floor(Math.log10(rawStep))
+  const normalized = rawStep / magnitude
+  const niceStep = normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 2.5 ? 2.5 : normalized <= 5 ? 5 : 10
+  const step = niceStep * magnitude
+  const max = Math.ceil(value / step) * step
+  const ticks = []
+  for (let tick = 0; tick <= max + step / 2; tick += step) ticks.push(tick)
+  return { max, ticks }
+}
+
+function walletTickIndexes(count, maxTicks = 6) {
+  if (count <= 0) return []
+  if (count <= 8) return Array.from({ length: count }, (_, index) => index)
+  return Array.from({ length: maxTicks }, (_, index) => Math.floor(((index + 0.5) * count) / maxTicks))
+}
+
+function walletBucketTitle(item, mode) {
+  if (!item) return ''
+  if (mode === 'month') return formatMonth(item.key)
+  if (mode === 'week') return `Week of ${formatDate(item.key)}`
+  return formatDate(item.key)
+}
+
+function walletPeakLabel(item, mode) {
+  if (!item) return '—'
+  if (mode === 'month') return formatMonth(item.key)
+  if (mode === 'week') return `Week of ${formatShortDate(item.key)}`
+  return formatDate(item.key, { year: undefined })
+}
+
 function WalletTrend({ points = [], mode, onModeChange, totalSpent, averagePerDay }) {
   const data = aggregateWalletTrend(points, mode)
-  const max = Math.max(...data.map((item) => item.total), 1)
-  const peak = data.reduce((best, item) => (item.total > best.total ? item : best), data[0] || { total: 0, label: '—' })
-  const labelEvery = data.length > 9 ? Math.ceil(data.length / 8) : 1
+  const peak = data.reduce((best, item) => (item.total > best.total ? item : best), data[0] || { total: 0, key: '', label: '—' })
+  const axis = walletAxis(peak.total)
+  const tickIndexes = walletTickIndexes(data.length)
 
   return (
     <>
-      <div className="expense-chart-summary">
-        <span><small>Total wallet spend</small><strong>{formatCurrency(totalSpent)}</strong></span>
-        <span><small>Average / day</small><strong>{formatCurrency(averagePerDay)}</strong></span>
-        <span><small>Peak</small><strong>{peak.label} · {formatCurrency(peak.total)}</strong></span>
+      <div className="expense-chart-summary expense-wallet-summary">
+        <span>
+          <small>Total wallet spend</small>
+          <strong>{formatCurrency(totalSpent)}</strong>
+          <em>All wallet spends in this period</em>
+        </span>
+        <span>
+          <small>Average / day</small>
+          <strong>{formatCurrency(averagePerDay)}</strong>
+          <em>Across the selected date range</em>
+        </span>
+        <span>
+          <small>Peak {mode === 'day' ? 'day' : mode === 'week' ? 'week' : 'month'}</small>
+          <strong>{formatCurrency(peak.total)}</strong>
+          <em>{peak.total > 0 ? walletPeakLabel(peak, mode) : 'No spends recorded'}</em>
+        </span>
       </div>
-      <div className="expense-wallet-legend">
-        <span><i className="is-pending" /> Pending</span>
-        <span><i className="is-approved" /> Approved</span>
-        <span><i className="is-rejected" /> Rejected</span>
+      <div className="expense-wallet-toolbar">
+        <div className="expense-wallet-legend" aria-label="Wallet status legend">
+          <span><i className="is-pending" /> Pending</span>
+          <span><i className="is-approved" /> Approved</span>
+          <span><i className="is-rejected" /> Rejected</span>
+        </div>
         <div className="expense-toggle" role="group" aria-label="Wallet trend period">
           {['day', 'week', 'month'].map((value) => (
             <button
               key={value}
               type="button"
               className={mode === value ? 'is-active' : ''}
+              aria-pressed={mode === value}
               onClick={() => onModeChange(value)}
             >
               {value === 'day' ? 'Day' : value === 'week' ? 'Week' : 'Month'}
@@ -176,18 +227,94 @@ function WalletTrend({ points = [], mode, onModeChange, totalSpent, averagePerDa
           ))}
         </div>
       </div>
-      <div className="expense-wallet-bars" role="img" aria-label="Wallet spend by period and source status">
-        {data.map((item, index) => (
-          <div className="expense-wallet-bar" key={item.key}>
-            <div className="expense-wallet-bar-stack">
-              <span className="is-rejected" style={{ height: `${(item.rejected / max) * 100}%` }} />
-              <span className="is-approved" style={{ height: `${(item.approved / max) * 100}%` }} />
-              <span className="is-pending" style={{ height: `${(item.pending / max) * 100}%` }} />
+      {data.length === 0 ? (
+        <div className="expense-chart-empty expense-wallet-empty">No wallet spends in this period.</div>
+      ) : (
+        <>
+          <div className="expense-wallet-chart-card">
+            <div className="expense-wallet-chart">
+              <div className="expense-wallet-yaxis" aria-hidden="true">
+                {axis.ticks.map((tick) => (
+                  <span
+                    key={tick}
+                    style={{ bottom: `${(tick / axis.max) * 100}%` }}
+                  >
+                    {formatCurrencyCompact(tick)}
+                  </span>
+                ))}
+              </div>
+              <div className="expense-wallet-plot">
+                <div className="expense-wallet-grid" aria-hidden="true">
+                  {axis.ticks.map((tick) => (
+                    <i
+                      key={tick}
+                      className={tick === 0 ? 'is-base' : ''}
+                      style={{ bottom: `${(tick / axis.max) * 100}%` }}
+                    />
+                  ))}
+                </div>
+                <div
+                  className="expense-wallet-bars"
+                  style={{ '--wallet-bar-count': data.length }}
+                >
+                  {data.map((item, index) => {
+                    const heightPercent = item.total > 0 ? Math.max((item.total / axis.max) * 100, 1.25) : 0
+                    const segmentHeight = (value) => (item.total > 0 ? `${(value / item.total) * 100}%` : '0%')
+                    return (
+                      <div
+                        className={`expense-wallet-bar${data.length > 8 ? ' is-dense' : ''}${index === 0 ? ' is-first' : ''}${index === data.length - 1 ? ' is-last' : ''}`}
+                        key={item.key}
+                        role="img"
+                        tabIndex={0}
+                        style={{ '--wallet-bar-height': `${heightPercent}%` }}
+                        aria-label={`${walletBucketTitle(item, mode)}: total ${formatCurrency(item.total)}, pending ${formatCurrency(item.pending)}, approved ${formatCurrency(item.approved)}, rejected ${formatCurrency(item.rejected)}`}
+                      >
+                        <div className="expense-wallet-bar-stack" style={{ height: `${heightPercent}%` }}>
+                          {item.rejected > 0 && <span className="is-rejected" style={{ height: segmentHeight(item.rejected) }} />}
+                          {item.approved > 0 && <span className="is-approved" style={{ height: segmentHeight(item.approved) }} />}
+                          {item.pending > 0 && <span className="is-pending" style={{ height: segmentHeight(item.pending) }} />}
+                        </div>
+                        <div className="expense-wallet-tooltip" aria-hidden="true">
+                          <div className="expense-wallet-tooltip-head">
+                            <strong>{walletBucketTitle(item, mode)}</strong>
+                            <span>{formatCurrency(item.total)}</span>
+                          </div>
+                          <div className="expense-wallet-tooltip-row">
+                            <span><i className="is-pending" /> Pending</span>
+                            <b>{formatCurrency(item.pending)}</b>
+                          </div>
+                          <div className="expense-wallet-tooltip-row">
+                            <span><i className="is-approved" /> Approved</span>
+                            <b>{formatCurrency(item.approved)}</b>
+                          </div>
+                          <div className="expense-wallet-tooltip-row">
+                            <span><i className="is-rejected" /> Rejected</span>
+                            <b>{formatCurrency(item.rejected)}</b>
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+              <div className="expense-wallet-xaxis" aria-hidden="true">
+                {tickIndexes.map((index) => (
+                  <span
+                    key={data[index].key}
+                    style={{ left: `${((index + 0.5) / data.length) * 100}%` }}
+                  >
+                    {data[index].label}
+                  </span>
+                ))}
+              </div>
             </div>
-            {(index % labelEvery === 0 || index === data.length - 1) && <small>{item.label}</small>}
           </div>
-        ))}
-      </div>
+          <div className="expense-chart-note expense-wallet-note">
+            <span className="expense-trend-dot is-wallet" />
+            Grouped by {mode === 'day' ? 'active day' : mode === 'week' ? 'week starting Monday' : 'month'} · Hover or focus a bar for the status breakdown.
+          </div>
+        </>
+      )}
     </>
   )
 }
@@ -1082,28 +1209,6 @@ export default function ExpenseDashboard({ range, onNavigate, scopeMode = 'finan
               )}
             </section>
 
-            <section className="expense-panel expense-attention-panel">
-              <PanelHead
-                kicker="Needs attention"
-                title="Claims still in review"
-                action={<button type="button" className="expense-inline-link" onClick={() => onNavigate?.('expense-review')}>Open claims</button>}
-              />
-              {attentionStatuses.length === 0 ? (
-                <p className="expense-muted-note">No submitted, pending or rejected claims in this period.</p>
-              ) : (
-                <div className="expense-attention-list">
-                  {attentionStatuses.map((status) => (
-                    <div key={status.key} className={`expense-attention-row is-${status.key}`}>
-                      <span className="expense-attention-dot" />
-                      <div><strong>{status.label}</strong><small>{formatNumber(status.count)} claims</small></div>
-                      <b>{formatCurrency(status.amount)}</b>
-                      <ChevronRight size={14} />
-                    </div>
-                  ))}
-                </div>
-              )}
-            </section>
-
             <section className="expense-panel expense-recent-panel">
               <PanelHead
                 kicker="Wallet activity"
@@ -1124,6 +1229,28 @@ export default function ExpenseDashboard({ range, onNavigate, scopeMode = 'finan
                       <span className="expense-recent-copy"><strong>{row.merchant}</strong><small>{row.employeeName} · {row.expenseType} · {formatDate(row.date)}</small></span>
                       <strong className="expense-recent-amount">{formatCurrency(row.amount)}</strong>
                     </button>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <section className="expense-panel expense-attention-panel">
+              <PanelHead
+                kicker="Needs attention"
+                title="Claims still in review"
+                action={<button type="button" className="expense-inline-link" onClick={() => onNavigate?.('expense-review')}>Open claims</button>}
+              />
+              {attentionStatuses.length === 0 ? (
+                <p className="expense-muted-note">No submitted, pending or rejected claims in this period.</p>
+              ) : (
+                <div className="expense-attention-list">
+                  {attentionStatuses.map((status) => (
+                    <div key={status.key} className={`expense-attention-row is-${status.key}`}>
+                      <span className="expense-attention-dot" />
+                      <div><strong>{status.label}</strong><small>{formatNumber(status.count)} claims</small></div>
+                      <b>{formatCurrency(status.amount)}</b>
+                      <ChevronRight size={14} />
+                    </div>
                   ))}
                 </div>
               )}

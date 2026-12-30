@@ -1,7 +1,16 @@
 import { useEffect } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import AppShell from './components/AppShell'
-import { canViewAdvances, canViewFieldModules, isAdminRole, isManagerRole } from './auth/roles'
+import {
+  canViewActivities,
+  canViewAdvances,
+  canViewAttendanceReports,
+  canViewDemo,
+  canViewExpenses,
+  canViewNightHalt,
+  isAdminRole,
+  isOperationsManagerRole,
+} from './auth/roles'
 import { useAuth } from './context/AuthContext'
 import { MetaProvider } from './context/MetaContext'
 import AttendanceLayout from './pages/AttendanceLayout'
@@ -50,20 +59,60 @@ function RequireAdmin() {
   return <Outlet />
 }
 
-function RequireManager() {
+function RequireVendorAccess() {
   const { user } = useAuth()
 
-  if (!isManagerRole(user?.role)) {
+  if (!isAdminRole(user?.role) && !isOperationsManagerRole(user?.role)) {
+    return <Navigate to="/" replace />
+  }
+
+  return <Outlet />
+}
+
+function RequireAttendanceReports() {
+  const { user } = useAuth()
+
+  if (!canViewAttendanceReports(user?.role, user?.features)) {
     return <Navigate to="/attendance" replace />
   }
 
   return <Outlet />
 }
 
-function RequireFieldModules() {
+function RequireNightHalt() {
   const { user } = useAuth()
 
-  if (!canViewFieldModules(user?.role)) {
+  if (!canViewNightHalt(user?.role, user?.features)) {
+    return <Navigate to="/attendance" replace />
+  }
+
+  return <Outlet />
+}
+
+function RequireExpenses() {
+  const { user } = useAuth()
+
+  if (!canViewExpenses(user?.role, user?.features)) {
+    return <Navigate to="/" replace />
+  }
+
+  return <Outlet />
+}
+
+function RequireActivities() {
+  const { user } = useAuth()
+
+  if (!canViewActivities(user?.role, user?.features)) {
+    return <Navigate to="/" replace />
+  }
+
+  return <Outlet />
+}
+
+function RequireDemo() {
+  const { user } = useAuth()
+
+  if (!canViewDemo(user?.role, user?.features)) {
     return <Navigate to="/" replace />
   }
 
@@ -73,7 +122,7 @@ function RequireFieldModules() {
 function RequireAdvances() {
   const { user } = useAuth()
 
-  if (!canViewAdvances(user?.role)) {
+  if (!canViewAdvances(user?.role, user?.features)) {
     return <Navigate to="/" replace />
   }
 
@@ -118,17 +167,23 @@ export default function App() {
 
           <Route path="attendance" element={<AttendanceLayout />}>
             <Route index element={<AttendancePage />} />
-            <Route element={<RequireManager />}>
+            <Route element={<RequireAttendanceReports />}>
               <Route path="corrections" element={<CorrectionsPage />} />
               <Route path="leaves" element={<LeavesPage />} />
+            </Route>
+            <Route element={<RequireNightHalt />}>
               <Route path="night-halt" element={<NightHaltPage />} />
             </Route>
           </Route>
 
           <Route path="hr-supplies" element={<HrSuppliesPage />} />
-          <Route element={<RequireFieldModules />}>
+          <Route element={<RequireExpenses />}>
             <Route path="expense" element={<ExpensePage />} />
+          </Route>
+          <Route element={<RequireActivities />}>
             <Route path="activities" element={<ActivitiesPage />} />
+          </Route>
+          <Route element={<RequireDemo />}>
             <Route path="demo" element={<DemoPage />} />
           </Route>
           <Route element={<RequireAdvances />}>
@@ -140,6 +195,9 @@ export default function App() {
           <Route path="map" element={<MapPage />} />
           <Route element={<RequireAdmin />}>
             <Route path="admin" element={<AdminPage />} />
+          </Route>
+          <Route element={<RequireVendorAccess />}>
+            <Route path="admin/vendors" element={<AdminPage />} />
           </Route>
 
           <Route path="*" element={<NotFoundPage />} />

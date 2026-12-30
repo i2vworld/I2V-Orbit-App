@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { Layers3, List, Settings, ShieldCheck, Users as UsersIcon } from 'lucide-react'
-import EmptyState from '../components/EmptyState'
 import ErrorState from '../components/ErrorState'
 import AdminDirectoryPanel from '../components/admin/AdminDirectoryPanel'
 import AdminFeaturesPanel from '../components/admin/AdminFeaturesPanel'
@@ -9,17 +8,22 @@ import AdminGeoPanel from '../components/admin/AdminGeoPanel'
 import AdminLookupsPanel from '../components/admin/AdminLookupsPanel'
 import AdminModulesPanel from '../components/admin/AdminModulesPanel'
 import AdminProductsPanel from '../components/admin/AdminProductsPanel'
+import AdminRoleFeaturesPanel from '../components/admin/AdminRoleFeaturesPanel'
 import AdminRolesPanel from '../components/admin/AdminRolesPanel'
 import AdminUsersPanel from '../components/admin/AdminUsersPanel'
+import AdminVendorsPanel from '../components/admin/AdminVendorsPanel'
 import PasswordFormModal from '../components/admin/PasswordFormModal'
 import RoleFormModal from '../components/admin/RoleFormModal'
 import UserFormModal from '../components/admin/UserFormModal'
 import { adminApi } from '../api/client'
+import { isAdminRole, isOperationsManagerRole } from '../auth/roles'
+import { useAuth } from '../context/AuthContext'
 import { useApiQuery } from '../hooks/useApiQuery'
 import '../styles-admin.css'
 
 const TOP_TABS = [
   { key: 'management', label: 'User management' },
+  { key: 'vendors', label: 'Vendors' },
   { key: 'directory', label: 'User directory' },
   { key: 'products', label: 'Products' },
   { key: 'geo', label: 'Geo' },
@@ -34,22 +38,24 @@ const SECTIONS = [
   { key: 'roleFeatures', label: 'Role features', icon: List },
 ]
 
-const EMPTY_SECTIONS = {
-  roleFeatures: {
-    icon: List,
-    title: 'No role-feature mapping in this database',
-    description:
-      'The source export stores attendance, correction tickets and leaves only.',
-  },
-}
-
 export default function AdminPage() {
+  const { user } = useAuth()
+  const vendorOnly =
+    isOperationsManagerRole(user?.role) && !isAdminRole(user?.role)
+  const visibleTabs = vendorOnly
+    ? TOP_TABS.filter((tab) => tab.key === 'vendors')
+    : TOP_TABS
   const [searchParams] = useSearchParams()
   const location = useLocation()
   const requestedTopTab = searchParams.get('tab')
   const requestedSection = searchParams.get('section')
+  const requestedVendorsRoute = /^\/admin\/vendors\/?$/.test(location.pathname)
   const [topTab, setTopTab] = useState(() =>
-    TOP_TABS.some((tab) => tab.key === requestedTopTab) ? requestedTopTab : 'management',
+    vendorOnly || requestedVendorsRoute
+      ? 'vendors'
+      : TOP_TABS.some((tab) => tab.key === requestedTopTab)
+        ? requestedTopTab
+        : 'management',
   )
   const [section, setSection] = useState(() =>
     SECTIONS.some((item) => item.key === requestedSection) ? requestedSection : 'users',
@@ -57,20 +63,29 @@ export default function AdminPage() {
   const [userModal, setUserModal] = useState(null)
 
   useEffect(() => {
-    if (TOP_TABS.some((tab) => tab.key === requestedTopTab)) setTopTab(requestedTopTab)
+    if (vendorOnly) {
+      setTopTab('vendors')
+      return
+    }
+    if (requestedVendorsRoute) {
+      setTopTab('vendors')
+    } else if (TOP_TABS.some((tab) => tab.key === requestedTopTab)) {
+      setTopTab(requestedTopTab)
+    }
     if (SECTIONS.some((item) => item.key === requestedSection)) setSection(requestedSection)
-  }, [requestedTopTab, requestedSection, location.key])
+  }, [requestedTopTab, requestedSection, requestedVendorsRoute, location.key, vendorOnly])
   const [roleModal, setRoleModal] = useState(null)
   const [passwordModal, setPasswordModal] = useState(null)
 
-  const needsUsers = topTab === 'management' || topTab === 'directory'
+  const needsUsers =
+    !vendorOnly && (topTab === 'management' || topTab === 'directory')
   const adminUsersQuery = useApiQuery(
     (signal) => adminApi.users(signal),
     [],
     { enabled: needsUsers },
   )
   const rolesQuery = useApiQuery((signal) => adminApi.roles(signal), [], {
-    enabled: topTab === 'management',
+    enabled: !vendorOnly && topTab === 'management',
   })
   const unitsQuery = useApiQuery((signal) => adminApi.geo('units', signal), [], {
     enabled: Boolean(userModal),
@@ -130,20 +145,12 @@ export default function AdminPage() {
     return [...names].sort((a, b) => a.localeCompare(b))
   }, [rolesQuery.data, rows])
 
-  const renderEmpty = (key) => {
-    const config = EMPTY_SECTIONS[key]
-    const Icon = config.icon
-    return (
-      <div className="admin-empty">
-        <EmptyState icon={Icon} title={config.title} description={config.description} />
-      </div>
-    )
-  }
+  const renderEmpty = () => null
 
   return (
     <div className="admin-page">
       <nav className="sub-tabs admin-tabs" aria-label="Admin sections">
-        {TOP_TABS.map((tab) => (
+        {visibleTabs.map((tab) => (
           <button
             key={tab.key}
             type="button"
@@ -156,7 +163,7 @@ export default function AdminPage() {
         ))}
       </nav>
 
-      {topTab === 'management' ? (
+      {!vendorOnly && topTab === 'management' ? (
         <div className="admin-layout">
           <nav className="admin-sections" aria-label="Admin sub-sections">
             {SECTIONS.map((item) => {
@@ -219,6 +226,8 @@ export default function AdminPage() {
               <AdminModulesPanel />
             ) : section === 'features' ? (
               <AdminFeaturesPanel />
+            ) : section === 'roleFeatures' ? (
+              <AdminRoleFeaturesPanel />
             ) : (
               renderEmpty(section)
             )}
@@ -226,7 +235,7 @@ export default function AdminPage() {
         </div>
       ) : null}
 
-      {topTab === 'directory' ? (
+      {!vendorOnly && topTab === 'directory' ? (
         adminUsersQuery.error ? (
           <ErrorState
             error={adminUsersQuery.error}
@@ -238,12 +247,14 @@ export default function AdminPage() {
         )
       ) : null}
 
-      {topTab === 'geo' ? <AdminGeoPanel /> : null}
+      {topTab === 'vendors' ? <AdminVendorsPanel /> : null}
 
-      {topTab === 'products' ? <AdminProductsPanel /> : null}
-      {topTab === 'lookups' ? <AdminLookupsPanel /> : null}
+      {!vendorOnly && topTab === 'geo' ? <AdminGeoPanel /> : null}
 
-      {userModal ? (
+      {!vendorOnly && topTab === 'products' ? <AdminProductsPanel /> : null}
+      {!vendorOnly && topTab === 'lookups' ? <AdminLookupsPanel /> : null}
+
+      {!vendorOnly && userModal ? (
         <UserFormModal
           mode={userModal.mode}
           row={userModal.row}
@@ -257,7 +268,7 @@ export default function AdminPage() {
         />
       ) : null}
 
-      {roleModal ? (
+      {!vendorOnly && roleModal ? (
         <RoleFormModal
           mode={roleModal.mode}
           role={roleModal.role}
@@ -270,7 +281,7 @@ export default function AdminPage() {
         />
       ) : null}
 
-      {passwordModal ? (
+      {!vendorOnly && passwordModal ? (
         <PasswordFormModal
           row={passwordModal}
           onClose={() => setPasswordModal(null)}

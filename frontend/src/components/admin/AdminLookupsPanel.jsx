@@ -15,18 +15,33 @@ const SECTIONS = [
 
 const CATEGORY_COLUMNS = [{ key: 'name', label: 'Lookup category' }]
 const VALUE_COLUMNS = [
-  { key: 'parent', label: 'Lookup category' },
-  { key: 'name', label: 'Value' },
-  { key: 'code', label: 'Item id' },
+  { key: 'parent', label: 'Category' },
+  { key: 'config', label: 'Config' },
+  { key: 'name', label: 'Lookup name' },
+  { key: 'expenseThreshold', label: 'Expense threshold' },
 ]
 
-const EMPTY_SEARCH = { name: '', parent: '', code: '', active: '' }
+const EMPTY_SEARCH = {
+  name: '',
+  parent: '',
+  config: '',
+  expenseThreshold: '',
+  code: '',
+  active: '',
+}
 
 function matches(row, search) {
   const contains = (value, needle) =>
-    String(value || '').toLowerCase().includes(needle)
+    String(value ?? '').toLowerCase().includes(needle)
   if (search.name && !contains(row.name, search.name.toLowerCase())) return false
   if (search.parent && !contains(row.parent, search.parent.toLowerCase())) return false
+  if (search.config && !contains(row.config, search.config.toLowerCase())) return false
+  if (
+    search.expenseThreshold &&
+    !contains(row.expenseThreshold, search.expenseThreshold.toLowerCase())
+  ) {
+    return false
+  }
   if (search.code && !contains(row.code, search.code.toLowerCase())) return false
   if (search.active) {
     const label = row.active ? 'active' : 'inactive'
@@ -36,7 +51,7 @@ function matches(row, search) {
 }
 
 export default function AdminLookupsPanel() {
-  const [section, setSection] = useState('category')
+  const [section, setSection] = useState('values')
   const categoriesQuery = useApiQuery((signal) => adminApi.lookupCategories(signal), [])
   const valuesQuery = useApiQuery((signal) => adminApi.lookupItems(signal), [])
   const [search, setSearch] = useState(EMPTY_SEARCH)
@@ -81,17 +96,25 @@ export default function AdminLookupsPanel() {
       title: isCategory ? 'Lookup categories report' : 'Lookup values report',
       subtitle: `${filtered.length} ${isCategory ? 'categories' : 'values'}`,
       header: isCategory
-        ? ['#', 'Lookup category', 'Status']
-        : ['#', 'Lookup category', 'Value', 'Item id', 'Status'],
-      widths: isCategory ? [6, 28, 12] : [6, 24, 26, 14, 12],
+        ? ['S No', 'Lookup category', 'Status']
+        : [
+            'S No',
+            'Category',
+            'Config',
+            'Lookup name',
+            'Expense threshold',
+            'Status',
+          ],
+      widths: isCategory ? [6, 28, 12] : [6, 24, 18, 34, 18, 12],
       rows: filtered.map((row, index) =>
         isCategory
           ? [index + 1, row.name || '', row.active ? 'Active' : 'Inactive']
           : [
               index + 1,
               row.parent || '',
+              row.config || '',
               row.name || '',
-              row.code || '',
+              row.expenseThreshold || '',
               row.active ? 'Active' : 'Inactive',
             ],
       ),
@@ -126,19 +149,29 @@ export default function AdminLookupsPanel() {
       : [
           {
             key: 'parent',
-            label: 'Lookup category',
+            label: 'Category',
             required: true,
             type: 'select',
             options: categoryNames,
             placeholder: 'Select category',
-            errorMessage: 'Please select a Lookup category',
+            errorMessage: 'Please select a Category',
           },
           {
             key: 'name',
-            label: 'Value',
+            label: 'Lookup name',
             required: true,
             grow: true,
-            errorMessage: 'Please enter Value',
+            errorMessage: 'Please enter Lookup name',
+          },
+          {
+            key: 'config',
+            label: 'Config',
+            placeholder: 'Optional',
+          },
+          {
+            key: 'expenseThreshold',
+            label: 'Expense threshold',
+            placeholder: 'e.g. 90',
           },
           { key: 'code', label: 'Item id' },
           { key: 'active', label: 'Active', type: 'toggle' },
@@ -192,6 +225,9 @@ export default function AdminLookupsPanel() {
                     ? 'No lookup categories match'
                     : 'No lookup values match'
                 }
+                indexLabel="S No"
+                className={section === 'values' ? 'is-lookup-values' : ''}
+                showStatusText={section !== 'values'}
               />
               <CatalogFooter
                 total={filtered.length}
@@ -237,6 +273,8 @@ export default function AdminLookupsPanel() {
               ? {
                   name: modal.row.name || '',
                   parent: modal.row.parent || '',
+                  config: modal.row.config || '',
+                  expenseThreshold: modal.row.expenseThreshold || '',
                   code: modal.row.code || '',
                   active: Boolean(modal.row.active),
                 }
@@ -258,6 +296,8 @@ export default function AdminLookupsPanel() {
               const payload = {
                 parent: values.parent.trim(),
                 name: values.name.trim(),
+                config: (values.config || '').trim(),
+                expenseThreshold: (values.expenseThreshold || '').trim(),
                 code: (values.code || '').trim(),
                 active: Boolean(values.active),
               }

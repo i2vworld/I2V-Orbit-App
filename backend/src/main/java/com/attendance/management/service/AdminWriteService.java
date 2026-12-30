@@ -5,6 +5,9 @@ import com.attendance.management.dto.BrandDto;
 import com.attendance.management.dto.CatalogRowDto;
 import com.attendance.management.dto.RoleDto;
 import com.attendance.management.exception.InvalidFilterException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -28,6 +31,7 @@ public class AdminWriteService {
 
     private static final DateTimeFormatter NOW_FORMAT =
             DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSZ");
+    private static final ObjectMapper JSON = new ObjectMapper();
 
     private final JdbcTemplate jdbc;
     private final ApplicationEventPublisher events;
@@ -195,8 +199,10 @@ public class AdminWriteService {
     @Transactional
     public void saveLookupItem(String id, CatalogRowDto input) {
         String parent = requireText(input.parent(), "Please select a Lookup category", 200);
-        String name = requireText(input.name(), "Please enter Value", 200);
+        String name = requireText(input.name(), "Please enter Lookup name", 200);
         String code = optionalText(input.code(), 100);
+        String config = optionalText(input.config(), 200);
+        String threshold = optionalText(input.expenseThreshold(), 100);
         String active = input.active() ? "1" : "0";
         String categoryId = lookup(
                 "SELECT TOP 1 LookupCategoryId FROM dbo.LookupCategory WHERE LookupCategoryName = ?",
@@ -204,20 +210,55 @@ public class AdminWriteService {
 
         if (isBlank(id)) {
             String key = newRowId();
+            String langData = lookupLangData(null, name, threshold);
             jdbc.update("""
                     INSERT INTO dbo.Lookup
-                    (_id, LookupCategoryId, LookupCategoryName, ItemId, en, IsActive,
-                     CreatedBy, CreatedDate)
-                    VALUES (?, ?, ?, ?, ?, ?, 'Admin', ?)
-                    """, key, categoryId, parent, code, name, active, nowIso());
+                    (_id, LookupCategoryId, LookupCategoryName, ItemId, en, Prefix, LangData,
+                     IsActive, CreatedBy, CreatedDate)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Admin', ?)
+                    """, key, categoryId, parent, code, name, config, langData, active, nowIso());
             return;
         }
 
+        String existingLangData = null;
+        try {
+            existingLangData = jdbc.query(
+                    "SELECT LangData FROM dbo.Lookup WHERE _id = ?",
+                    rs -> rs.next() ? rs.getString(1) : null,
+                    id);
+        } catch (org.springframework.dao.DataAccessException ex) {
+            existingLangData = null;
+        }
+        String langData = lookupLangData(existingLangData, name, threshold);
         requireUpdated(jdbc.update("""
                 UPDATE dbo.Lookup SET LookupCategoryId = ?, LookupCategoryName = ?, ItemId = ?,
-                                      en = ?, IsActive = ?, UpdatedBy = 'Admin', UpdatedDate = ?
+                                      en = ?, Prefix = ?, LangData = ?, IsActive = ?,
+                                      UpdatedBy = 'Admin', UpdatedDate = ?
                 WHERE _id = ?
-                """, categoryId, parent, code, name, active, nowIso(), id), "Lookup value");
+                """, categoryId, parent, code, name, config, langData, active, nowIso(), id),
+                "Lookup value");
+    }
+
+    /** Update the English name and expense threshold while keeping other LangData keys. */
+    private static String lookupLangData(String existing, String name, String threshold) {
+        ObjectNode node = JSON.createObjectNode();
+        if (existing != null && existing.trim().startsWith("{")) {
+            try {
+                JsonNode parsed = JSON.readTree(existing);
+                if (parsed != null && parsed.isObject()) {
+                    node = (ObjectNode) parsed.deepCopy();
+                }
+            } catch (Exception ignored) {
+                // Fall back to a fresh multilingual object.
+            }
+        }
+        node.put("en", name == null ? "" : name);
+        node.put("he", threshold == null ? "" : threshold);
+        try {
+            return JSON.writeValueAsString(node);
+        } catch (Exception ex) {
+            return "{\"en\":\"\",\"he\":\"\"}";
+        }
     }
 
     /* ------------------------------------------------------------------ */

@@ -2,7 +2,18 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { adminApi } from '../../api/client'
 
-function Field({ label, required, type = 'text', value, onChange, placeholder }) {
+function Field({
+  label,
+  required,
+  type = 'text',
+  value,
+  onChange,
+  placeholder,
+  name,
+  autoComplete = 'off',
+  readOnly = false,
+  onFocus,
+}) {
   return (
     <label className="admin-field">
       <span>
@@ -10,10 +21,15 @@ function Field({ label, required, type = 'text', value, onChange, placeholder })
       </span>
       <input
         type={type}
+        name={name}
         value={value}
         placeholder={placeholder || ''}
         onChange={onChange}
+        onFocus={onFocus}
         required={required}
+        autoComplete={autoComplete}
+        readOnly={readOnly}
+        spellCheck={false}
       />
     </label>
   )
@@ -48,6 +64,10 @@ export default function UserFormModal({ mode, row, roles, geoOptions = {}, onClo
   }))
   const [error, setError] = useState(null)
   const [saving, setSaving] = useState(false)
+  // Keep the credential fields non-writable until the admin focuses them so
+  // browser password managers cannot inject the signed-in admin's saved
+  // username/password into a new-user form on the same origin.
+  const [credentialUnlocked, setCredentialUnlocked] = useState(false)
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -89,6 +109,7 @@ export default function UserFormModal({ mode, row, roles, geoOptions = {}, onClo
   const geoChoices = (level, parent, current) => {
     const names = (geoOptions[level] || [])
       .filter((option) => !parent || option.parent === parent)
+      .filter((option) => option.active !== false || option.name === current)
       .map((option) => option.name)
       .filter(Boolean)
     const unique = [...new Set(names)]
@@ -226,13 +247,26 @@ export default function UserFormModal({ mode, row, roles, geoOptions = {}, onClo
             </select>
           </label>
 
-          <Field label="User name" required value={form.userName} onChange={update('userName')} />
+          <Field
+            label="User name"
+            required
+            value={form.userName}
+            onChange={update('userName')}
+            name={mode === 'add' ? 'new_user_login' : 'edit_user_login'}
+            autoComplete="off"
+            readOnly={!credentialUnlocked}
+            onFocus={() => setCredentialUnlocked(true)}
+          />
 
           <Field
             label={mode === 'edit' ? 'Password (leave blank to keep)' : 'Password'}
             type="password"
             value={form.password}
             onChange={update('password')}
+            name={mode === 'add' ? 'new_user_password' : 'edit_user_password'}
+            autoComplete="new-password"
+            readOnly={!credentialUnlocked}
+            onFocus={() => setCredentialUnlocked(true)}
           />
 
           <label className="admin-toggle-row">

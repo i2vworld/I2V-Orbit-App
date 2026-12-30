@@ -8,12 +8,20 @@ import {
   PlayCircle,
   Receipt,
   Settings,
+  Store,
   Wallet,
   X,
 } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { canViewAdvances, canViewFieldModules, isAdminRole } from '../auth/roles'
+import {
+  canViewActivities,
+  canViewAdvances,
+  canViewDemo,
+  canViewExpenses,
+  isAdminRole,
+  isOperationsManagerRole,
+} from '../auth/roles'
 
 export const navigationItems = [
   { label: 'Home', to: '/', icon: Home, end: true },
@@ -24,6 +32,7 @@ export const navigationItems = [
   { label: 'Activities', to: '/activities', icon: Activity },
   { label: 'Demo', to: '/demo', icon: PlayCircle },
   { label: 'Maps', to: '/map', icon: Map },
+  { label: 'Vendors', to: '/admin/vendors', icon: Store, vendorManagerOnly: true, end: true },
   { label: 'Admin', to: '/admin', icon: Settings },
 ]
 
@@ -40,11 +49,12 @@ export default function Sidebar({ open, onClose }) {
   const [indicator, setIndicator] = useState({ top: 0, height: 0, visible: false })
 
   const visibleItems = navigationItems.filter((item) => {
+    if (item.vendorManagerOnly) return isOperationsManagerRole(user?.role)
     if (item.to === '/admin') return isAdminRole(user?.role)
-    if (item.to === '/advances') return canViewAdvances(user?.role)
-    if (item.to === '/expense' || item.to === '/activities' || item.to === '/demo') {
-      return canViewFieldModules(user?.role)
-    }
+    if (item.to === '/advances') return canViewAdvances(user?.role, user?.features)
+    if (item.to === '/expense') return canViewExpenses(user?.role, user?.features)
+    if (item.to === '/activities') return canViewActivities(user?.role, user?.features)
+    if (item.to === '/demo') return canViewDemo(user?.role, user?.features)
     return true
   })
   const activeIndex = visibleItems.findIndex((item) => isRouteActive(location.pathname, item))
@@ -77,7 +87,7 @@ export default function Sidebar({ open, onClose }) {
       window.removeEventListener('resize', updateIndicator)
       if (observer) observer.disconnect()
     }
-  }, [activeIndex, open, visibleItems.length, location.pathname, user?.role])
+  }, [activeIndex, open, visibleItems.length, location.pathname, user?.role, user?.features])
 
   return (
     <aside

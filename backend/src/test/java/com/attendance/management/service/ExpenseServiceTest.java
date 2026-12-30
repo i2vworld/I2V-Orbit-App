@@ -243,6 +243,33 @@ class ExpenseServiceTest {
     }
 
     @Test
+    void misRowsRemoveExactDuplicatesAndSumFotSplitsIntoOneExpenseRow() {
+        when(repository.findAllClaims()).thenReturn(List.of());
+        ExpenseQueryRepository.SpendRecord duplicateOne = new ExpenseQueryRepository.SpendRecord(
+                "2026-06-15T00:00:00.000+0000", "Branding & Visibility", "Corn",
+                "WEST 1", "CHHINDWARA", "Chhindwara South", "CHAURAI KHAS", null, null,
+                "Direct Touch Advertising Agency", "3071.47", "Van", "6", "2026");
+        ExpenseQueryRepository.SpendRecord duplicateTwo = new ExpenseQueryRepository.SpendRecord(
+                "2026-06-15T00:00:00.000+0000", "Branding & Visibility", "Corn",
+                "WEST 1", "CHHINDWARA", "Chhindwara South", "CHAURAI KHAS", null, null,
+                "Direct Touch Advertising Agency", "3071.47", "Van", "6", "2026");
+        ExpenseQueryRepository.SpendRecord differentFot = new ExpenseQueryRepository.SpendRecord(
+                "2026-06-15T00:00:00.000+0000", "Branding & Visibility", "Corn",
+                "WEST 1", "CHHINDWARA", "Chhindwara South", "BISAPUR(MP)", null, null,
+                "Direct Touch Advertising Agency", "3071.47", "Van", "6", "2026");
+        when(repository.findAllSpendRows()).thenReturn(List.of(duplicateOne, duplicateTwo, differentFot));
+
+        var rows = service.mis(LocalDate.of(2026, 6, 1), LocalDate.of(2026, 6, 30));
+
+        assertThat(rows).hasSize(1);
+        assertThat(rows.getFirst().month()).isEqualTo("Jun");
+        assertThat(rows.getFirst().date()).isEqualTo(LocalDate.of(2026, 6, 15));
+        assertThat(rows.getFirst().squad()).isEqualTo("CHHINDWARA");
+        assertThat(rows.getFirst().territory()).isEqualTo("Chhindwara South");
+        assertThat(rows.getFirst().amount()).isEqualTo(6142.94);
+    }
+
+    @Test
     void nonManagerScopeSeesOnlyOwnClaimsAndNeverCompanyTrackedSpend() {
         when(repository.findAllClaims()).thenReturn(List.of(
                 claim("c1", "u1", "Asha", "2026-01-15T10:00:00.000+0000", 3,

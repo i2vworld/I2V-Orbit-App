@@ -17,6 +17,9 @@ export default function CatalogTable({
   startIndex = 0,
   loading = false,
   emptyLabel = 'No records match',
+  indexLabel = '#',
+  className = '',
+  showStatusText = true,
 }) {
   const columnCount = columns.length + 3
 
@@ -36,10 +39,10 @@ export default function CatalogTable({
 
   return (
     <div className="catalog-table-wrap">
-      <table className="catalog-table">
+      <table className={`catalog-table ${className}`.trim()}>
         <thead>
           <tr>
-            <th className="is-index">#</th>
+            <th className="is-index">{indexLabel}</th>
             {columns.map((column) => (
               <th key={column.key}>{column.label}</th>
             ))}
@@ -92,9 +95,11 @@ export default function CatalogTable({
                     className={`catalog-dot ${row.active ? 'is-active' : 'is-inactive'}`}
                     aria-hidden="true"
                   />
-                  <span className="catalog-status-text">
-                    {row.active ? 'Active' : 'Inactive'}
-                  </span>
+                  {showStatusText ? (
+                    <span className="catalog-status-text">
+                      {row.active ? 'Active' : 'Inactive'}
+                    </span>
+                  ) : null}
                 </td>
                 <td className="is-actions">
                   <button

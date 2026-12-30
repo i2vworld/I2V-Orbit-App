@@ -63,6 +63,17 @@ class AdvanceRepositoryTest {
                     )
                     """);
             s.execute("""
+                    CREATE TABLE dbo.Vendors (
+                        _id NVARCHAR(64) PRIMARY KEY, VendorId NVARCHAR(32), VendorName NVARCHAR(200),
+                        IsActive NVARCHAR(10), __mongo_raw NVARCHAR(4000)
+                    )
+                    """);
+            s.execute("""
+                    INSERT INTO dbo.Vendors (_id, VendorId, VendorName, IsActive, __mongo_raw)
+                    VALUES ('312', 'VID00312', 'SHREE GANESH CATERERS', '1',
+                            '{"__vendorProfileVersion":1,"mobile":"9876543210","gstNumber":"27AAPFU0939F1ZV"}')
+                    """);
+            s.execute("""
                     CREATE TABLE dbo.AdvanceEventFiles (
                         _id NVARCHAR(64) PRIMARY KEY, EventId NVARCHAR(64) NOT NULL,
                         PaymentId NVARCHAR(64), Kind NVARCHAR(20) NOT NULL,
@@ -196,6 +207,11 @@ class AdvanceRepositoryTest {
         assertThat(paid.totalPaidToVendors()).isEqualByComparingTo("6000");
         assertThat(paid.balance()).isEqualByComparingTo("3000");
         assertThat(service.vendors("Sharma")).hasSize(1);
+        assertThat(service.vendors("ganesh"))
+                .extracting(AdvanceDtos.VendorOption::name, AdvanceDtos.VendorOption::mobile,
+                        AdvanceDtos.VendorOption::gstin)
+                .containsExactly(org.assertj.core.groups.Tuple.tuple(
+                        "SHREE GANESH CATERERS", "9876543210", "27AAPFU0939F1ZV"));
 
         AdvanceDtos.EventDetail settled = service.submitSettlement(created.id(),
                 new AdvanceDtos.SettlementRequest("bills complete"));

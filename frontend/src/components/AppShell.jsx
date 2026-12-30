@@ -88,7 +88,7 @@ export default function AppShell() {
   const { user } = useAuth()
   const { meta, loading: metaLoading } = useMeta()
   const isHomeRoute = location.pathname === '/'
-  const canViewFieldData = canViewFieldModules(user?.role)
+  const canViewFieldData = canViewFieldModules(user?.role, user?.features)
   const [readUpdateIds, setReadUpdateIds] = useState(() =>
     readAdvanceReadIds(user?.username),
   )
@@ -106,7 +106,7 @@ export default function AppShell() {
     async (signal) => {
       const role = String(user?.role || '').trim().toLowerCase()
       const manager = isManagerRole(role)
-      const canField = canViewFieldModules(role)
+      const canField = canViewFieldModules(role, user?.features)
       const username = String(user?.username || '').trim()
       const items = []
       let pendingCount = 0
@@ -215,7 +215,7 @@ export default function AppShell() {
       items.sort(compareNotificationsNewestFirst)
       return { items: items.slice(0, 20), pendingCount }
     },
-    [user?.username, user?.role],
+    [user?.username, user?.role, user?.features],
     { enabled: Boolean(user?.username), globalLoading: false, keepPreviousData: true },
   )
   const reloadAdvanceNotifications = advanceNotificationsQuery.reload

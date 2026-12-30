@@ -4,6 +4,7 @@ import com.attendance.management.dto.LoginUserDto;
 import com.attendance.management.exception.InvalidCredentialsException;
 import com.attendance.management.service.AuthenticationService;
 import com.attendance.management.service.EmployeeAvatarService;
+import com.attendance.management.service.RoleFeatureService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -14,6 +15,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -29,6 +31,9 @@ class AuthControllerTest {
 
     @MockitoBean
     private EmployeeAvatarService employeeAvatarService;
+
+    @MockitoBean
+    private RoleFeatureService roleFeatureService;
 
     @Test
     void successfulDatabaseLoginReturnsOnlySafeUserProfileFields() throws Exception {
@@ -49,6 +54,21 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.accessToken").value("signed-token"))
                 .andExpect(jsonPath("$.tokenType").value("Bearer"))
                 .andExpect(jsonPath("$.password").doesNotExist());
+    }
+
+    @Test
+    void currentUserFeaturesAreReturnedSorted() throws Exception {
+        when(roleFeatureService.activeFeatureAliases("hrm_test"))
+                .thenReturn(new java.util.LinkedHashSet<>(java.util.List.of("HOME", "FIELDFORCE", "EXCELDOWNLOAD")));
+        var access = com.attendance.management.security.WorkspaceAccess.employee("HRM_test");
+        var authentication = new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
+                access, "test-token");
+
+        mockMvc.perform(get("/api/auth/features").principal(authentication))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0]").value("EXCELDOWNLOAD"))
+                .andExpect(jsonPath("$[1]").value("FIELDFORCE"))
+                .andExpect(jsonPath("$[2]").value("HOME"));
     }
 
     @Test
