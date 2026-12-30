@@ -16,7 +16,7 @@ export default function FormField({ label, required, style, ...props }: FormFiel
       <TextInput
         {...props}
         allowFontScaling={false}
-        placeholderTextColor="#9AA0A7"
+        placeholderTextColor="#94A3B8"
         style={[styles.input, style]}
       />
     </View>
@@ -25,17 +25,17 @@ export default function FormField({ label, required, style, ...props }: FormFiel
 
 const styles = StyleSheet.create({
   wrapper: { gap: 6 },
-  label: { color: '#30343A', fontFamily: fonts.bold, fontSize: 12 },
-  required: { color: '#D92D20' },
+  label: { color: '#1E293B', fontFamily: fonts.bold, fontSize: 12 },
+  required: { color: '#D71920' },
   input: {
     minHeight: 46,
     paddingHorizontal: 13,
     paddingVertical: 10,
     borderRadius: 9,
     borderWidth: 1,
-    borderColor: '#D9DCE0',
+    borderColor: '#CBD5E1',
     backgroundColor: '#FFFFFF',
-    color: '#17191C',
+    color: '#0F172A',
     fontFamily: fonts.regular,
     fontSize: 13.5,
   },

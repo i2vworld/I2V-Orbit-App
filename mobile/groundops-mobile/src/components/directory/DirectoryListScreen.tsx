@@ -76,12 +76,12 @@ export default function DirectoryListScreen({
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right', 'bottom']}>
       <ScreenHeader title={title} onBack={onBack} />
       <View style={styles.searchWrap}>
-        <Ionicons name="search-outline" size={18} color="#8B929A" />
+        <Ionicons name="search-outline" size={18} color="#94A3B8" />
         <TextInput
           value={search}
           onChangeText={setSearch}
           placeholder="Search"
-          placeholderTextColor="#8B929A"
+          placeholderTextColor="#94A3B8"
           style={styles.search}
           autoCapitalize="none"
           autoCorrect={false}
@@ -89,7 +89,7 @@ export default function DirectoryListScreen({
       </View>
       {loading ? (
         <View style={styles.center}>
-          <ActivityIndicator size="small" color="#E00000" />
+          <ActivityIndicator size="small" color="#D71920" />
         </View>
       ) : error ? (
         <View style={styles.center}>
@@ -114,7 +114,7 @@ export default function DirectoryListScreen({
               onRefresh={() => {
                 void fetch(search, true);
               }}
-              tintColor="#E00000"
+              tintColor="#D71920"
             />
           }
           ListEmptyComponent={
@@ -152,7 +152,7 @@ export default function DirectoryListScreen({
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#F5F6F7' },
+  safeArea: { flex: 1, backgroundColor: '#F3F5F8' },
   searchWrap: {
     margin: 14,
     marginBottom: 0,
@@ -163,12 +163,12 @@ const styles = StyleSheet.create({
     gap: 8,
     borderRadius: 9,
     borderWidth: 1,
-    borderColor: '#E0E2E5',
+    borderColor: '#E2E8F0',
     backgroundColor: '#FFFFFF',
   },
   search: {
     flex: 1,
-    color: '#17191C',
+    color: '#0F172A',
     fontFamily: fonts.regular,
     fontSize: 13,
   },
@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E6E8',
+    borderColor: '#E2E8F0',
     backgroundColor: '#FFFFFF',
   },
   rowTop: {
@@ -188,22 +188,22 @@ const styles = StyleSheet.create({
   },
   name: {
     flex: 1,
-    color: '#17191C',
+    color: '#0F172A',
     fontFamily: fonts.bold,
     fontSize: 14,
   },
   statusDot: { width: 8, height: 8, borderRadius: 4 },
-  activeDot: { backgroundColor: '#1AA650' },
-  inactiveDot: { backgroundColor: '#D92D3A' },
+  activeDot: { backgroundColor: '#16A34A' },
+  inactiveDot: { backgroundColor: '#D71920' },
   meta: {
     marginTop: 6,
-    color: '#62676E',
+    color: '#475569',
     fontFamily: fonts.regular,
     fontSize: 12,
   },
   location: {
     marginTop: 5,
-    color: '#8A8F96',
+    color: '#94A3B8',
     fontFamily: fonts.regular,
     fontSize: 11,
   },
@@ -215,13 +215,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     gap: 10,
   },
-  error: { color: '#B4232E', fontFamily: fonts.regular, fontSize: 13, textAlign: 'center' },
-  empty: { color: '#8A8F96', fontFamily: fonts.regular, fontSize: 13 },
+  error: { color: '#B3141A', fontFamily: fonts.regular, fontSize: 13, textAlign: 'center' },
+  empty: { color: '#94A3B8', fontFamily: fonts.regular, fontSize: 13 },
   retry: {
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 8,
-    backgroundColor: '#F0F0F2',
+    backgroundColor: '#EEF2F6',
   },
-  retryText: { color: '#22252A', fontFamily: fonts.bold, fontSize: 12 },
+  retryText: { color: '#1E293B', fontFamily: fonts.bold, fontSize: 12 },
 });

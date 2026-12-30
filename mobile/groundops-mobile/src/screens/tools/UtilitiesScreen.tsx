@@ -17,7 +17,7 @@ export default function UtilitiesScreen({ navigation }: Props) {
       <ScreenHeader title="Utilities" onBack={() => navigation.goBack()} />
       <View style={styles.content}>
         <View style={styles.card}>
-          <Text style={styles.title}>GroundOps utility information</Text>
+          <Text style={styles.title}>I2V Orbit utility information</Text>
           <Row label="API endpoint" value={API_BASE_URL} />
           <Row label="App version" value={APP_VERSION} />
           <Row label="Account" value={session?.username || '—'} />
@@ -57,28 +57,28 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#F5F6F7' },
+  safeArea: { flex: 1, backgroundColor: '#F3F5F8' },
   content: { padding: 18 },
   card: {
     padding: 18,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#E3E5E8',
+    borderColor: '#E2E8F0',
     backgroundColor: '#FFFFFF',
     gap: 11,
   },
-  title: { color: '#17191C', fontFamily: fonts.bold, fontSize: 17, marginBottom: 4 },
+  title: { color: '#0F172A', fontFamily: fonts.bold, fontSize: 17, marginBottom: 4 },
   row: { flexDirection: 'row', gap: 12 },
-  label: { width: 92, color: '#8A9098', fontFamily: fonts.regular, fontSize: 11 },
-  value: { flex: 1, color: '#24282D', fontFamily: fonts.regular, fontSize: 12 },
+  label: { width: 92, color: '#94A3B8', fontFamily: fonts.regular, fontSize: 11 },
+  value: { flex: 1, color: '#1E293B', fontFamily: fonts.regular, fontSize: 12 },
   button: {
     minHeight: 44,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 8,
-    backgroundColor: '#E00000',
+    backgroundColor: '#D71920',
     marginTop: 6,
   },
   buttonText: { color: '#FFFFFF', fontFamily: fonts.bold, fontSize: 13 },
-  note: { color: '#8A8F96', fontFamily: fonts.regular, fontSize: 11, lineHeight: 16 },
+  note: { color: '#94A3B8', fontFamily: fonts.regular, fontSize: 11, lineHeight: 16 },
 });

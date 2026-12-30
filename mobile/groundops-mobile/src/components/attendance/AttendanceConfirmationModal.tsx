@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
     paddingTop: 24,
     paddingBottom: 22,
     borderRadius: 24,
-    backgroundColor: '#F3EDF7',
+    backgroundColor: '#FDECEC',
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 0.2,
@@ -141,21 +141,21 @@ const styles = StyleSheet.create({
     elevation: 10,
   },
   title: {
-    color: '#0B0C0E',
+    color: '#0F2430',
     fontFamily: fonts.bold,
     fontSize: 25,
     lineHeight: 31,
   },
   message: {
     marginTop: 18,
-    color: '#282B30',
+    color: '#1E293B',
     fontFamily: fonts.regular,
     fontSize: 15.5,
     lineHeight: 22,
   },
   error: {
     marginTop: 14,
-    color: '#B4232E',
+    color: '#B3141A',
     fontFamily: fonts.regular,
     fontSize: 12.5,
     lineHeight: 17,
@@ -178,20 +178,20 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   cancelPressed: {
-    backgroundColor: '#F0F0F0',
+    backgroundColor: '#EEF2F6',
   },
   confirm: {
     minWidth: 112,
-    backgroundColor: '#050505',
+    backgroundColor: '#0F2430',
   },
   confirmPressed: {
-    backgroundColor: '#202020',
+    backgroundColor: '#1E293B',
   },
   disabled: {
     opacity: 0.62,
   },
   cancelText: {
-    color: '#17191C',
+    color: '#0F172A',
     fontFamily: fonts.bold,
     fontSize: 16,
   },

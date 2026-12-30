@@ -27,15 +27,43 @@ import { fonts } from '../../constants/theme';
 import { useAttendanceDashboard } from '../../hooks/useAttendanceDashboard';
 import { useAuth } from '../../hooks/useAuth';
 import { grantedDashboardFeatures, isFeatureGranted } from '../../features/featureRegistry';
+import { useSync } from '../../contexts/SyncContext';
 import { useToast } from '../../contexts/ToastContext';
+import { OFFLINE_SAVED_MESSAGE } from '../../services/offline/offlineMutations';
 import { readPendingExpensePrompt } from '../../services/storage/pendingExpensePromptStorage';
 import type { AppStackParamList } from '../../navigation/AppNavigator';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'Home'>;
 
+function formatSyncedAt(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) {
+    return iso;
+  }
+  const hours24 = date.getHours();
+  const period = hours24 >= 12 ? 'PM' : 'AM';
+  const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  return `${hours12}:${minutes} ${period}`;
+}
+
+function pluralChanges(count: number): string {
+  return `${count} offline change${count === 1 ? '' : 's'}`;
+}
+
 export default function DashboardScreen({ navigation }: Props) {
   const { session, signOut, permissions } = useAuth();
   const { showSuccess, showError } = useToast();
+  const {
+    online,
+    pendingCount,
+    failedCount,
+    syncing,
+    lastSyncedAt,
+    lastFailedError,
+    syncRevision,
+    syncNow,
+  } = useSync();
   const {
     attendance,
     hasPermission,
@@ -52,6 +80,16 @@ export default function DashboardScreen({ navigation }: Props) {
   const [submitting, setSubmitting] = useState(false);
 
   const restoredPendingFor = useRef<string | null>(null);
+  const syncRevisionRef = useRef(syncRevision);
+
+  useEffect(() => {
+    if (syncRevisionRef.current === syncRevision) {
+      return;
+    }
+    syncRevisionRef.current = syncRevision;
+    // Offline attendance actions were uploaded: reload today's server state.
+    void refresh();
+  }, [refresh, syncRevision]);
 
   useEffect(() => {
     const username = session?.username;
@@ -101,11 +139,13 @@ export default function DashboardScreen({ navigation }: Props) {
     setSubmitting(true);
     setModalError(null);
     try {
-      if (modalMode === 'start') {
-        await checkIn();
+      const outcome =
+        modalMode === 'start' ? await checkIn() : await checkOut();
+      if (outcome === 'queued') {
+        showSuccess(OFFLINE_SAVED_MESSAGE);
+      } else if (modalMode === 'start') {
         showSuccess('Started work successfully!');
       } else {
-        await checkOut();
         showSuccess('Ended work successfully!');
       }
       setModalMode(null);
@@ -119,10 +159,58 @@ export default function DashboardScreen({ navigation }: Props) {
     }
   };
 
+  const runManualSync = () => {
+    void syncNow().catch(() => undefined);
+  };
+
   const showCloudInfo = () => {
+    const totalQueued = pendingCount + failedCount;
+    if (!online) {
+      Alert.alert(
+        'You are offline',
+        totalQueued > 0
+          ? `${pluralChanges(totalQueued)} saved locally and will sync automatically when you are back online.`
+          : 'Changes you save now are stored on this device and will sync automatically when you are back online.',
+      );
+      return;
+    }
+    if (syncing) {
+      Alert.alert(
+        'Syncing…',
+        'Uploading your offline changes to the GroundOps server.',
+      );
+      return;
+    }
+    if (totalQueued > 0) {
+      const lines: string[] = [];
+      if (pendingCount > 0) {
+        lines.push(`${pluralChanges(pendingCount)} waiting to sync.`);
+      }
+      if (failedCount > 0) {
+        lines.push(`${pluralChanges(failedCount)} failed to sync.`);
+        if (lastFailedError) {
+          lines.push(`Last error: ${lastFailedError}`);
+        }
+      }
+      lines.push('Tap "Sync now" to upload your saved changes.');
+      Alert.alert(
+        failedCount > 0
+          ? 'Some changes failed to sync'
+          : 'Changes waiting to sync',
+        lines.join('\n\n'),
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Sync now', onPress: runManualSync },
+        ],
+      );
+      return;
+    }
+    const syncedTime = lastSyncedAt ? formatSyncedAt(lastSyncedAt) : null;
     Alert.alert(
-      'Cloud upload unavailable',
-      'This build reads attendance directly from the local GroundOps server. There is no separate upload queue.',
+      'All changes synced',
+      syncedTime
+        ? `Everything is up to date. Last synced at ${syncedTime}.`
+        : 'Everything is up to date. There are no offline changes waiting to sync.',
     );
   };
 
@@ -150,7 +238,7 @@ export default function DashboardScreen({ navigation }: Props) {
     if (loading) {
       return (
         <View style={styles.centerState} testID="attendance-loading">
-          <ActivityIndicator size="small" color="#E00000" />
+          <ActivityIndicator size="small" color="#D71920" />
           <Text allowFontScaling={false} style={styles.stateText}>
             Loading attendance...
           </Text>
@@ -244,7 +332,11 @@ export default function DashboardScreen({ navigation }: Props) {
       <ProfileDrawer
         visible={drawerOpen}
         onClose={() => setDrawerOpen(false)}
-        onNavigate={(route) => navigation.navigate(route)}
+        onNavigate={(route) => {
+          // ProfileDrawer only emits param-less routes, but its prop type also
+          // includes parameterized routes that typed navigate() rejects as a union.
+          navigation.navigate(route as never);
+        }}
       />
 
       <AttendanceConfirmationModal
@@ -268,7 +360,7 @@ const styles = StyleSheet.create({
   },
   screen: {
     flex: 1,
-    backgroundColor: '#F8F9FB',
+    backgroundColor: '#F3F5F8',
   },
   webSafeArea: {
     paddingTop: 42,
@@ -291,11 +383,11 @@ const styles = StyleSheet.create({
     gap: 10,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E3E4E6',
+    borderColor: '#E2E8F0',
     backgroundColor: '#FFFFFF',
   },
   stateText: {
-    color: '#757A80',
+    color: '#64748B',
     fontFamily: fonts.regular,
     fontSize: 13,
     textAlign: 'center',
@@ -306,22 +398,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 9,
     borderRadius: 8,
-    backgroundColor: '#FDECEE',
+    backgroundColor: '#FDECEC',
     borderWidth: 1,
-    borderColor: '#F0B8BD',
+    borderColor: '#F3B4B7',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
   },
   errorText: {
     flex: 1,
-    color: '#B4232E',
+    color: '#B3141A',
     fontFamily: fonts.regular,
     fontSize: 11.5,
     lineHeight: 16,
   },
   errorRetry: {
-    color: '#B4232E',
+    color: '#B3141A',
     fontFamily: fonts.bold,
     fontSize: 11.5,
   },
@@ -329,10 +421,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 6,
-    backgroundColor: '#F1F1F3',
+    backgroundColor: '#EEF2F6',
   },
   retryText: {
-    color: '#26292D',
+    color: '#1E293B',
     fontFamily: fonts.bold,
     fontSize: 12,
   },

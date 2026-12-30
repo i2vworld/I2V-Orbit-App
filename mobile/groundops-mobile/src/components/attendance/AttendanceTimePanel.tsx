@@ -26,7 +26,7 @@ function TimeSection({
         <Ionicons
           name={icon}
           size={16}
-          color={active ? '#1C9C4B' : '#C5C7CB'}
+          color={active ? '#16A34A' : '#CBD5E1'}
         />
       </View>
       <View style={styles.textBlock}>
@@ -80,9 +80,9 @@ const styles = StyleSheet.create({
     paddingTop: 13.4,
     paddingBottom: 1.6,
     borderWidth: 1,
-    borderColor: '#E5E6E8',
+    borderColor: '#E2E8F0',
     borderRadius: 9,
-    backgroundColor: '#F9FAFC',
+    backgroundColor: '#F3F5F8',
   },
   section: {
     flex: 1,
@@ -97,10 +97,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 8,
-    backgroundColor: '#F1F2F4',
+    backgroundColor: '#EEF2F6',
   },
   iconBoxActive: {
-    backgroundColor: '#E9F8EE',
+    backgroundColor: '#DCFCE7',
   },
   textBlock: {
     marginLeft: 9,
@@ -108,19 +108,19 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   label: {
-    color: '#969BA2',
+    color: '#94A3B8',
     fontFamily: fonts.bold,
     fontSize: 10.5,
     letterSpacing: 0.7,
   },
   value: {
     marginTop: 3,
-    color: '#A5AAB0',
+    color: '#94A3B8',
     fontFamily: fonts.bold,
     fontSize: 15,
   },
   valueActive: {
-    color: '#1A1C1F',
+    color: '#0F172A',
     fontSize: 16,
   },
   divider: {
@@ -128,6 +128,6 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     marginVertical: 3,
     marginHorizontal: 9,
-    backgroundColor: '#E5E6E8',
+    backgroundColor: '#E2E8F0',
   },
 });

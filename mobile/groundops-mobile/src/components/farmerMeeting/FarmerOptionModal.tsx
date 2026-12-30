@@ -61,17 +61,17 @@ export default function FarmerOptionModal({
               {title}
             </Text>
             <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close picker" style={styles.close}>
-              <Ionicons name="close" size={21} color="#17191C" />
+              <Ionicons name="close" size={21} color="#0F172A" />
             </Pressable>
           </View>
           <View style={styles.searchWrap}>
-            <Ionicons name="search-outline" size={18} color="#777C83" />
+            <Ionicons name="search-outline" size={18} color="#64748B" />
             <TextInput
               allowFontScaling={false}
               value={search}
               onChangeText={setSearch}
               placeholder={`Search ${title.toLowerCase()}`}
-              placeholderTextColor="#9AA0A7"
+              placeholderTextColor="#94A3B8"
               style={styles.searchInput}
               autoCorrect={false}
             />
@@ -99,7 +99,7 @@ export default function FarmerOptionModal({
                     <Text allowFontScaling={false} style={[styles.optionText, selected ? styles.optionTextSelected : null]}>
                       {item.name}
                     </Text>
-                    {selected ? <Ionicons name="checkmark" size={19} color="#C10000" /> : null}
+                    {selected ? <Ionicons name="checkmark" size={19} color="#D71920" /> : null}
                   </Pressable>
                 );
               }}
@@ -128,14 +128,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  title: { color: '#17191C', fontFamily: fonts.bold, fontSize: 18 },
+  title: { color: '#0F172A', fontFamily: fonts.bold, fontSize: 18 },
   close: {
     width: 34,
     height: 34,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 17,
-    backgroundColor: '#F1F2F4',
+    backgroundColor: '#EEF2F6',
   },
   searchWrap: {
     minHeight: 44,
@@ -147,10 +147,10 @@ const styles = StyleSheet.create({
     gap: 8,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#D9DCE0',
-    backgroundColor: '#F8F8FA',
+    borderColor: '#CBD5E1',
+    backgroundColor: '#F3F5F8',
   },
-  searchInput: { flex: 1, color: '#17191C', fontFamily: fonts.regular, fontSize: 14 },
+  searchInput: { flex: 1, color: '#0F172A', fontFamily: fonts.regular, fontSize: 14 },
   list: { paddingHorizontal: 10, paddingTop: 8 },
   option: {
     minHeight: 48,
@@ -161,11 +161,11 @@ const styles = StyleSheet.create({
     borderRadius: 9,
   },
   optionSelected: { backgroundColor: '#FDECEC' },
-  optionText: { flex: 1, color: '#24272B', fontFamily: fonts.regular, fontSize: 15 },
-  optionTextSelected: { color: '#A40000', fontFamily: fonts.bold },
+  optionText: { flex: 1, color: '#1E293B', fontFamily: fonts.regular, fontSize: 15 },
+  optionTextSelected: { color: '#B3141A', fontFamily: fonts.bold },
   stateText: {
     paddingVertical: 28,
-    color: '#7B8088',
+    color: '#64748B',
     fontFamily: fonts.regular,
     fontSize: 13,
     textAlign: 'center',

@@ -12,6 +12,12 @@ import { ApiError, setApiAccessToken } from '../services/api/apiClient';
 import { getMobilePermissions } from '../services/api/attendanceService';
 import { login as loginRequest } from '../services/api/authService';
 import { getProfile } from '../services/api/userService';
+import { isOfflineError } from '../services/offline/offlineMutations';
+import {
+  permissionsCacheKey,
+  readCache,
+  writeCache,
+} from '../services/offline/readCache';
 import {
   clearStoredSession,
   readStoredSession,
@@ -37,6 +43,18 @@ const EXPIRY_SKEW_MS = 30_000;
 
 function isUsable(session: AuthSession): boolean {
   return session.expiresAt > Date.now() + EXPIRY_SKEW_MS;
+}
+
+function isMobilePermissions(value: unknown): value is MobilePermissions {
+  if (!value || typeof value !== 'object') {
+    return false;
+  }
+  const candidate = value as Partial<MobilePermissions>;
+  return (
+    typeof candidate.username === 'string' &&
+    typeof candidate.active === 'boolean' &&
+    Array.isArray(candidate.permissions)
+  );
 }
 
 function permissionErrorMessage(error: unknown): string {
@@ -71,7 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const loadPermissions = useCallback(
-    async (generation: number) => {
+    async (generation: number, username: string) => {
       setPermissionLoading(true);
       setPermissionError(null);
       try {
@@ -80,9 +98,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return;
         }
         setPermissions(next);
+        const cacheUser = next.username || username;
+        if (cacheUser) {
+          // Best-effort cache so feature-gated UI works on an offline restart.
+          await writeCache(permissionsCacheKey(cacheUser), next);
+        }
       } catch (error) {
         if (generation !== generationRef.current) {
           return;
+        }
+        if (isOfflineError(error)) {
+          const cached = username
+            ? await readCache<MobilePermissions>(permissionsCacheKey(username))
+            : null;
+          if (generation !== generationRef.current) {
+            return;
+          }
+          if (isMobilePermissions(cached)) {
+            setPermissions(cached);
+            setPermissionError(null);
+            return;
+          }
         }
         setPermissions(null);
         if (error instanceof ApiError && error.status === 401) {
@@ -127,6 +163,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const generation = ++generationRef.current;
         setApiAccessToken(stored.accessToken);
         setSession(stored);
+        let activeUsername = stored.username;
 
         try {
           const profile = await getProfile();
@@ -144,6 +181,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             tenantName: profile.tenantName,
           };
           setSession(refreshed);
+          activeUsername = refreshed.username;
           try {
             await saveStoredSession(refreshed);
           } catch {
@@ -161,7 +199,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
         }
 
-        await loadPermissions(generation);
+        await loadPermissions(generation, activeUsername);
       } finally {
         if (active) {
           setIsInitializing(false);
@@ -199,6 +237,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         setApiAccessToken(next.accessToken);
         setSession(next);
+        let activeUsername = next.username;
 
         try {
           const profile = await getProfile();
@@ -216,6 +255,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             tenantName: profile.tenantName,
           };
           setSession(refreshed);
+          activeUsername = refreshed.username;
           try {
             await saveStoredSession(refreshed);
           } catch {
@@ -233,7 +273,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
         }
 
-        await loadPermissions(generation);
+        await loadPermissions(generation, activeUsername);
       } finally {
         signingInRef.current = false;
         if (generation === generationRef.current) {
@@ -257,7 +297,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!session?.username) {
       return;
     }
-    await loadPermissions(generationRef.current);
+    await loadPermissions(generationRef.current, session.username);
   }, [loadPermissions, session?.username]);
 
   const value = useMemo<AuthContextValue>(

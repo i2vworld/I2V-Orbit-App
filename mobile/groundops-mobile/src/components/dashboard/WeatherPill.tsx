@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 5,
     borderRadius: 20,
-    backgroundColor: '#5B7F9F',
+    backgroundColor: '#1D4ED8',
   },
   temperature: {
     color: '#FFFFFF',

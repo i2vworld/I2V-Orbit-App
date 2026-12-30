@@ -16,7 +16,7 @@ export default function WeatherDetailsScreen({ navigation }: Props) {
       <View style={styles.content}>
         <View style={styles.card}>
           <View style={styles.iconCircle}>
-            <Ionicons name="sunny" size={44} color="#E39A00" />
+            <Ionicons name="sunny" size={44} color="#D97706" />
           </View>
           <Text style={styles.temperature}>{WEATHER.temperatureC}°</Text>
           <Text style={styles.condition}>Sunny · configured display</Text>
@@ -32,14 +32,14 @@ export default function WeatherDetailsScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#F5F6F7' },
+  safeArea: { flex: 1, backgroundColor: '#F3F5F8' },
   content: { padding: 18 },
   card: {
     alignItems: 'center',
     padding: 24,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E3E5E8',
+    borderColor: '#E2E8F0',
     backgroundColor: '#FFFFFF',
     gap: 8,
   },
@@ -49,13 +49,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 43,
-    backgroundColor: '#FFF5D9',
+    backgroundColor: '#FEF3C7',
   },
-  temperature: { marginTop: 8, color: '#17191C', fontFamily: fonts.bold, fontSize: 42 },
-  condition: { color: '#4E5863', fontFamily: fonts.regular, fontSize: 14 },
+  temperature: { marginTop: 8, color: '#0F172A', fontFamily: fonts.bold, fontSize: 42 },
+  condition: { color: '#475569', fontFamily: fonts.regular, fontSize: 14 },
   copy: {
     marginTop: 12,
-    color: '#8A8F96',
+    color: '#94A3B8',
     fontFamily: fonts.regular,
     fontSize: 12,
     lineHeight: 18,

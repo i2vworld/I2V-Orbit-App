@@ -31,7 +31,7 @@ export default function ActivitySelectCard({
         {label}
       </Text>
       <View style={styles.chevron}>
-        <Ionicons name="chevron-forward" size={22} color="#9A9A9A" />
+        <Ionicons name="chevron-forward" size={22} color="#94A3B8" />
       </View>
     </Pressable>
   );
@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#D8D7DA',
+    borderColor: '#CBD5E1',
     backgroundColor: '#FFFFFF',
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 3 },
@@ -67,10 +67,10 @@ const styles = StyleSheet.create({
     paddingVertical: 24,
     marginBottom: 10,
   },
-  pressed: { backgroundColor: '#FBF8FC' },
+  pressed: { backgroundColor: '#FDECEC' },
   label: {
     flex: 1,
-    color: '#171719',
+    color: '#0F172A',
     fontFamily: fonts.bold,
     fontSize: 22,
     lineHeight: 25.5,

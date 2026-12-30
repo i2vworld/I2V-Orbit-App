@@ -217,14 +217,14 @@ const styles = StyleSheet.create({
     width: 138.4,
     height: 138.4,
     borderRadius: 69.2,
-    backgroundColor: '#C8F1DF',
+    backgroundColor: '#DCFCE7',
   },
   innerCircle: {
     position: 'absolute',
     width: 126.7,
     height: 126.7,
     borderRadius: 63.35,
-    backgroundColor: '#2CDA93',
+    backgroundColor: '#16A34A',
   },
   checkWrap: {
     position: 'absolute',
@@ -254,7 +254,7 @@ const styles = StyleSheet.create({
   message: {
     alignSelf: 'stretch',
     marginTop: 49,
-    color: '#111827',
+    color: '#0F172A',
     fontFamily: fonts.bold,
     fontSize: 18.5,
     lineHeight: 24.5,

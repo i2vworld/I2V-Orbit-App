@@ -81,8 +81,8 @@ const styles = StyleSheet.create({
     borderRadius: 21,
     borderWidth: 5,
     borderColor: 'transparent',
-    borderTopColor: '#2F7B7C',
-    borderRightColor: '#2F7B7C',
-    borderBottomColor: '#2F7B7C',
+    borderTopColor: '#1D4ED8',
+    borderRightColor: '#1D4ED8',
+    borderBottomColor: '#1D4ED8',
   },
 });

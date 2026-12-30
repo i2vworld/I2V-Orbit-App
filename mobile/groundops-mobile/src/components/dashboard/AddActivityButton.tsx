@@ -12,7 +12,7 @@ export default function AddActivityButton({ onPress }: { onPress: () => void }) 
       style={({ pressed }) => [styles.button, pressed ? styles.pressed : null]}
     >
       <LinearGradient
-        colors={['#7A0000', '#FE0000']}
+        colors={['#7F1D1D', '#D71920']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 0 }}
         style={styles.gradient}

@@ -7,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import ScreenLoader from './src/components/common/ScreenLoader';
 import ToastHost from './src/components/common/ToastHost';
 import { AuthProvider } from './src/contexts/AuthContext';
+import { SyncProvider } from './src/contexts/SyncContext';
 import { ToastProvider } from './src/contexts/ToastContext';
 import RootNavigator from './src/navigation/RootNavigator';
 
@@ -26,8 +27,10 @@ export default function App() {
       <NavigationBar style="dark" hidden={false} />
       <AuthProvider>
         <ToastProvider>
-          <RootNavigator />
-          <ToastHost />
+          <SyncProvider>
+            <RootNavigator />
+            <ToastHost />
+          </SyncProvider>
         </ToastProvider>
       </AuthProvider>
     </SafeAreaProvider>

@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   retryText: {
-    color: '#171B22',
+    color: '#0F172A',
     fontFamily: fonts.bold,
     fontSize: 11.5,
   },

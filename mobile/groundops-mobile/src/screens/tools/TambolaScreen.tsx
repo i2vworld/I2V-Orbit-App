@@ -26,9 +26,9 @@ export default function TambolaScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#F5F6F7' },
+  safeArea: { flex: 1, backgroundColor: '#F3F5F8' },
   content: { padding: 18 },
-  card: { padding: 18, borderRadius: 14, borderWidth: 1, borderColor: '#E3E5E8', backgroundColor: '#FFFFFF', gap: 12 },
-  title: { color: '#17191C', fontFamily: fonts.bold, fontSize: 17 },
-  copy: { color: '#69727D', fontFamily: fonts.regular, fontSize: 12.5, lineHeight: 18 },
+  card: { padding: 18, borderRadius: 14, borderWidth: 1, borderColor: '#E2E8F0', backgroundColor: '#FFFFFF', gap: 12 },
+  title: { color: '#0F172A', fontFamily: fonts.bold, fontSize: 17 },
+  copy: { color: '#64748B', fontFamily: fonts.regular, fontSize: 12.5, lineHeight: 18 },
 });

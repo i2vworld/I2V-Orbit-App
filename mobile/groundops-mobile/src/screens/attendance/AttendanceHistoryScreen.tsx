@@ -12,6 +12,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { fonts } from '../../constants/theme';
+import { isFeatureGranted } from '../../features/featureRegistry';
+import { useAuth } from '../../hooks/useAuth';
 import type { AppStackParamList } from '../../navigation/AppNavigator';
 import { getAttendanceHistory } from '../../services/api/attendanceService';
 import { ApiError } from '../../services/api/apiClient';
@@ -19,6 +21,8 @@ import type { AttendanceHistory, MobileAttendance } from '../../types/attendance
 import { formatIsoDate } from '../../utils/dateTime';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'AttendanceHistory'>;
+
+const CALENDAR_FEATURE_ID = 'FT0035';
 
 function messageFor(error: unknown): string {
   if (error instanceof ApiError) {
@@ -64,6 +68,8 @@ function HistoryRow({ record }: { record: MobileAttendance }) {
 }
 
 export default function AttendanceHistoryScreen({ navigation }: Props) {
+  const { permissions } = useAuth();
+  const canOpenCalendar = isFeatureGranted(permissions, CALENDAR_FEATURE_ID);
   const [history, setHistory] = useState<AttendanceHistory | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -93,23 +99,49 @@ export default function AttendanceHistoryScreen({ navigation }: Props) {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right', 'bottom']}>
       <View style={styles.header}>
-        <Pressable
-          onPress={() => navigation.goBack()}
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-          style={styles.back}
+        <View style={styles.headerSide}>
+          <Pressable
+            onPress={() => navigation.goBack()}
+            accessibilityRole="button"
+            accessibilityLabel="Back"
+            style={styles.back}
+          >
+            <Ionicons name="arrow-back" size={20} color="#0F172A" />
+          </Pressable>
+        </View>
+        <Text
+          allowFontScaling={false}
+          style={styles.title}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.85}
         >
-          <Ionicons name="arrow-back" size={20} color="#17191C" />
-        </Pressable>
-        <Text allowFontScaling={false} style={styles.title}>
           Attendance History
         </Text>
-        <View style={styles.headerSpacer} />
+        <View style={[styles.headerSide, styles.headerSideRight]}>
+          {canOpenCalendar ? (
+            <Pressable
+              onPress={() => navigation.navigate('AttendanceCalendar')}
+              accessibilityRole="button"
+              accessibilityLabel="Open attendance calendar"
+              testID="attendance-calendar-shortcut"
+              style={({ pressed }) => [
+                styles.calendarButton,
+                pressed ? styles.calendarButtonPressed : null,
+              ]}
+            >
+              <Ionicons name="calendar-outline" size={13} color="#D71920" />
+              <Text allowFontScaling={false} style={styles.calendarButtonText}>
+                Calendar
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
       </View>
 
       {loading ? (
         <View style={styles.center}>
-          <ActivityIndicator size="small" color="#E00000" />
+          <ActivityIndicator size="small" color="#D71920" />
         </View>
       ) : error ? (
         <View style={styles.center}>
@@ -137,7 +169,7 @@ export default function AttendanceHistoryScreen({ navigation }: Props) {
               onRefresh={() => {
                 void load(true);
               }}
-              tintColor="#E00000"
+              tintColor="#D71920"
             />
           }
           ListEmptyComponent={
@@ -154,7 +186,7 @@ export default function AttendanceHistoryScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#F5F6F7' },
+  safeArea: { flex: 1, backgroundColor: '#F3F5F8' },
   header: {
     minHeight: 56,
     paddingHorizontal: 14,
@@ -162,7 +194,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#E7E8EA',
+    borderBottomColor: '#E2E8F0',
   },
   back: {
     width: 36,
@@ -170,26 +202,48 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 18,
-    backgroundColor: '#F2F2F4',
+    backgroundColor: '#EEF2F6',
   },
+  headerSide: {
+    width: 82,
+    alignItems: 'flex-start',
+    justifyContent: 'center',
+  },
+  headerSideRight: { alignItems: 'flex-end' },
   title: {
     flex: 1,
     textAlign: 'center',
-    color: '#17191C',
+    color: '#0F172A',
     fontFamily: fonts.bold,
     fontSize: 17,
   },
-  headerSpacer: { width: 36 },
+  calendarButton: {
+    height: 30,
+    paddingHorizontal: 7,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    borderRadius: 15,
+    borderWidth: 1,
+    borderColor: '#F3B4B7',
+    backgroundColor: '#FDECEC',
+  },
+  calendarButtonPressed: { opacity: 0.78 },
+  calendarButtonText: {
+    color: '#D71920',
+    fontFamily: fonts.bold,
+    fontSize: 11,
+  },
   list: { padding: 14, gap: 10, flexGrow: 1 },
   row: {
     padding: 14,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E6E8',
+    borderColor: '#E2E8F0',
     backgroundColor: '#FFFFFF',
   },
   rowTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  date: { color: '#181A1D', fontFamily: fonts.bold, fontSize: 14 },
+  date: { color: '#0F172A', fontFamily: fonts.bold, fontSize: 14 },
   statusPill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -197,17 +251,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 10,
-    backgroundColor: '#F4F5F6',
+    backgroundColor: '#EEF2F6',
   },
   dot: { width: 6, height: 6, borderRadius: 3 },
-  dotActive: { backgroundColor: '#1AA650' },
-  dotIdle: { backgroundColor: '#9A9EA5' },
-  status: { color: '#5F646B', fontFamily: fonts.regular, fontSize: 11 },
+  dotActive: { backgroundColor: '#16A34A' },
+  dotIdle: { backgroundColor: '#94A3B8' },
+  status: { color: '#475569', fontFamily: fonts.regular, fontSize: 11 },
   times: { marginTop: 10, flexDirection: 'row', gap: 14, alignItems: 'center' },
-  timeLabel: { color: '#62676E', fontFamily: fonts.regular, fontSize: 11.5 },
+  timeLabel: { color: '#475569', fontFamily: fonts.regular, fontSize: 11.5 },
   duration: {
     marginLeft: 'auto',
-    color: '#9A9EA5',
+    color: '#94A3B8',
     fontFamily: fonts.regular,
     fontSize: 11,
   },
@@ -219,13 +273,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     gap: 10,
   },
-  error: { color: '#B4232E', fontFamily: fonts.regular, fontSize: 13, textAlign: 'center' },
-  empty: { color: '#8A8F96', fontFamily: fonts.regular, fontSize: 13 },
+  error: { color: '#B3141A', fontFamily: fonts.regular, fontSize: 13, textAlign: 'center' },
+  empty: { color: '#94A3B8', fontFamily: fonts.regular, fontSize: 13 },
   retry: {
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 8,
-    backgroundColor: '#F0F0F2',
+    backgroundColor: '#EEF2F6',
   },
-  retryText: { color: '#22252A', fontFamily: fonts.bold, fontSize: 12 },
+  retryText: { color: '#1E293B', fontFamily: fonts.bold, fontSize: 12 },
 });

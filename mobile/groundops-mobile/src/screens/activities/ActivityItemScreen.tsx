@@ -174,7 +174,7 @@ export default function ActivityItemScreen({ navigation, route }: Props) {
     if (loading) {
       return (
         <View style={styles.center} testID="activity-items-loading">
-          <ActivityIndicator size="small" color="#E00000" />
+          <ActivityIndicator size="small" color="#D71920" />
         </View>
       );
     }
@@ -251,7 +251,7 @@ export default function ActivityItemScreen({ navigation, route }: Props) {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#000000' },
   webStatusBar: { paddingTop: 42 },
-  body: { flex: 1, backgroundColor: '#FEF7FF' },
+  body: { flex: 1, backgroundColor: '#FDECEC' },
   searchWrap: { marginTop: 9 },
   list: {
     paddingTop: 25,
@@ -267,13 +267,13 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   errorText: {
-    color: '#B4232E',
+    color: '#B3141A',
     fontFamily: fonts.regular,
     fontSize: 13,
     textAlign: 'center',
   },
   emptyText: {
-    color: '#716A73',
+    color: '#64748B',
     fontFamily: fonts.regular,
     fontSize: 14,
     textAlign: 'center',
@@ -282,8 +282,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingVertical: 9,
     borderRadius: 8,
-    backgroundColor: '#F1E9F2',
+    backgroundColor: '#FDECEC',
   },
-  retryText: { color: '#242126', fontFamily: fonts.bold, fontSize: 12.5 },
-  webNavBar: { height: 48.5, backgroundColor: '#333133' },
+  retryText: { color: '#0F172A', fontFamily: fonts.bold, fontSize: 12.5 },
+  webNavBar: { height: 48.5, backgroundColor: '#0F172A' },
 });

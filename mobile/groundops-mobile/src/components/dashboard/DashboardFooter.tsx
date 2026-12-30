@@ -27,7 +27,7 @@ export default function DashboardFooter({
           pressed ? styles.historyPressed : null,
         ]}
       >
-        <MaterialCommunityIcons name="history" size={16} color="#111111" />
+        <MaterialCommunityIcons name="history" size={16} color="#FFFFFF" />
         <Text allowFontScaling={false} style={styles.historyText}>
           View History
         </Text>
@@ -40,13 +40,13 @@ const styles = StyleSheet.create({
   footer: {
     height: 48.5,
     position: 'relative',
-    backgroundColor: '#323232',
+    backgroundColor: '#0F2430',
   },
   identity: {
     position: 'absolute',
     left: 12.5,
     top: 5.5,
-    color: '#1B1B1B',
+    color: '#94A3B8',
     fontFamily: fonts.regular,
     fontSize: 11,
   },
@@ -62,13 +62,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     borderRadius: 17.5,
-    backgroundColor: '#2D2D2D',
+    backgroundColor: '#1B3A48',
   },
   historyPressed: {
-    backgroundColor: '#383838',
+    backgroundColor: '#234554',
   },
   historyText: {
-    color: '#111111',
+    color: '#FFFFFF',
     fontFamily: fonts.regular,
     fontSize: 12,
   },

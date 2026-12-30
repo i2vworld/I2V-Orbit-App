@@ -15,9 +15,14 @@ import WorkspaceHeader from '../../components/common/WorkspaceHeader';
 import FormField from '../../components/forms/FormField';
 import { fonts } from '../../constants/theme';
 import { useToast } from '../../contexts/ToastContext';
+import { useAuth } from '../../hooks/useAuth';
 import type { AppStackParamList } from '../../navigation/AppNavigator';
 import { ApiError } from '../../services/api/apiClient';
-import { createLeave } from '../../services/api/workspaceService';
+import {
+  OFFLINE_SAVED_MESSAGE,
+  OfflineStorageError,
+  submitLeaveResilient,
+} from '../../services/offline/offlineMutations';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'AddLeave'>;
 
@@ -27,6 +32,9 @@ function messageFor(error: unknown): string {
   if (error instanceof ApiError) {
     return error.serverMessage || error.message;
   }
+  if (error instanceof OfflineStorageError) {
+    return error.message;
+  }
   return 'The leave request could not be submitted.';
 }
 
@@ -35,6 +43,7 @@ function todayIso(): string {
 }
 
 export default function AddLeaveScreen({ navigation }: Props) {
+  const { session } = useAuth();
   const { showSuccess, showError } = useToast();
   const [purpose, setPurpose] = useState(PURPOSES[0]);
   const [fromDate, setFromDate] = useState(todayIso());
@@ -52,13 +61,17 @@ export default function AddLeaveScreen({ navigation }: Props) {
     }
     setSaving(true);
     try {
-      const result = await createLeave({
+      const result = await submitLeaveResilient(session?.username ?? '', {
         fromDate: fromDate.trim(),
         toDate: toDate.trim(),
         purpose,
         remarks: remarks.trim(),
       });
-      showSuccess(result.message || 'Leave request submitted successfully.');
+      if (result.queued) {
+        showSuccess(result.message || OFFLINE_SAVED_MESSAGE);
+      } else {
+        showSuccess(result.message || 'Leave request submitted successfully.');
+      }
       navigation.goBack();
     } catch (error) {
       showError(messageFor(error), 'Leave not submitted');
@@ -151,25 +164,25 @@ export default function AddLeaveScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#F5F6F7' },
+  safeArea: { flex: 1, backgroundColor: '#F3F5F8' },
   flex: { flex: 1 },
   content: { padding: 16, gap: 13, paddingBottom: 30 },
-  heading: { color: '#17191C', fontFamily: fonts.bold, fontSize: 18 },
-  caption: { marginTop: -6, color: '#747A81', fontFamily: fonts.regular, fontSize: 12.5 },
-  label: { color: '#30343A', fontFamily: fonts.bold, fontSize: 12 },
-  required: { color: '#D92D20' },
+  heading: { color: '#0F172A', fontFamily: fonts.bold, fontSize: 18 },
+  caption: { marginTop: -6, color: '#64748B', fontFamily: fonts.regular, fontSize: 12.5 },
+  label: { color: '#1E293B', fontFamily: fonts.bold, fontSize: 12 },
+  required: { color: '#D71920' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: '#D9DCE0',
+    borderColor: '#CBD5E1',
     backgroundColor: '#FFFFFF',
   },
-  chipSelected: { borderColor: '#D90000', backgroundColor: '#FDECEC' },
-  chipText: { color: '#4B5057', fontFamily: fonts.regular, fontSize: 12 },
-  chipTextSelected: { color: '#B00000', fontFamily: fonts.bold },
+  chipSelected: { borderColor: '#D71920', backgroundColor: '#FDECEC' },
+  chipText: { color: '#475569', fontFamily: fonts.regular, fontSize: 12 },
+  chipTextSelected: { color: '#D71920', fontFamily: fonts.bold },
   multiline: { minHeight: 84, textAlignVertical: 'top' },
   save: {
     minHeight: 48,
@@ -177,7 +190,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 10,
-    backgroundColor: '#D90000',
+    backgroundColor: '#D71920',
   },
   saveDisabled: { opacity: 0.65 },
   saveText: { color: '#FFFFFF', fontFamily: fonts.bold, fontSize: 14 },

@@ -19,7 +19,7 @@ export default function LeavesCard({ onPress }: LeavesCardProps) {
         <MaterialCommunityIcons
           name="calendar-account-outline"
           size={26}
-          color="#161719"
+          color="#0F172A"
         />
       </View>
       <Text allowFontScaling={false} style={styles.label}>
@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
     paddingRight: 72,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E5E6E8',
+    borderColor: '#E2E8F0',
     backgroundColor: '#FFFFFF',
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 4 },
@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   pressed: {
-    backgroundColor: '#FAFAFA',
+    backgroundColor: '#F3F5F8',
   },
   iconBox: {
     width: 48,
@@ -56,11 +56,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 12,
-    backgroundColor: '#F4F4F6',
+    backgroundColor: '#EEF2F6',
   },
   label: {
     marginTop: 10,
-    color: '#131416',
+    color: '#0F172A',
     fontFamily: fonts.bold,
     fontSize: 12.5,
   },

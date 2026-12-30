@@ -15,6 +15,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fonts } from '../../constants/theme';
 import { useAuth } from '../../hooks/useAuth';
+import { openKycLink } from '../../utils/kycLink';
 import type { AppStackParamList } from '../../navigation/AppNavigator';
 
 const LOGO_SOURCE = require('../../assets/images/i2v-logo.png');
@@ -48,6 +49,13 @@ const SECTIONS: DrawerSection[] = [
         route: 'AttendanceHistory',
       },
       {
+        key: 'calendar',
+        label: 'Attendance Calendar',
+        icon: { set: 'ion', name: 'today-outline' },
+        featureId: 'FT0035',
+        route: 'AttendanceCalendar',
+      },
+      {
         key: 'correction',
         label: 'Attendance Correction',
         icon: { set: 'mc', name: 'calendar-edit' },
@@ -57,8 +65,27 @@ const SECTIONS: DrawerSection[] = [
     ],
   },
   {
+    title: 'ACTIVITIES',
+    items: [
+      {
+        key: 'activities',
+        label: 'My Activities',
+        icon: { set: 'ion', name: 'list-outline' },
+        featureId: 'FT0041',
+        route: 'ActivitiesHistory',
+      },
+    ],
+  },
+  {
     title: 'CONTACTS & STAYS',
     items: [
+      {
+        key: 'growers',
+        label: 'Growers',
+        icon: { set: 'mc', name: 'sprout-outline' },
+        featureId: 'FT0007',
+        route: 'Growers',
+      },
       {
         key: 'dealers',
         label: 'Dealers',
@@ -96,6 +123,18 @@ const SECTIONS: DrawerSection[] = [
         icon: { set: 'ion', name: 'calculator-outline' },
         global: true,
         route: 'Utilities',
+      },
+    ],
+  },
+  {
+    title: 'SUPPORT',
+    items: [
+      {
+        key: 'grievance',
+        label: 'Raise Grievance',
+        icon: { set: 'mc', name: 'message-alert-outline' },
+        featureId: 'FT0100',
+        route: 'Grievance',
       },
     ],
   },
@@ -152,12 +191,12 @@ function DrawerIconView({ icon }: { icon: DrawerIcon }) {
       <MaterialCommunityIcons
         name={icon.name as never}
         size={22}
-        color="#17191C"
+        color="#0F172A"
       />
     );
   }
   return (
-    <Ionicons name={icon.name as never} size={22} color="#17191C" />
+    <Ionicons name={icon.name as never} size={22} color="#0F172A" />
   );
 }
 
@@ -255,6 +294,11 @@ export default function ProfileDrawer({
       setLogoutConfirmOpen(true);
       return;
     }
+    if (item.key === 'kyc') {
+      onClose();
+      void openKycLink();
+      return;
+    }
     if (item.route) {
       onClose();
       onNavigate(item.route);
@@ -270,12 +314,12 @@ export default function ProfileDrawer({
       style={({ pressed }) => [styles.row, pressed ? styles.rowPressed : null]}
     >
       <View style={[styles.rowIcon, styles.logoutIcon]}>
-        <Ionicons name="log-out-outline" size={22} color="#D8323B" />
+        <Ionicons name="log-out-outline" size={22} color="#D71920" />
       </View>
       <Text allowFontScaling={false} style={[styles.rowLabel, styles.logoutLabel]}>
         Logout
       </Text>
-      <Ionicons name="chevron-forward" size={19} color="#A2A8B1" />
+      <Ionicons name="chevron-forward" size={19} color="#94A3B8" />
     </Pressable>
   );
 
@@ -332,7 +376,7 @@ export default function ProfileDrawer({
               />
             </View>
             <Text allowFontScaling={false} style={styles.displayName}>
-              {session?.displayName || session?.username || 'GroundOps user'}
+              {session?.displayName || session?.username || 'I2V Orbit user'}
             </Text>
             <View style={styles.signedPill}>
               <Text allowFontScaling={false} style={styles.signedText}>
@@ -399,7 +443,7 @@ export default function ProfileDrawer({
                             <Ionicons
                               name="log-out-outline"
                               size={22}
-                              color="#D8323B"
+                              color="#D71920"
                             />
                           ) : (
                             <DrawerIconView icon={item.icon} />
@@ -417,7 +461,7 @@ export default function ProfileDrawer({
                         <Ionicons
                           name="chevron-forward"
                           size={19}
-                          color="#A2A8B1"
+                          color="#94A3B8"
                         />
                       </Pressable>
                     );
@@ -496,7 +540,7 @@ const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
     paddingBottom: 24,
-    backgroundColor: '#133F47',
+    backgroundColor: '#0F2430',
   },
   logoRing: {
     width: 88,
@@ -505,7 +549,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 44,
     borderWidth: 5,
-    borderColor: '#DDE4E4',
+    borderColor: '#E2E8F0',
     backgroundColor: '#FFFFFF',
   },
   logo: {
@@ -531,7 +575,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.14)',
   },
   signedText: {
-    color: '#F1F5F4',
+    color: '#DBEAFE',
     fontFamily: fonts.regular,
     fontSize: 13,
   },
@@ -549,7 +593,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     marginTop: 13,
     marginBottom: 9,
-    color: '#6E7A8C',
+    color: '#64748B',
     fontFamily: fonts.bold,
     fontSize: 11,
     letterSpacing: 1.25,
@@ -570,24 +614,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 10,
-    backgroundColor: '#EFF1F3',
+    backgroundColor: '#EEF2F6',
   },
   logoutIcon: {
-    backgroundColor: '#FDE9EA',
+    backgroundColor: '#FDECEC',
   },
   rowLabel: {
     flex: 1,
-    color: '#15181B',
+    color: '#0F172A',
     fontFamily: fonts.regular,
     fontSize: 16,
   },
   logoutLabel: {
-    color: '#D8323B',
+    color: '#D71920',
   },
   divider: {
     height: StyleSheet.hairlineWidth,
     marginTop: 14,
-    backgroundColor: '#DDE1E5',
+    backgroundColor: '#E2E8F0',
   },
   permissionState: {
     alignItems: 'center',
@@ -595,12 +639,12 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   permissionStateText: {
-    color: '#68727E',
+    color: '#64748B',
     fontFamily: fonts.regular,
     fontSize: 13,
   },
   permissionErrorText: {
-    color: '#B4232E',
+    color: '#B3141A',
     fontFamily: fonts.regular,
     fontSize: 13,
     textAlign: 'center',
@@ -609,10 +653,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 8,
-    backgroundColor: '#F0F0F2',
+    backgroundColor: '#EEF2F6',
   },
   retryText: {
-    color: '#22252A',
+    color: '#1E293B',
     fontFamily: fonts.bold,
     fontSize: 12,
   },
@@ -631,13 +675,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   logoutTitle: {
-    color: '#17191C',
+    color: '#0F172A',
     fontFamily: fonts.bold,
     fontSize: 20,
   },
   logoutMessage: {
     marginTop: 10,
-    color: '#5D6670',
+    color: '#475569',
     fontFamily: fonts.regular,
     fontSize: 14,
     lineHeight: 20,
@@ -655,11 +699,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#DDE1E5',
+    borderColor: '#E2E8F0',
     backgroundColor: '#FFFFFF',
   },
   logoutCancelText: {
-    color: '#24282D',
+    color: '#1E293B',
     fontFamily: fonts.bold,
     fontSize: 13,
   },
@@ -669,7 +713,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 8,
-    backgroundColor: '#D8323B',
+    backgroundColor: '#D71920',
   },
   logoutConfirmText: {
     color: '#FFFFFF',

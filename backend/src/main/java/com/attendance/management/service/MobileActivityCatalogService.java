@@ -60,6 +60,7 @@ public class MobileActivityCatalogService {
                 text(rs.getString("LookupCategoryName"))), tenantId);
 
         return rows.stream()
+                .filter(row -> !ExpenseWindowSettingsService.CATEGORY_ID.equalsIgnoreCase(row.code()))
                 .filter(row -> ActivityCatalogNames.isActivityCategory(row.rawName()))
                 .map(row -> new MobileActivityCatalogDto.Category(
                         row.code(),
@@ -152,6 +153,9 @@ public class MobileActivityCatalogService {
     }
 
     private CategoryRow findCategory(String tenantId, String categoryId) {
+        if (ExpenseWindowSettingsService.CATEGORY_ID.equalsIgnoreCase(trimToEmpty(categoryId))) {
+            return null;
+        }
         List<CategoryRow> rows = jdbc.query("""
                 SELECT c.LookupCategoryId,
                        COALESCE(

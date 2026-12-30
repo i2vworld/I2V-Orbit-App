@@ -15,9 +15,14 @@ import ActivityHeader from '../../components/activities/ActivityHeader';
 import FormField from '../../components/forms/FormField';
 import { fonts } from '../../constants/theme';
 import { useToast } from '../../contexts/ToastContext';
+import { useAuth } from '../../hooks/useAuth';
 import type { AppStackParamList } from '../../navigation/AppNavigator';
 import { ApiError } from '../../services/api/apiClient';
-import { createActivity } from '../../services/api/workspaceService';
+import {
+  OFFLINE_SAVED_MESSAGE,
+  OfflineStorageError,
+  createActivityResilient,
+} from '../../services/offline/offlineMutations';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'ActivityForm'>;
 
@@ -25,11 +30,15 @@ function messageFor(error: unknown): string {
   if (error instanceof ApiError) {
     return error.serverMessage || error.message;
   }
+  if (error instanceof OfflineStorageError) {
+    return error.message;
+  }
   return 'The activity could not be saved.';
 }
 
 export default function AddActivityScreen({ navigation, route }: Props) {
   const { categoryId, categoryCode, categoryName, itemId, itemCode, itemName } = route.params;
+  const { session } = useAuth();
   const { showSuccess, showError } = useToast();
   const [farmerName, setFarmerName] = useState('');
   const [farmerMobile, setFarmerMobile] = useState('');
@@ -48,7 +57,7 @@ export default function AddActivityScreen({ navigation, route }: Props) {
     }
     setSaving(true);
     try {
-      const result = await createActivity({
+      const result = await createActivityResilient(session?.username ?? '', {
         activityType: itemName,
         categoryId,
         categoryCode,
@@ -62,7 +71,11 @@ export default function AddActivityScreen({ navigation, route }: Props) {
         brand: brand.trim(),
         remarks: remarks.trim(),
       });
-      showSuccess(result.message || 'Activity saved successfully.');
+      if (result.queued) {
+        showSuccess(result.message || OFFLINE_SAVED_MESSAGE);
+      } else {
+        showSuccess(result.message || 'Activity saved successfully.');
+      }
       navigation.popToTop();
     } catch (error) {
       showError(messageFor(error), 'Activity not saved');
@@ -152,35 +165,35 @@ export default function AddActivityScreen({ navigation, route }: Props) {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#F5F6F7' },
+  safeArea: { flex: 1, backgroundColor: '#F3F5F8' },
   flex: { flex: 1 },
   content: { padding: 16, gap: 13, paddingBottom: 30 },
   selectionCard: {
     padding: 14,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E2E3E6',
+    borderColor: '#E2E8F0',
     backgroundColor: '#FFFFFF',
   },
   selectionLabel: {
-    color: '#8A8F96',
+    color: '#94A3B8',
     fontFamily: fonts.bold,
     fontSize: 9.5,
     letterSpacing: 0.8,
   },
   selectionName: {
     marginTop: 4,
-    color: '#17191C',
+    color: '#0F172A',
     fontFamily: fonts.bold,
     fontSize: 17,
   },
   selectionCategory: {
     marginTop: 2,
-    color: '#6E737A',
+    color: '#64748B',
     fontFamily: fonts.regular,
     fontSize: 12.5,
   },
-  heading: { color: '#17191C', fontFamily: fonts.bold, fontSize: 18 },
+  heading: { color: '#0F172A', fontFamily: fonts.bold, fontSize: 18 },
   multiline: { minHeight: 84, textAlignVertical: 'top' },
   save: {
     minHeight: 48,
@@ -188,7 +201,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 10,
-    backgroundColor: '#D90000',
+    backgroundColor: '#D71920',
   },
   saveDisabled: { opacity: 0.65 },
   saveText: { color: '#FFFFFF', fontFamily: fonts.bold, fontSize: 14 },

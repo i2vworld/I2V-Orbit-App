@@ -116,43 +116,43 @@ function Field({
         autoCorrect={false}
         style={styles.input}
         placeholder="••••••••"
-        placeholderTextColor="#A0A5AC"
+        placeholderTextColor="#94A3B8"
       />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#F5F6F7' },
+  safeArea: { flex: 1, backgroundColor: '#F3F5F8' },
   content: { padding: 18, gap: 16 },
   intro: {
-    color: '#69727D',
+    color: '#64748B',
     fontFamily: fonts.regular,
     fontSize: 12.5,
     lineHeight: 18,
   },
   field: { gap: 6 },
-  label: { color: '#33383E', fontFamily: fonts.bold, fontSize: 12 },
+  label: { color: '#1E293B', fontFamily: fonts.bold, fontSize: 12 },
   input: {
     minHeight: 44,
     paddingHorizontal: 12,
     borderWidth: 1,
-    borderColor: '#DDE1E5',
+    borderColor: '#E2E8F0',
     borderRadius: 8,
     backgroundColor: '#FFFFFF',
-    color: '#17191C',
+    color: '#0F172A',
     fontFamily: fonts.regular,
     fontSize: 14,
   },
-  error: { color: '#B4232E', fontFamily: fonts.regular, fontSize: 12.5 },
+  error: { color: '#B3141A', fontFamily: fonts.regular, fontSize: 12.5 },
   submit: {
     minHeight: 46,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 8,
-    backgroundColor: '#E00000',
+    backgroundColor: '#D71920',
   },
-  submitPressed: { backgroundColor: '#C90000' },
+  submitPressed: { backgroundColor: '#D71920' },
   disabled: { opacity: 0.6 },
   submitText: { color: '#FFFFFF', fontFamily: fonts.bold, fontSize: 14 },
 });

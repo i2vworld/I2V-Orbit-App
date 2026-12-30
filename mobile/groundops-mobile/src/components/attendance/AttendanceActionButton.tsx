@@ -45,16 +45,16 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   start: {
-    backgroundColor: '#E00000',
+    backgroundColor: '#D71920',
   },
   startPressed: {
-    backgroundColor: '#C90000',
+    backgroundColor: '#D71920',
   },
   end: {
-    backgroundColor: '#050505',
+    backgroundColor: '#0F2430',
   },
   endPressed: {
-    backgroundColor: '#1D1D1D',
+    backgroundColor: '#0F172A',
   },
   label: {
     color: '#FFFFFF',

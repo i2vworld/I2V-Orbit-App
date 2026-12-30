@@ -15,10 +15,21 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import WorkspaceHeader from '../../components/common/WorkspaceHeader';
 import { fonts } from '../../constants/theme';
+import { useAuth } from '../../hooks/useAuth';
 import type { AppStackParamList } from '../../navigation/AppNavigator';
 import { ApiError } from '../../services/api/apiClient';
 import { getDemos } from '../../services/api/workspaceService';
-import type { DemoPage, DemoRow } from '../../types/workspace.types';
+import { isOfflineError } from '../../services/offline/offlineMutations';
+import {
+  demosCacheKey,
+  readCache,
+  writeCache,
+} from '../../services/offline/readCache';
+import type {
+  DemoMetrics,
+  DemoPage,
+  DemoRow,
+} from '../../types/workspace.types';
 import { formatIsoDate } from '../../utils/dateTime';
 
 interface DemoListScreenProps {
@@ -34,6 +45,69 @@ function messageFor(error: unknown): string {
 
 function money(value: number): string {
   return `INR ${Number.isFinite(value) ? value.toLocaleString('en-IN', { maximumFractionDigits: 2 }) : '0'}`;
+}
+
+const EMPTY_DEMO_METRICS: DemoMetrics = {
+  demos: 0,
+  observations: 0,
+  fieldDays: 0,
+  expense: 0,
+};
+
+function filterDemoRows(rows: DemoRow[], search: string): DemoRow[] {
+  const needle = search.trim().toLowerCase();
+  if (!needle) {
+    return rows;
+  }
+  return rows.filter((row) =>
+    [row.farmerName, row.crop, row.brand, row.farmerMobile].some(
+      (value) =>
+        typeof value === 'string' && value.toLowerCase().includes(needle),
+    ),
+  );
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Loads a demo page. Successful empty-search pages are cached for offline
+ * fallback; offline searches are answered from that cached source page by
+ * filtering client-side across farmer name, crop, brand and farmer mobile.
+ */
+async function loadDemoPage(
+  source: 'CP' | 'SEED',
+  search: string,
+  username: string,
+): Promise<DemoPage> {
+  const keyword = search.trim();
+  const key = username ? demosCacheKey(source, username) : '';
+  try {
+    const page = await getDemos(source, keyword);
+    if (!keyword && key) {
+      await writeCache(key, page);
+    }
+    return page;
+  } catch (error) {
+    if (!isOfflineError(error) || !key) {
+      throw error;
+    }
+    const cached = await readCache<DemoPage>(key);
+    if (!isRecord(cached) || !Array.isArray(cached.content)) {
+      throw error;
+    }
+    const content = cached.content as DemoRow[];
+    const metrics =
+      isRecord(cached.metrics) && typeof cached.metrics === 'object'
+        ? (cached.metrics as unknown as DemoMetrics)
+        : EMPTY_DEMO_METRICS;
+    return {
+      source,
+      metrics,
+      content: keyword ? filterDemoRows(content, keyword) : content,
+    };
+  }
 }
 
 function DemoRowView({ row }: { row: DemoRow }) {
@@ -69,6 +143,8 @@ function DemoRowView({ row }: { row: DemoRow }) {
 
 function DemoListScreen({ source }: DemoListScreenProps) {
   const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList>>();
+  const { session } = useAuth();
+  const username = session?.username ?? '';
   const [page, setPage] = useState<DemoPage | null>(null);
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
@@ -93,7 +169,7 @@ function DemoListScreen({ source }: DemoListScreenProps) {
       }
       setError(null);
       try {
-        const result = await getDemos(source, query);
+        const result = await loadDemoPage(source, query, username);
         if (requestId.current === id) {
           setPage(result);
         }
@@ -108,7 +184,7 @@ function DemoListScreen({ source }: DemoListScreenProps) {
         }
       }
     },
-    [query, source],
+    [query, source, username],
   );
 
   useFocusEffect(
@@ -145,18 +221,18 @@ function DemoListScreen({ source }: DemoListScreenProps) {
       </View>
 
       <View style={styles.searchWrap}>
-        <Ionicons name="search-outline" size={18} color="#8A8F96" />
+        <Ionicons name="search-outline" size={18} color="#94A3B8" />
         <TextInput
           allowFontScaling={false}
           value={search}
           onChangeText={setSearch}
           placeholder="Search farmer, crop or brand"
-          placeholderTextColor="#9AA0A7"
+          placeholderTextColor="#94A3B8"
           style={styles.searchInput}
         />
         {search ? (
           <Pressable onPress={() => setSearch('')} accessibilityLabel="Clear search">
-            <Ionicons name="close-circle" size={18} color="#9AA0A7" />
+            <Ionicons name="close-circle" size={18} color="#94A3B8" />
           </Pressable>
         ) : null}
       </View>
@@ -178,7 +254,7 @@ function DemoListScreen({ source }: DemoListScreenProps) {
       <WorkspaceHeader title={title} onBack={() => navigation.goBack()} />
       {loading && !page ? (
         <View style={styles.center}>
-          <ActivityIndicator size="small" color="#E00000" />
+          <ActivityIndicator size="small" color="#D71920" />
         </View>
       ) : error ? (
         <View style={styles.center}>
@@ -204,7 +280,7 @@ function DemoListScreen({ source }: DemoListScreenProps) {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={() => { void load(true); }}
-              tintColor="#E00000"
+              tintColor="#D71920"
             />
           }
         />
@@ -222,21 +298,21 @@ export function SeedDemosScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#F5F6F7' },
+  safeArea: { flex: 1, backgroundColor: '#F3F5F8' },
   list: { padding: 14, gap: 10, paddingBottom: 30 },
   headerContent: { gap: 12, marginBottom: 4 },
-  heading: { color: '#17191C', fontFamily: fonts.bold, fontSize: 18 },
+  heading: { color: '#0F172A', fontFamily: fonts.bold, fontSize: 18 },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   metric: {
     width: '48.5%',
     padding: 11,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#E3E5E8',
+    borderColor: '#E2E8F0',
     backgroundColor: '#FFFFFF',
   },
-  metricLabel: { color: '#7B8088', fontFamily: fonts.regular, fontSize: 10.5 },
-  metricValue: { marginTop: 3, color: '#17191C', fontFamily: fonts.bold, fontSize: 17 },
+  metricLabel: { color: '#64748B', fontFamily: fonts.regular, fontSize: 10.5 },
+  metricValue: { marginTop: 3, color: '#0F172A', fontFamily: fonts.bold, fontSize: 17 },
   searchWrap: {
     minHeight: 44,
     paddingHorizontal: 12,
@@ -245,10 +321,10 @@ const styles = StyleSheet.create({
     gap: 8,
     borderRadius: 9,
     borderWidth: 1,
-    borderColor: '#D9DCE0',
+    borderColor: '#CBD5E1',
     backgroundColor: '#FFFFFF',
   },
-  searchInput: { flex: 1, color: '#17191C', fontFamily: fonts.regular, fontSize: 13 },
+  searchInput: { flex: 1, color: '#0F172A', fontFamily: fonts.regular, fontSize: 13 },
   addButton: {
     minHeight: 42,
     flexDirection: 'row',
@@ -256,27 +332,27 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 7,
     borderRadius: 9,
-    backgroundColor: '#D90000',
+    backgroundColor: '#D71920',
   },
   addButtonText: { color: '#FFFFFF', fontFamily: fonts.bold, fontSize: 13 },
   row: {
     padding: 13,
     borderRadius: 11,
     borderWidth: 1,
-    borderColor: '#E5E6E8',
+    borderColor: '#E2E8F0',
     backgroundColor: '#FFFFFF',
   },
   rowTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  farmer: { flex: 1, color: '#17191C', fontFamily: fonts.bold, fontSize: 13.5 },
-  status: { color: '#8A8F96', fontFamily: fonts.regular, fontSize: 10.5 },
-  subtitle: { marginTop: 4, color: '#62676E', fontFamily: fonts.regular, fontSize: 12 },
+  farmer: { flex: 1, color: '#0F172A', fontFamily: fonts.bold, fontSize: 13.5 },
+  status: { color: '#94A3B8', fontFamily: fonts.regular, fontSize: 10.5 },
+  subtitle: { marginTop: 4, color: '#475569', fontFamily: fonts.regular, fontSize: 12 },
   rowMeta: { marginTop: 7, flexDirection: 'row', gap: 12 },
-  meta: { color: '#8A8F96', fontFamily: fonts.regular, fontSize: 10.5 },
+  meta: { color: '#94A3B8', fontFamily: fonts.regular, fontSize: 10.5 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, padding: 24 },
-  error: { color: '#B4232E', fontFamily: fonts.regular, fontSize: 13, textAlign: 'center' },
-  retry: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8, backgroundColor: '#F0F0F2' },
-  retryText: { color: '#22252A', fontFamily: fonts.bold, fontSize: 12 },
+  error: { color: '#B3141A', fontFamily: fonts.regular, fontSize: 13, textAlign: 'center' },
+  retry: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8, backgroundColor: '#EEF2F6' },
+  retryText: { color: '#1E293B', fontFamily: fonts.bold, fontSize: 12 },
   empty: { alignItems: 'center', paddingVertical: 50, gap: 5 },
-  emptyTitle: { color: '#4B5057', fontFamily: fonts.bold, fontSize: 13.5, textAlign: 'center' },
-  emptyText: { color: '#8A8F96', fontFamily: fonts.regular, fontSize: 12 },
+  emptyTitle: { color: '#475569', fontFamily: fonts.bold, fontSize: 13.5, textAlign: 'center' },
+  emptyText: { color: '#94A3B8', fontFamily: fonts.regular, fontSize: 12 },
 });

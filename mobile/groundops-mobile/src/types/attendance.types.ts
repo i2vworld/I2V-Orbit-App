@@ -150,3 +150,13 @@ export interface CorrectionPage {
     completedCount: number;
   };
 }
+
+export interface SubmitCorrectionInput {
+  date: string;
+  problem: string;
+}
+
+export interface CorrectionSubmissionResult {
+  id: string | number | null;
+  message: string;
+}

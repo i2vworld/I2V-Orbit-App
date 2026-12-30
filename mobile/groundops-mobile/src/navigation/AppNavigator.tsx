@@ -20,6 +20,13 @@ import { CpdemosScreen, SeedDemosScreen } from '../screens/demos/DemoListScreen'
 import AddDemoScreen from '../screens/demos/AddDemoScreen';
 import ExpensesScreen from '../screens/expenses/ExpensesScreen';
 import AddExpenseScreen from '../screens/expenses/AddExpenseScreen';
+import ExpenseDetailScreen from '../screens/expenses/ExpenseDetailScreen';
+import AttendanceCalendarScreen from '../screens/attendance/AttendanceCalendarScreen';
+import AddCorrectionScreen from '../screens/attendance/AddCorrectionScreen';
+import GrowersScreen from '../screens/directory/GrowersScreen';
+import ActivitiesHistoryScreen from '../screens/activities/ActivitiesHistoryScreen';
+import GrievanceScreen from '../screens/grievance/GrievanceScreen';
+import RaiseGrievanceScreen from '../screens/grievance/RaiseGrievanceScreen';
 import { withFeatureGuard } from '../components/auth/FeatureGuard';
 import { colors } from '../constants/theme';
 
@@ -65,10 +72,25 @@ export type AppStackParamList = {
     activityId?: string;
     activityName?: string;
     activityCategory?: string;
+    expenseId?: string;
   } | undefined;
+  AttendanceCalendar: undefined;
+  AddCorrection: undefined;
+  Growers: undefined;
+  ActivitiesHistory: undefined;
+  Grievance: undefined;
+  RaiseGrievance: undefined;
 };
 
-const Stack = createNativeStackNavigator<AppStackParamList>();
+/**
+ * Expense routes with required params live on the navigator's own param list so
+ * generic `keyof AppStackParamList` navigation helpers (e.g. ProfileDrawer) stay valid.
+ */
+export type ExpenseStackParamList = AppStackParamList & {
+  ExpenseDetail: { expenseId: string };
+};
+
+const Stack = createNativeStackNavigator<ExpenseStackParamList>();
 
 export default function AppNavigator() {
   return (
@@ -130,6 +152,34 @@ export default function AppNavigator() {
       <Stack.Screen
         name="AddExpense"
         component={withFeatureGuard(AddExpenseScreen, 'FT0031')}
+      />
+      <Stack.Screen
+        name="ExpenseDetail"
+        component={withFeatureGuard(ExpenseDetailScreen, 'FT0031')}
+      />
+      <Stack.Screen
+        name="AttendanceCalendar"
+        component={withFeatureGuard(AttendanceCalendarScreen, 'FT0035')}
+      />
+      <Stack.Screen
+        name="AddCorrection"
+        component={withFeatureGuard(AddCorrectionScreen, 'FT0036')}
+      />
+      <Stack.Screen
+        name="Growers"
+        component={withFeatureGuard(GrowersScreen, 'FT0007')}
+      />
+      <Stack.Screen
+        name="ActivitiesHistory"
+        component={withFeatureGuard(ActivitiesHistoryScreen, 'FT0041')}
+      />
+      <Stack.Screen
+        name="Grievance"
+        component={withFeatureGuard(GrievanceScreen, 'FT0100')}
+      />
+      <Stack.Screen
+        name="RaiseGrievance"
+        component={withFeatureGuard(RaiseGrievanceScreen, 'FT0100')}
       />
     </Stack.Navigator>
   );

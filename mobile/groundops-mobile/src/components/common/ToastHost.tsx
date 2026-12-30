@@ -98,7 +98,7 @@ export default function ToastHost() {
           <Ionicons
             name={success ? 'checkmark' : 'close'}
             size={19}
-            color={success ? '#151515' : '#8E1821'}
+            color={success ? '#15803D' : '#B3141A'}
           />
         </View>
         <View style={styles.copy}>
@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 15,
     borderRadius: 12,
-    backgroundColor: '#000000',
+    backgroundColor: '#0F2430',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 13,
@@ -144,10 +144,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   successIcon: {
-    backgroundColor: '#BFC1C3',
+    backgroundColor: '#DCFCE7',
   },
   errorIcon: {
-    backgroundColor: '#F2C2C6',
+    backgroundColor: '#FDECEC',
   },
   copy: {
     flex: 1,
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
   },
   message: {
     marginTop: 6,
-    color: '#D7D7D8',
+    color: '#CBD5E1',
     fontFamily: fonts.regular,
     fontSize: 15,
     lineHeight: 20,

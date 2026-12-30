@@ -55,7 +55,7 @@ export function FeatureGate({
     return (
       <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right', 'bottom']}>
         <View style={styles.center} testID="feature-gate-loading">
-          <ActivityIndicator size="small" color="#E00000" />
+          <ActivityIndicator size="small" color="#D71920" />
           <Text allowFontScaling={false} style={styles.message}>
             Checking access...
           </Text>
@@ -105,7 +105,7 @@ export function withFeatureGuard(
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#F5F6F7' },
+  safeArea: { flex: 1, backgroundColor: '#F3F5F8' },
   center: {
     flex: 1,
     alignItems: 'center',
@@ -114,13 +114,13 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   title: {
-    color: '#17191C',
+    color: '#0F172A',
     fontFamily: fonts.bold,
     fontSize: 18,
     textAlign: 'center',
   },
   message: {
-    color: '#6E737A',
+    color: '#64748B',
     fontFamily: fonts.regular,
     fontSize: 13,
     lineHeight: 19,
@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 8,
-    backgroundColor: '#17191C',
+    backgroundColor: '#0F172A',
   },
   buttonText: { color: '#FFFFFF', fontFamily: fonts.bold, fontSize: 12.5 },
 });

@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { fonts } from '../../constants/theme';
+import { colors, fonts } from '../../constants/theme';
 
 interface WorkspaceHeaderProps {
   title: string;
@@ -15,11 +15,11 @@ export default function WorkspaceHeader({ title, onBack, right }: WorkspaceHeade
         onPress={onBack}
         accessibilityRole="button"
         accessibilityLabel="Back"
-        style={styles.back}
+        style={({ pressed }) => [styles.back, pressed ? styles.backPressed : null]}
       >
-        <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
+        <Ionicons name="arrow-back" size={20} color={colors.white} />
       </Pressable>
-      <Text allowFontScaling={false} style={styles.title}>
+      <Text allowFontScaling={false} style={styles.title} numberOfLines={1}>
         {title}
       </Text>
       <View style={styles.right}>{right}</View>
@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#111214',
+    backgroundColor: colors.header,
   },
   back: {
     width: 36,
@@ -41,12 +41,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 18,
-    backgroundColor: '#26282C',
+    backgroundColor: colors.headerSoft,
+  },
+  backPressed: {
+    backgroundColor: colors.headerPressed,
   },
   title: {
     flex: 1,
     textAlign: 'center',
-    color: '#FFFFFF',
+    color: colors.white,
     fontFamily: fonts.bold,
     fontSize: 17,
   },

@@ -73,20 +73,20 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   notStarted: {
-    backgroundColor: '#F1F2F3',
-    borderColor: '#DADCE0',
+    backgroundColor: '#EEF2F6',
+    borderColor: '#CBD5E1',
   },
   onDuty: {
-    backgroundColor: '#E8F8EE',
-    borderColor: '#BFEAD0',
+    backgroundColor: '#DCFCE7',
+    borderColor: '#DCFCE7',
   },
   completed: {
-    backgroundColor: '#E8F8EE',
-    borderColor: '#BFEAD0',
+    backgroundColor: '#DCFCE7',
+    borderColor: '#DCFCE7',
   },
   absent: {
-    backgroundColor: '#FDEDEE',
-    borderColor: '#F2B8BD',
+    backgroundColor: '#FDECEC',
+    borderColor: '#F3B4B7',
   },
   dot: {
     width: 7,
@@ -94,31 +94,31 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   notStartedDot: {
-    backgroundColor: '#969CA3',
+    backgroundColor: '#94A3B8',
   },
   onDutyDot: {
-    backgroundColor: '#1AA650',
+    backgroundColor: '#16A34A',
   },
   completedDot: {
-    backgroundColor: '#1AA650',
+    backgroundColor: '#16A34A',
   },
   absentDot: {
-    backgroundColor: '#D92D3A',
+    backgroundColor: '#D71920',
   },
   label: {
     fontFamily: fonts.bold,
     fontSize: 12,
   },
   notStartedText: {
-    color: '#8C929A',
+    color: '#94A3B8',
   },
   onDutyText: {
-    color: '#149447',
+    color: '#16A34A',
   },
   completedText: {
-    color: '#149447',
+    color: '#16A34A',
   },
   absentText: {
-    color: '#B4232E',
+    color: '#B3141A',
   },
 });

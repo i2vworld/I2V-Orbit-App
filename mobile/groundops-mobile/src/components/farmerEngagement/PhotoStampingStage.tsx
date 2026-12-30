@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: -10000,
     top: 0,
-    backgroundColor: '#101418',
+    backgroundColor: '#0F172A',
     overflow: 'hidden',
   },
   stageImage: {

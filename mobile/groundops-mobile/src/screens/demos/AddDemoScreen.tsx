@@ -15,15 +15,23 @@ import WorkspaceHeader from '../../components/common/WorkspaceHeader';
 import FormField from '../../components/forms/FormField';
 import { fonts } from '../../constants/theme';
 import { useToast } from '../../contexts/ToastContext';
+import { useAuth } from '../../hooks/useAuth';
 import type { AppStackParamList } from '../../navigation/AppNavigator';
 import { ApiError } from '../../services/api/apiClient';
-import { createDemo } from '../../services/api/workspaceService';
+import {
+  OFFLINE_SAVED_MESSAGE,
+  OfflineStorageError,
+  createDemoResilient,
+} from '../../services/offline/offlineMutations';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'AddDemo'>;
 
 function messageFor(error: unknown): string {
   if (error instanceof ApiError) {
     return error.serverMessage || error.message;
+  }
+  if (error instanceof OfflineStorageError) {
+    return error.message;
   }
   return 'The demo could not be saved.';
 }
@@ -34,6 +42,7 @@ function todayIso(): string {
 
 export default function AddDemoScreen({ navigation, route }: Props) {
   const { source } = route.params;
+  const { session } = useAuth();
   const { showSuccess, showError } = useToast();
   const [farmerName, setFarmerName] = useState('');
   const [farmerMobile, setFarmerMobile] = useState('');
@@ -53,7 +62,7 @@ export default function AddDemoScreen({ navigation, route }: Props) {
     }
     setSaving(true);
     try {
-      const result = await createDemo({
+      const result = await createDemoResilient(session?.username ?? '', {
         source,
         farmerName: farmerName.trim(),
         farmerMobile: farmerMobile.trim(),
@@ -63,7 +72,11 @@ export default function AddDemoScreen({ navigation, route }: Props) {
         demoDate: demoDate.trim(),
         remarks: '',
       });
-      showSuccess(result.message || 'Demo saved successfully.');
+      if (result.queued) {
+        showSuccess(result.message || OFFLINE_SAVED_MESSAGE);
+      } else {
+        showSuccess(result.message || 'Demo saved successfully.');
+      }
       navigation.goBack();
     } catch (error) {
       showError(messageFor(error), 'Demo not saved');
@@ -154,18 +167,18 @@ export default function AddDemoScreen({ navigation, route }: Props) {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#F5F6F7' },
+  safeArea: { flex: 1, backgroundColor: '#F3F5F8' },
   flex: { flex: 1 },
   content: { padding: 16, gap: 13, paddingBottom: 30 },
-  heading: { color: '#17191C', fontFamily: fonts.bold, fontSize: 18 },
-  caption: { marginTop: -6, color: '#747A81', fontFamily: fonts.regular, fontSize: 12.5 },
+  heading: { color: '#0F172A', fontFamily: fonts.bold, fontSize: 18 },
+  caption: { marginTop: -6, color: '#64748B', fontFamily: fonts.regular, fontSize: 12.5 },
   save: {
     minHeight: 48,
     marginTop: 5,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 10,
-    backgroundColor: '#D90000',
+    backgroundColor: '#D71920',
   },
   saveDisabled: { opacity: 0.65 },
   saveText: { color: '#FFFFFF', fontFamily: fonts.bold, fontSize: 14 },

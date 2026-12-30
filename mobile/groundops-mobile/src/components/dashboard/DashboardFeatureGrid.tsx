@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: '#E5E6E8',
+    borderColor: '#E2E8F0',
     backgroundColor: '#FFFFFF',
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 4 },
@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: 12,
   },
-  pressed: { backgroundColor: '#F7F7F8' },
+  pressed: { backgroundColor: '#EEF2F6' },
   iconBox: {
     width: 53,
     height: 53,
@@ -81,8 +81,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 15,
     borderWidth: 1,
-    borderColor: '#E5E6E8',
-    backgroundColor: '#F2F3F5',
+    borderColor: '#E2E8F0',
+    backgroundColor: '#EEF2F6',
     overflow: 'hidden',
   },
   icon: {
@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
   },
   label: {
     marginTop: 7.2,
-    color: '#181A1D',
+    color: '#0F172A',
     fontFamily: fonts.bold,
     fontSize: 12.5,
     lineHeight: 19,

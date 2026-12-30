@@ -14,7 +14,7 @@ export default function ProfileButton({ onPress }: ProfileButtonProps) {
       testID="open-profile-drawer"
       style={({ pressed }) => [styles.button, pressed ? styles.pressed : null]}
     >
-      <Ionicons name="person-outline" size={20} color="#202124" />
+      <Ionicons name="person-outline" size={20} color="#0F172A" />
     </Pressable>
   );
 }
@@ -26,9 +26,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 10,
-    backgroundColor: '#F3F4F8',
+    backgroundColor: '#F3F5F8',
   },
   pressed: {
-    backgroundColor: '#E7E8EC',
+    backgroundColor: '#E2E8F0',
   },
 });

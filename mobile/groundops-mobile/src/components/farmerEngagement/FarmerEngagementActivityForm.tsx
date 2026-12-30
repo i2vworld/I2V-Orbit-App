@@ -602,7 +602,7 @@ export default function FarmerEngagementActivityForm({
       <Text allowFontScaling={false} style={[styles.inlineText, value ? styles.valueText : null]} numberOfLines={1}>
         {value || optionsConfig?.placeholder || `${label} *`}
       </Text>
-      <Ionicons name="caret-down" size={15} color="#1F2328" />
+      <Ionicons name="caret-down" size={15} color="#0F172A" />
     </Pressable>
   );
 
@@ -632,14 +632,14 @@ export default function FarmerEngagementActivityForm({
               </View>
             ) : optionsLoading ? (
               <View style={styles.loadingRow}>
-                <ActivityIndicator size="small" color="#C10000" />
+                <ActivityIndicator size="small" color="#D71920" />
                 <Text style={styles.loadingText}>Loading form options...</Text>
               </View>
             ) : null}
 
             {!optionsLoading && !optionsError && availableFots.length === 0 ? (
               <View style={styles.assignmentBanner}>
-                <Ionicons name="alert-circle-outline" size={18} color="#9A5B00" />
+                <Ionicons name="alert-circle-outline" size={18} color="#B45309" />
                 <Text style={styles.assignmentText}>
                   {fotAssignmentMessage
                     || 'No FOT is assigned to your account. Contact your administrator.'}
@@ -670,7 +670,7 @@ export default function FarmerEngagementActivityForm({
                       ? 'No FOT assigned'
                       : ''}
                 </Text>
-                <Ionicons name="caret-down" size={15} color="#1F2328" />
+                <Ionicons name="caret-down" size={15} color="#0F172A" />
               </View>
             </Pressable>
 
@@ -685,7 +685,7 @@ export default function FarmerEngagementActivityForm({
                 Date of activity <Text style={styles.star}>*</Text>
               </Text>
               <View style={styles.fieldRow}>
-                <Ionicons name="calendar-outline" size={23} color="#53667D" />
+                <Ionicons name="calendar-outline" size={23} color="#475569" />
                 <Text allowFontScaling={false} style={[styles.valueText, styles.dateText]}>
                   {displayDate(activityDate)}
                 </Text>
@@ -696,13 +696,13 @@ export default function FarmerEngagementActivityForm({
             {renderSelect('Crop', crop?.name ?? null, () => setPicker('crop'))}
 
             <View style={styles.iconField}>
-              <Ionicons name="people-outline" size={23} color="#53667D" />
+              <Ionicons name="people-outline" size={23} color="#475569" />
               <TextInput
                 allowFontScaling={false}
                 value={locationVillage}
                 onChangeText={setLocationVillage}
                 placeholder="Location/Village *"
-                placeholderTextColor="#30343A"
+                placeholderTextColor="#1E293B"
                 maxLength={200}
                 style={[
                   styles.inlineText,
@@ -715,13 +715,13 @@ export default function FarmerEngagementActivityForm({
             </View>
 
             <View style={styles.iconField}>
-              <Ionicons name="people-outline" size={23} color="#53667D" />
+              <Ionicons name="people-outline" size={23} color="#475569" />
               <TextInput
                 allowFontScaling={false}
                 value={farmersCount}
                 onChangeText={(value) => setFarmersCount(value.replace(/[^0-9]/g, ''))}
                 placeholder="Number of farmers attended *"
-                placeholderTextColor="#30343A"
+                placeholderTextColor="#1E293B"
                 keyboardType="number-pad"
                 style={[styles.inlineText, styles.iconText, styles.input, farmersCount ? styles.valueText : null]}
                 testID="farmer-engagement-farmers-count"
@@ -733,7 +733,7 @@ export default function FarmerEngagementActivityForm({
               value={remarks}
               onChangeText={setRemarks}
               placeholder="Remarks"
-              placeholderTextColor="#30343A"
+              placeholderTextColor="#1E293B"
               multiline
               style={styles.remarksInput}
               textAlignVertical="top"
@@ -796,7 +796,7 @@ export default function FarmerEngagementActivityForm({
                             <MaterialCommunityIcons
                               name="camera-plus-outline"
                               size={32}
-                              color="#0B0C0E"
+                              color="#0F2430"
                             />
                           </View>
                           <Text allowFontScaling={false} style={styles.captureTitle}>
@@ -961,8 +961,8 @@ export default function FarmerEngagementActivityForm({
   );
 }
 
-const BODY_BG = '#F7F8FA';
-const BORDER = '#E2E3E6';
+const BODY_BG = '#F3F5F8';
+const BORDER = '#E2E8F0';
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#FFFFFF' },
@@ -978,10 +978,10 @@ const styles = StyleSheet.create({
     gap: 10,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#F0B8BD',
-    backgroundColor: '#FDECEE',
+    borderColor: '#F3B4B7',
+    backgroundColor: '#FDECEC',
   },
-  errorText: { flex: 1, color: '#B4232E', fontFamily: fonts.regular, fontSize: 11.5 },
+  errorText: { flex: 1, color: '#B3141A', fontFamily: fonts.regular, fontSize: 11.5 },
   assignmentBanner: {
     marginBottom: 12,
     padding: 11,
@@ -990,15 +990,15 @@ const styles = StyleSheet.create({
     gap: 9,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#E7C98C',
-    backgroundColor: '#FFF8E7',
+    borderColor: '#FDE68A',
+    backgroundColor: '#FEF3C7',
   },
-  assignmentText: { flex: 1, color: '#805000', fontFamily: fonts.regular, fontSize: 12 },
+  assignmentText: { flex: 1, color: '#B45309', fontFamily: fonts.regular, fontSize: 12 },
   fieldDisabled: { opacity: 0.62 },
   retry: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 6, backgroundColor: '#FFFFFF' },
-  retryText: { color: '#B4232E', fontFamily: fonts.bold, fontSize: 11 },
+  retryText: { color: '#B3141A', fontFamily: fonts.bold, fontSize: 11 },
   loadingRow: { marginBottom: 10, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  loadingText: { color: '#6E737A', fontFamily: fonts.regular, fontSize: 12 },
+  loadingText: { color: '#64748B', fontFamily: fonts.regular, fontSize: 12 },
   floatingField: {
     height: 58,
     marginBottom: 9,
@@ -1014,16 +1014,16 @@ const styles = StyleSheet.create({
     top: -9,
     left: 12,
     paddingHorizontal: 4,
-    color: '#30343A',
+    color: '#1E293B',
     fontFamily: fonts.regular,
     fontSize: 11.5,
     backgroundColor: BODY_BG,
   },
   fieldRow: { flexDirection: 'row', alignItems: 'center', gap: 18 },
   flexText: { flex: 1 },
-  valueText: { color: '#24272B', fontFamily: fonts.regular, fontSize: 17 },
+  valueText: { color: '#1E293B', fontFamily: fonts.regular, fontSize: 17 },
   dateText: { marginLeft: 0 },
-  star: { color: '#30343A' },
+  star: { color: '#1E293B' },
   inlineField: {
     height: 58,
     marginBottom: 9,
@@ -1049,10 +1049,10 @@ const styles = StyleSheet.create({
     borderColor: BORDER,
     backgroundColor: '#FFFFFF',
   },
-  inlineText: { flex: 1, color: '#30343A', fontFamily: fonts.regular, fontSize: 16.5 },
+  inlineText: { flex: 1, color: '#1E293B', fontFamily: fonts.regular, fontSize: 16.5 },
   iconText: { marginLeft: 2 },
   input: { paddingVertical: 0 },
-  fieldPressed: { backgroundColor: '#FCFCFD' },
+  fieldPressed: { backgroundColor: '#FFFFFF' },
   remarksInput: {
     height: 58,
     marginBottom: 9,
@@ -1063,7 +1063,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: BORDER,
     backgroundColor: '#FFFFFF',
-    color: '#24272B',
+    color: '#1E293B',
     fontFamily: fonts.regular,
     fontSize: 16.5,
   },
@@ -1076,14 +1076,14 @@ const styles = StyleSheet.create({
   },
   photoTitle: {
     marginLeft: 3.5,
-    color: '#2B3749',
+    color: '#1E293B',
     fontFamily: fonts.bold,
     fontSize: 15.5,
     lineHeight: 22,
   },
   photoCounter: {
     marginRight: 3.5,
-    color: '#68768A',
+    color: '#64748B',
     fontFamily: fonts.regular,
     fontSize: 12,
     lineHeight: 16,
@@ -1092,10 +1092,10 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     marginTop: 9,
     borderRadius: 12,
-    backgroundColor: '#F9FAFC',
+    backgroundColor: '#F3F5F8',
     overflow: 'hidden',
   },
-  captureFilled: { backgroundColor: '#11151B' },
+  captureFilled: { backgroundColor: '#0F172A' },
   captureImage: {
     position: 'absolute',
     top: 0,
@@ -1109,7 +1109,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 8,
     height: 8,
-    borderColor: '#C1CCD9',
+    borderColor: '#CBD5E1',
   },
   cornerTopLeft: { top: 2.5, left: 2.5, borderTopWidth: 1.25, borderLeftWidth: 1.25 },
   cornerTopRight: { top: 2.5, right: 2.5, borderTopWidth: 1.25, borderRightWidth: 1.25 },
@@ -1127,18 +1127,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 28.25,
-    backgroundColor: '#E0E1E3',
+    backgroundColor: '#E2E8F0',
   },
   captureTitle: {
     marginTop: 11,
-    color: '#2B3749',
+    color: '#1E293B',
     fontFamily: fonts.bold,
     fontSize: 15,
     lineHeight: 20,
   },
   captureSubtitle: {
     marginTop: 2,
-    color: '#68768A',
+    color: '#64748B',
     fontFamily: fonts.regular,
     fontSize: 12.5,
     lineHeight: 17,
@@ -1179,7 +1179,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     backgroundColor: '#000000',
   },
-  saveLoading: { backgroundColor: '#757575' },
+  saveLoading: { backgroundColor: '#64748B' },
   saveDisabled: { opacity: 0.72 },
   savingRow: { flexDirection: 'row', alignItems: 'center', gap: 9 },
   buttonSpinner: {
@@ -1193,7 +1193,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#FFFFFF',
   },
   saveText: { color: '#FFFFFF', fontFamily: fonts.bold, fontSize: 17 },
-  webNavBar: { height: 48.5, backgroundColor: '#333133' },
+  webNavBar: { height: 48.5, backgroundColor: '#0F172A' },
   modalOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.42)' },
   dateModal: {
     margin: 20,
@@ -1201,21 +1201,21 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: '#FFFFFF',
   },
-  modalTitle: { color: '#17191C', fontFamily: fonts.bold, fontSize: 17 },
+  modalTitle: { color: '#0F172A', fontFamily: fonts.bold, fontSize: 17 },
   dateModalInput: {
     marginTop: 14,
     minHeight: 46,
     paddingHorizontal: 12,
     borderRadius: 9,
     borderWidth: 1,
-    borderColor: '#D9DCE0',
-    color: '#17191C',
+    borderColor: '#CBD5E1',
+    color: '#0F172A',
     fontFamily: fonts.regular,
     fontSize: 15,
   },
   modalActions: { marginTop: 14, flexDirection: 'row', justifyContent: 'flex-end', gap: 10 },
-  modalCancel: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 8, backgroundColor: '#F0F0F2' },
-  modalCancelText: { color: '#24272B', fontFamily: fonts.bold, fontSize: 13 },
+  modalCancel: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 8, backgroundColor: '#EEF2F6' },
+  modalCancelText: { color: '#1E293B', fontFamily: fonts.bold, fontSize: 13 },
   modalConfirm: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: 8, backgroundColor: '#000000' },
   modalConfirmText: { color: '#FFFFFF', fontFamily: fonts.bold, fontSize: 13 },
 });

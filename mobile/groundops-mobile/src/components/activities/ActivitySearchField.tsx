@@ -15,13 +15,13 @@ export default function ActivitySearchField({
 }: ActivitySearchFieldProps) {
   return (
     <View style={[styles.container, variant === 'filled' ? styles.filled : styles.outlined]}>
-      <Ionicons name="search-outline" size={22} color="#303033" />
+      <Ionicons name="search-outline" size={22} color="#1E293B" />
       <TextInput
         allowFontScaling={false}
         value={value}
         onChangeText={onChangeText}
         placeholder="Search activity"
-        placeholderTextColor="#626266"
+        placeholderTextColor="#475569"
         style={styles.input}
         returnKeyType="search"
         autoCorrect={false}
@@ -42,15 +42,15 @@ const styles = StyleSheet.create({
   },
   outlined: {
     borderWidth: 1.5,
-    borderColor: '#68676A',
+    borderColor: '#64748B',
     backgroundColor: 'transparent',
   },
   filled: {
-    backgroundColor: '#F5F5F5',
+    backgroundColor: '#EEF2F6',
   },
   input: {
     flex: 1,
-    color: '#171719',
+    color: '#0F172A',
     fontFamily: fonts.regular,
     fontSize: 16,
     paddingVertical: 0,

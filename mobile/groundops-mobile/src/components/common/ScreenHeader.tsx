@@ -1,12 +1,17 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { fonts } from '../../constants/theme';
+import { colors, fonts } from '../../constants/theme';
 
 interface ScreenHeaderProps {
   title: string;
   onBack: () => void;
 }
 
+/**
+ * Standard light-agnostic dark chrome header used across every inner screen.
+ * Matches WorkspaceHeader (same height, colours and back button) so navigation
+ * chrome is identical throughout I2V Orbit.
+ */
 export default function ScreenHeader({ title, onBack }: ScreenHeaderProps) {
   return (
     <View style={styles.header}>
@@ -14,11 +19,11 @@ export default function ScreenHeader({ title, onBack }: ScreenHeaderProps) {
         onPress={onBack}
         accessibilityRole="button"
         accessibilityLabel="Back"
-        style={styles.back}
+        style={({ pressed }) => [styles.back, pressed ? styles.backPressed : null]}
       >
-        <Ionicons name="arrow-back" size={20} color="#17191C" />
+        <Ionicons name="arrow-back" size={20} color={colors.white} />
       </Pressable>
-      <Text allowFontScaling={false} style={styles.title}>
+      <Text allowFontScaling={false} style={styles.title} numberOfLines={1}>
         {title}
       </Text>
       <View style={styles.spacer} />
@@ -28,13 +33,11 @@ export default function ScreenHeader({ title, onBack }: ScreenHeaderProps) {
 
 const styles = StyleSheet.create({
   header: {
-    minHeight: 56,
+    minHeight: 58,
     paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#E7E8EA',
+    backgroundColor: colors.header,
   },
   back: {
     width: 36,
@@ -42,12 +45,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 18,
-    backgroundColor: '#F2F2F4',
+    backgroundColor: colors.headerSoft,
+  },
+  backPressed: {
+    backgroundColor: colors.headerPressed,
   },
   title: {
     flex: 1,
     textAlign: 'center',
-    color: '#17191C',
+    color: colors.white,
     fontFamily: fonts.bold,
     fontSize: 17,
   },

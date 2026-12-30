@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
     paddingRight: 18,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#000000',
+    backgroundColor: '#0F2430',
   },
   back: {
     width: 26,
@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
     lineHeight: 23,
   },
   subtitleCompact: {
-    color: '#B8B8B8',
+    color: '#94A3B8',
     fontSize: 15,
     lineHeight: 18,
   },

@@ -1,12 +1,18 @@
 {
   "expo": {
-    "name": "GroundOps",
+    "name": "I2V Orbit",
     "slug": "groundops-mobile",
+    "scheme": "groundops",
     "version": "2.1.4",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "backgroundColor": "#FFFFFF",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FFFFFF"
+    },
     "androidStatusBar": {
       "backgroundColor": "#FFFFFF",
       "barStyle": "dark-content",
@@ -17,9 +23,11 @@
       "barStyle": "light-content"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.groundops"
     },
     "android": {
+      "package": "com.groundops",
       "edgeToEdgeEnabled": true,
       "softwareKeyboardLayoutMode": "pan",
       "adaptiveIcon": {

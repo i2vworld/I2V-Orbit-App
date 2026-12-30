@@ -428,6 +428,7 @@ public class MobileWorkspaceService {
                      AND c.TenantId = l.TenantId
                     WHERE c.TenantId = ? AND c.IsActive = '1'
                       AND c.LookupCategoryName LIKE 'GO[_]%'
+                      AND LOWER(c.LookupCategoryId) <> 'lcgoexpwin'
                       AND l.IsActive = '1'
                       AND LOWER(c.LookupCategoryId) = LOWER(?)
                       AND LOWER(l.ItemId) = LOWER(?)

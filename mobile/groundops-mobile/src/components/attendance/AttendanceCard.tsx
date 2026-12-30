@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
     paddingBottom: 14.9,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: '#E1E2E4',
+    borderColor: '#E2E8F0',
     backgroundColor: '#FFFFFF',
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 5 },
@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
     gap: 6.5,
   },
   title: {
-    color: '#969BA2',
+    color: '#94A3B8',
     fontFamily: fonts.bold,
     fontSize: 11,
     letterSpacing: 0.8,

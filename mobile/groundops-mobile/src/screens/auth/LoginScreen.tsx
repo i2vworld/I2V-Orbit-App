@@ -18,6 +18,7 @@ import { colors, fonts } from '../../constants/theme';
 import { useAuth } from '../../hooks/useAuth';
 import { ApiError } from '../../services/api/apiClient';
 import { getLoginErrorMessage } from '../../utils/errors';
+import { openKycLink } from '../../utils/kycLink';
 
 const LOGO_SOURCE = require('../../assets/images/i2v-logo.png');
 
@@ -69,12 +70,15 @@ export default function LoginScreen() {
     <View style={styles.screen}>
       <Pressable
         testID="kyc-button"
-        disabled
+        onPress={() => {
+          void openKycLink();
+        }}
         accessibilityRole="button"
-        accessibilityState={{ disabled: true }}
-        accessibilityLabel="KYC unavailable"
-        style={[
+        accessibilityLabel="KYC"
+        accessibilityHint="Opens the I2V KYC page"
+        style={({ pressed }) => [
           styles.kycButton,
+          pressed ? styles.kycButtonPressed : null,
           {
             top: layout.kycTop,
             right: layout.kycRight,
@@ -375,6 +379,9 @@ const styles = StyleSheet.create({
     borderColor: colors.kycBorder,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  kycButtonPressed: {
+    opacity: 0.75,
   },
   kycText: {
     color: colors.white,

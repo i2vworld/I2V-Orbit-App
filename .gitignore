@@ -1,31 +1,20 @@
-# Java / Maven
+# Java / Maven (backend API)
 backend/target/
 backend/*.log
 backend/hs_err_pid*
 backend/replay_pid*
 backend/.snapshots/
-
-# GroundOps local runtime data (uploads, user photos and SSO master key)
 backend/uploads/
 backend/data/
-
-# Node / Vite
-frontend/node_modules/
-frontend/dist/
-frontend/.vite/
-frontend/npm-debug.log*
-frontend/yarn-debug.log*
-frontend/yarn-error.log*
-frontend/pnpm-debug.log*
 
 # Local environment files (never commit real credentials)
 .env
 .env.local
 .env.*.local
-frontend/.env
-frontend/.env.local
 backend/.env
 backend/.env.local
+mobile/groundops-mobile/.env
+mobile/groundops-mobile/.env.local
 
 # IDE / editor
 .idea/
@@ -41,6 +30,3 @@ backend/.env.local
 .DS_Store
 Thumbs.db
 Desktop.ini
-
-# Large local design reference (kept on disk, not in source control)
-reference/*.mp4
