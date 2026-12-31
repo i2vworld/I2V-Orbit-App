@@ -3,7 +3,7 @@
     "name": "I2V Orbit",
     "slug": "groundops-mobile",
     "scheme": "groundops",
-    "version": "2.1.4",
+    "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -23,11 +23,11 @@
       "barStyle": "light-content"
     },
     "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.groundops"
+      "supportsTablet": false,
+      "bundleIdentifier": "com.i2v.orbit"
     },
     "android": {
-      "package": "com.groundops",
+      "package": "com.i2v.orbit",
       "edgeToEdgeEnabled": true,
       "softwareKeyboardLayoutMode": "pan",
       "adaptiveIcon": {
@@ -47,7 +47,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Allow GroundOps to use your location to verify and stamp activity photos.",
+          "locationWhenInUsePermission": "Allow I2V Orbit to use your location to verify and stamp activity photos.",
           "isAndroidBackgroundLocationEnabled": false
         }
       ],
@@ -62,8 +62,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow GroundOps to access photos for Farmer Meeting submissions.",
-          "cameraPermission": "Allow GroundOps to take Farmer Meeting photos."
+          "photosPermission": "Allow I2V Orbit to access photos for Farmer Meeting submissions.",
+          "cameraPermission": "Allow I2V Orbit to take Farmer Meeting photos."
         }
       ]
     ]
