@@ -453,6 +453,15 @@ public class MobileExpenseService {
         return proofStorage.load(fileName);
     }
 
+    /**
+     * Serves a stored bill photo by its unguessable stored filename. Used by
+     * the public media route so mobile image components can load proofs
+     * without an Authorization header.
+     */
+    public Resource proofFile(String fileName) {
+        return proofStorage.load(fileName);
+    }
+
     /* ------------------------------------------------------------------ */
     /* Submit helpers                                                      */
     /* ------------------------------------------------------------------ */

@@ -356,6 +356,24 @@ public class MobileFarmerMeetingService {
     }
 
     @Transactional(readOnly = true)
+    /**
+     * Serves a stored farmer-meeting photo by its unguessable stored filename.
+     * Used by the public media route so mobile image components can load
+     * photos without an Authorization header.
+     */
+    public Resource photoFile(String storedName) {
+        String name = storedName == null ? "" : storedName;
+        String safeName = name.isEmpty() ? "" : Paths.get(name).getFileName().toString();
+        if (!safeName.equals(name) || !safeName.matches("[A-Za-z0-9._-]+")) {
+            throw new ResourceNotFoundException("Photo not found.");
+        }
+        Path file = uploadRoot.resolve(safeName).normalize();
+        if (!file.startsWith(uploadRoot) || !Files.isRegularFile(file)) {
+            throw new ResourceNotFoundException("Photo not found.");
+        }
+        return new FileSystemResource(file);
+    }
+
     public Resource photo(String username, String storedName) {
         Context context = requireFeature(username, false);
         String safeName = Paths.get(storedName).getFileName().toString();

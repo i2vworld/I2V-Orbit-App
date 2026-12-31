@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fonts } from '../../constants/theme';
 import { useAuth } from '../../hooks/useAuth';
 import { openKycLink } from '../../utils/kycLink';
+import { openTambolaLink } from '../../utils/tambolaLink';
 import type { AppStackParamList } from '../../navigation/AppNavigator';
 
 const LOGO_SOURCE = require('../../assets/images/i2v-logo.png');
@@ -297,6 +298,11 @@ export default function ProfileDrawer({
     if (item.key === 'kyc') {
       onClose();
       void openKycLink();
+      return;
+    }
+    if (item.key === 'tambola') {
+      onClose();
+      void openTambolaLink();
       return;
     }
     if (item.route) {

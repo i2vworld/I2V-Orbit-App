@@ -2,6 +2,7 @@ import type {
   ActivityHistoryPage,
   ActivityHistoryRow,
 } from '../../types/activities.types';
+import type { FarmerMeetingDetail } from '../../types/workspace.types';
 import { apiClient } from './apiClient';
 
 const BASE = '/mobile/workspace/activities';
@@ -22,6 +23,14 @@ export async function getActivitiesHistory(search = ''): Promise<ActivityHistory
 export async function getActivityHistory(id: string): Promise<ActivityHistoryRow> {
   const response = await apiClient.get<ActivityHistoryRow>(
     `${BASE}/${encodeURIComponent(id)}`,
+  );
+  return response.data;
+}
+
+/** Loads the Farmer Meeting record (including uploaded photo URLs) for an activity. */
+export async function getFarmerMeetingDetail(activityId: string): Promise<FarmerMeetingDetail> {
+  const response = await apiClient.get<FarmerMeetingDetail>(
+    `/mobile/farmer-meetings/${encodeURIComponent(activityId)}`,
   );
   return response.data;
 }

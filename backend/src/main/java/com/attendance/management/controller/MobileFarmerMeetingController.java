@@ -79,7 +79,7 @@ public class MobileFarmerMeetingController {
 
     @GetMapping("/photos/{fileName}")
     public ResponseEntity<Resource> photo(@PathVariable String fileName) {
-        Resource resource = service.photo(currentUsername(), fileName);
+        Resource resource = service.photoFile(fileName);
         MediaType mediaType = MediaTypeFactory.getMediaType(fileName)
                 .orElse(MediaType.APPLICATION_OCTET_STREAM);
         return ResponseEntity.ok().contentType(mediaType).body(resource);

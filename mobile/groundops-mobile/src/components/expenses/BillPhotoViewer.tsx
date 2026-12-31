@@ -17,6 +17,8 @@ interface BillPhotoViewerProps {
   proofs: string[];
   initialIndex?: number;
   token: string | null;
+  /** Optional noun shown in the viewer header (defaults to "Bill photo"). */
+  label?: string;
   onClose: () => void;
 }
 
@@ -25,6 +27,7 @@ export default function BillPhotoViewer({
   proofs,
   initialIndex = 0,
   token,
+  label = 'Bill photo',
   onClose,
 }: BillPhotoViewerProps) {
   const { width, height } = useWindowDimensions();
@@ -53,13 +56,13 @@ export default function BillPhotoViewer({
       <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
         <View style={styles.topBar}>
           <Text allowFontScaling={false} style={styles.counter}>
-            {hasMultiple ? `${safeIndex + 1} / ${proofs.length}` : 'Bill photo'}
+            {hasMultiple ? `${safeIndex + 1} / ${proofs.length}` : label}
           </Text>
           <Pressable
             onPress={onClose}
             hitSlop={10}
             accessibilityRole="button"
-            accessibilityLabel="Close bill photo"
+            accessibilityLabel={`Close ${label.toLowerCase()}`}
             testID="close-bill-viewer"
             style={({ pressed }) => [styles.closeButton, pressed ? styles.buttonPressed : null]}
           >
@@ -75,11 +78,11 @@ export default function BillPhotoViewer({
               resizeMode="contain"
               placeholderTone="dark"
               style={{ width: stageWidth, height: stageHeight, borderRadius: 8 }}
-              accessibilityLabel="Bill photo preview"
+              accessibilityLabel={`${label} preview`}
             />
           ) : (
             <Text allowFontScaling={false} style={styles.emptyText}>
-              No bill photo to display.
+              No {label.toLowerCase()} to display.
             </Text>
           )}
         </View>

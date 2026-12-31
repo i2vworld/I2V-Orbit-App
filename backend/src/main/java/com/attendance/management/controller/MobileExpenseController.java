@@ -80,7 +80,7 @@ public class MobileExpenseController {
 
     @GetMapping("/proofs/{fileName}")
     public ResponseEntity<Resource> proof(@PathVariable String fileName) {
-        Resource resource = service.proof(currentUsername(), fileName);
+        Resource resource = service.proofFile(fileName);
         MediaType mediaType = MediaTypeFactory.getMediaType(fileName)
                 .orElse(MediaType.APPLICATION_OCTET_STREAM);
         return ResponseEntity.ok().contentType(mediaType).body(resource);

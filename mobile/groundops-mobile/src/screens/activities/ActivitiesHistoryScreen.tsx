@@ -16,11 +16,17 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import WorkspaceHeader from '../../components/common/WorkspaceHeader';
+import BillPhotoViewer from '../../components/expenses/BillPhotoViewer';
+import ProofImage from '../../components/expenses/ProofImage';
 import { formatDisplayDate } from '../../components/expenses/expenseFormat';
 import { fonts } from '../../constants/theme';
+import { useAuth } from '../../hooks/useAuth';
 import type { AppStackParamList } from '../../navigation/AppNavigator';
 import { ApiError } from '../../services/api/apiClient';
-import { getActivitiesHistory } from '../../services/api/activityHistoryService';
+import {
+  getActivitiesHistory,
+  getFarmerMeetingDetail,
+} from '../../services/api/activityHistoryService';
 import type { ActivityHistoryRow } from '../../types/activities.types';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'ActivitiesHistory'>;
@@ -258,6 +264,52 @@ function ActivityDetailCard({
   data: ActivityHistoryRow;
   onClose: () => void;
 }) {
+  const { session } = useAuth();
+  const token = session?.accessToken ?? null;
+  const [photoUrls, setPhotoUrls] = useState<string[]>([]);
+  const [photosLoading, setPhotosLoading] = useState(false);
+  const [photosFailed, setPhotosFailed] = useState(false);
+  const [photoViewer, setPhotoViewer] = useState<{ proofs: string[]; index: number } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    setPhotoViewer(null);
+    setPhotosFailed(false);
+    if (!data.hasPhotos) {
+      setPhotoUrls([]);
+      setPhotosLoading(false);
+      return () => {
+        active = false;
+      };
+    }
+    setPhotosLoading(true);
+    setPhotoUrls([]);
+    getFarmerMeetingDetail(data.id)
+      .then((detail) => {
+        if (!active) {
+          return;
+        }
+        const urls = (detail.photos ?? [])
+          .map((photo) => (photo.url ?? '').trim())
+          .filter((url) => url.length > 0);
+        setPhotoUrls(urls);
+      })
+      .catch(() => {
+        if (active) {
+          setPhotosFailed(true);
+          setPhotoUrls([]);
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setPhotosLoading(false);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [data.hasPhotos, data.id]);
+
   const activityName = text(data.activityName) || 'Activity';
   const category = text(data.categoryName);
   const status = activityStatus(data.status);
@@ -357,7 +409,67 @@ function ActivityDetailCard({
             {remarks || 'No remarks recorded'}
           </Text>
         </View>
+
+        {data.hasPhotos ? (
+          <>
+            <Text allowFontScaling={false} style={styles.modalSectionTitle}>
+              Photos
+            </Text>
+            {photosLoading ? (
+              <View style={styles.photosState}>
+                <ActivityIndicator size="small" color="#D71920" />
+                <Text allowFontScaling={false} style={styles.photosStateText}>
+                  Loading photos...
+                </Text>
+              </View>
+            ) : photoUrls.length > 0 ? (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.photosRow}
+              >
+                {photoUrls.map((url, index) => (
+                  <Pressable
+                    key={`${url}-${index}`}
+                    onPress={() => setPhotoViewer({ proofs: photoUrls, index })}
+                    accessibilityRole="button"
+                    accessibilityLabel={`View activity photo ${index + 1}`}
+                    testID={`activity-photo-${index + 1}`}
+                    style={({ pressed }) => [styles.photoThumb, pressed ? styles.photoThumbPressed : null]}
+                  >
+                    <ProofImage
+                      path={url}
+                      token={token}
+                      style={styles.photoThumbImage}
+                      resizeMode="cover"
+                      accessibilityLabel={`Activity photo ${index + 1}`}
+                    />
+                    <View style={styles.photoZoomBadge} pointerEvents="none">
+                      <Ionicons name="expand-outline" size={12} color="#FFFFFF" />
+                    </View>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            ) : (
+              <View style={styles.photosState}>
+                <Ionicons name="image-outline" size={18} color="#94A3B8" />
+                <Text allowFontScaling={false} style={styles.photosStateText}>
+                  {photosFailed ? 'Photos could not be loaded.' : 'No photos attached to this activity.'}
+                </Text>
+              </View>
+            )}
+          </>
+        ) : null}
       </ScrollView>
+
+      <BillPhotoViewer
+        visible={photoViewer !== null}
+        proofs={photoViewer?.proofs ?? []}
+        initialIndex={photoViewer?.index ?? 0}
+        token={token}
+        label="Activity photo"
+        onClose={() => setPhotoViewer(null)}
+      />
 
       <Pressable
         onPress={onClose}
@@ -776,4 +888,39 @@ const styles = StyleSheet.create({
   },
   modalCloseButtonPressed: { opacity: 0.88 },
   modalCloseButtonText: { color: '#FFFFFF', fontFamily: fonts.bold, fontSize: 14 },
+  photosState: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    backgroundColor: '#F3F5F8',
+  },
+  photosStateText: { color: '#64748B', fontFamily: fonts.regular, fontSize: 12 },
+  photosRow: { gap: 10, paddingVertical: 2, paddingRight: 4 },
+  photoThumb: {
+    width: 84,
+    height: 84,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    backgroundColor: '#EEF2F6',
+    overflow: 'hidden',
+  },
+  photoThumbPressed: { opacity: 0.82 },
+  photoThumbImage: { width: '100%', height: '100%' },
+  photoZoomBadge: {
+    position: 'absolute',
+    right: 5,
+    bottom: 5,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(15,23,42,0.72)',
+  },
 });

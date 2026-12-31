@@ -171,7 +171,7 @@ class MobileExpenseControllerTest {
     @Test
     void proofStreamsStoredFileWithImageContentType() throws Exception {
         byte[] bytes = new byte[]{1, 2, 3};
-        when(service.proof("ruser", "abc.jpg")).thenReturn(new ByteArrayResource(bytes));
+        when(service.proofFile("abc.jpg")).thenReturn(new ByteArrayResource(bytes));
 
         mockMvc.perform(get("/api/mobile/workspace/expenses/proofs/abc.jpg"))
                 .andExpect(status().isOk())

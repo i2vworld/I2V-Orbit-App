@@ -25,6 +25,13 @@ const DEFAULT_KYC_URL =
 /** Public KYC page. Override with EXPO_PUBLIC_KYC_URL if the deployment changes. */
 export const KYC_URL = process.env.EXPO_PUBLIC_KYC_URL?.trim() || DEFAULT_KYC_URL;
 
+const DEFAULT_TAMBOLA_URL =
+  'https://tambolav3-bgcvc0gphkf4bygy.southindia-01.azurewebsites.net';
+
+/** Tambola web app. Override with EXPO_PUBLIC_TAMBOLA_URL if the deployment changes. */
+export const TAMBOLA_URL =
+  process.env.EXPO_PUBLIC_TAMBOLA_URL?.trim() || DEFAULT_TAMBOLA_URL;
+
 export const AUTH_ENDPOINTS = {
   mobileLogin: '/auth/mobile/login',
   legacyLogin: '/auth/login',
