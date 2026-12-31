@@ -46,6 +46,24 @@ function nextFrame(): Promise<void> {
   });
 }
 
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
+/**
+ * Android Image views can still be fading/drawing for a short time after
+ * onLoad. Capturing during that window yields semi-transparent pixels which
+ * darken the photo (JPG fills alpha with black). Wait for the native view to
+ * settle completely before taking the snapshot.
+ */
+async function settleBeforeCapture(): Promise<void> {
+  await nextFrame();
+  await wait(350);
+  await nextFrame();
+}
+
 const PhotoStampingStage = forwardRef<PhotoStamperHandle>(function PhotoStampingStage(_, ref) {
   const [job, setJob] = useState<ActiveStampingJob | null>(null);
   const [layoutJobId, setLayoutJobId] = useState<number | null>(null);
@@ -94,13 +112,13 @@ const PhotoStampingStage = forwardRef<PhotoStamperHandle>(function PhotoStamping
     let cancelled = false;
     const run = async () => {
       try {
-        await nextFrame();
+        await settleBeforeCapture();
         if (cancelled && !pendingRef.current) {
           return;
         }
         const uri = await captureRef(viewRef, {
-          format: 'jpg',
-          quality: 0.9,
+          format: 'png',
+          quality: 1,
           result: Platform.OS === 'web' ? 'data-uri' : 'tmpfile',
           fileName: `groundops-stamp-${job.id}-${Date.now()}`,
         });
@@ -158,6 +176,7 @@ const PhotoStampingStage = forwardRef<PhotoStamperHandle>(function PhotoStamping
         key={`stage-image-${job.id}`}
         source={{ uri: job.uri }}
         resizeMode="stretch"
+        fadeDuration={0}
         onLoad={() => setImageJobId(job.id)}
         onError={() => {
           pendingRef.current?.reject(new Error('The captured photo could not be loaded for stamping.'));
@@ -185,7 +204,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: -10000,
     top: 0,
-    backgroundColor: '#0F172A',
+    backgroundColor: '#FFFFFF',
     overflow: 'hidden',
   },
   stageImage: {

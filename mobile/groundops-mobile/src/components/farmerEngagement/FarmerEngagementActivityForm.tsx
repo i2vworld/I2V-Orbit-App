@@ -334,8 +334,8 @@ export default function FarmerEngagementActivityForm({
       }
       const stampedPhoto: LocalFarmerMeetingPhoto = {
         uri: stamped.uri,
-        fileName: `activity-${activityId}-${index + 1}-${pending.capturedAtMs}.jpg`,
-        mimeType: 'image/jpeg',
+        fileName: `activity-${activityId}-${index + 1}-${pending.capturedAtMs}.png`,
+        mimeType: 'image/png',
         size,
         width: stamped.width,
         height: stamped.height,
