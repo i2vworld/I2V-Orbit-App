@@ -158,6 +158,35 @@ class WorkspaceAccessServiceTest {
     }
 
     @Test
+    void projectManagerIsRecognisedAsAdvanceApproverRoleWithoutChangingOtherScopes() {
+        UserDetails projectManager = user("PM-1", "Project manager", null, "1");
+        UserDetails fieldOfficer = user("FO-1", "Field Officer", "PM-1", "1");
+        when(repository.findAll()).thenReturn(List.of(projectManager, fieldOfficer));
+
+        WorkspaceAccess access = service.resolve("PM-1", "Project manager");
+
+        assertThat(access.role()).isEqualTo(WorkspaceRole.PROJECT_MANAGER);
+        assertThat(access.role().isAdvanceApprover()).isTrue();
+        assertThat(access.role().isManager()).isFalse();
+        assertThat(access.visibleUserNames()).containsExactly("pm-1");
+    }
+
+    @Test
+    void financeIsRecognisedWithOwnScopeAndFinanceAuthority() {
+        UserDetails finance = user("FIN-1", "Finance", null, "1");
+        UserDetails fieldOfficer = user("FO-1", "Field Officer", "FIN-1", "1");
+        when(repository.findAll()).thenReturn(List.of(finance, fieldOfficer));
+
+        WorkspaceAccess access = service.resolve("FIN-1", "Finance");
+
+        assertThat(access.role()).isEqualTo(WorkspaceRole.FINANCE);
+        assertThat(access.role().isFinance()).isTrue();
+        assertThat(access.role().isAdvanceApprover()).isFalse();
+        assertThat(access.role().isManager()).isFalse();
+        assertThat(access.visibleUserNames()).containsExactly("fin-1");
+    }
+
+    @Test
     void adminTokenGetsOrganizationWideScope() {
         WorkspaceAccess access = service.resolve("Admin", "Admin");
 

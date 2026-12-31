@@ -12,6 +12,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
+import org.springframework.security.web.savedrequest.RequestCache;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -26,6 +28,7 @@ public class MfaEnforcementFilter extends OncePerRequestFilter {
     private final MfaPolicyService mfaPolicyService;
     private final SecurityContextRepository securityContextRepository =
             new HttpSessionSecurityContextRepository();
+    private final RequestCache requestCache = new HttpSessionRequestCache();
 
     public MfaEnforcementFilter(MfaPolicyService mfaPolicyService) {
         this.mfaPolicyService = mfaPolicyService;
@@ -101,6 +104,11 @@ public class MfaEnforcementFilter extends OncePerRequestFilter {
                 principal.getUserId().toString());
         session.setAttribute(SsoSessionService.MFA_SETUP_REQUIRED_ATTRIBUTE,
                 requirement == MfaPolicyService.Requirement.ENROLL);
+        // Preserve the original authorization request. Without this, an
+        // already-authenticated but not-yet-MFA-verified user who hits
+        // /oauth2/authorize is sent to /mfa and, after verification, falls
+        // back to "/" instead of returning to the OAuth flow.
+        requestCache.saveRequest(request, response);
         response.sendRedirect(requirement == MfaPolicyService.Requirement.ENROLL
                 ? "/mfa/setup" : "/mfa");
     }

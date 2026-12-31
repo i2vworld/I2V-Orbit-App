@@ -3,10 +3,13 @@ package com.attendance.management.service;
 import com.attendance.management.dto.ExpenseDashboardDto;
 import com.attendance.management.dto.ExpenseAnalyticsDto;
 import com.attendance.management.dto.ExpenseClaimDto;
+import com.attendance.management.dto.ExpenseMisRow;
 import com.attendance.management.dto.ExpenseReportDto;
 import com.attendance.management.dto.PageResponse;
 import com.attendance.management.exception.InvalidFilterException;
 import com.attendance.management.repository.ExpenseQueryRepository;
+import com.attendance.management.security.WorkspaceAccess;
+import com.attendance.management.security.WorkspaceAccessContext;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -23,6 +26,7 @@ import java.time.YearMonth;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeParseException;
+import java.time.format.TextStyle;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -72,7 +76,8 @@ public class ExpenseService {
     }
 
     public ExpenseDashboardDto dashboard(LocalDate startDate, LocalDate endDate) {
-        Dataset data = dataset();
+        WorkspaceAccess access = WorkspaceAccessContext.current();
+        Dataset data = scopedDataset(dataset(), access);
         Range range = resolveRange(startDate, endDate, data);
 
         if (range.start() == null || range.end() == null) {
@@ -81,6 +86,7 @@ public class ExpenseService {
 
         String key = String.join(KEY_SEPARATOR,
                 "expense-dashboard",
+                access.cacheKey(),
                 range.start().toString(),
                 range.end().toString());
         return snapshotCache.get(
@@ -97,9 +103,22 @@ public class ExpenseService {
             String search,
             int page,
             int size) {
-        Dataset data = dataset();
+        return claims(startDate, endDate, status, search, null, page, size);
+    }
+
+    public PageResponse<ExpenseClaimDto> claims(
+            LocalDate startDate,
+            LocalDate endDate,
+            String status,
+            String search,
+            String userId,
+            int page,
+            int size) {
+        WorkspaceAccess access = WorkspaceAccessContext.current();
+        Dataset data = scopedDataset(dataset(), access);
         Range range = resolveRange(startDate, endDate, data);
         String statusKey = trimToNull(status);
+        String userIdKey = trimToNull(userId);
         String needle = trimToNull(search);
         if (needle != null) {
             needle = needle.toLowerCase(Locale.ROOT);
@@ -110,6 +129,8 @@ public class ExpenseService {
                 .filter(claim -> range.end() == null || !claim.date().isAfter(range.end()))
                 .filter(claim -> statusKey == null || "all".equalsIgnoreCase(statusKey)
                         || claim.statusKey().equalsIgnoreCase(statusKey))
+                .filter(claim -> userIdKey == null
+                        || (claim.userId() != null && userIdKey.equalsIgnoreCase(claim.userId().trim())))
                 .filter(claim -> searchNeedle == null || containsAny(searchNeedle,
                         claim.id(), claim.userId(), claim.name(), claim.activity(), claim.type(),
                         claim.unit(), claim.squad(), claim.territory(), claim.remarks()))
@@ -128,6 +149,35 @@ public class ExpenseService {
                 safePage == 0, safePage >= Math.max(totalPages - 1, 0));
     }
 
+    /**
+     * Flat rows for the monthly MIS workbook. This deliberately mirrors the
+     * dbo.ExpenseTracker fields instead of the aggregated dashboard view.
+     */
+    public List<ExpenseMisRow> mis(LocalDate startDate, LocalDate endDate) {
+        Dataset data = scopedDataset(dataset(), WorkspaceAccessContext.current());
+        Range range = resolveRange(startDate, endDate, data);
+        if (range.start() == null || range.end() == null) {
+            return List.of();
+        }
+        return data.spend().stream()
+                .filter(row -> !row.date().isBefore(range.start())
+                        && !row.date().isAfter(range.end()))
+                .map(row -> new ExpenseMisRow(
+                        row.date(),
+                        Month.of(row.reportMonth())
+                                .getDisplayName(TextStyle.SHORT, Locale.ENGLISH),
+                        row.reportYear(),
+                        row.squad(),
+                        row.territory(),
+                        row.category(),
+                        trimToNull(row.description()),
+                        "Unspecified".equalsIgnoreCase(row.vendor())
+                                ? null
+                                : trimToNull(row.vendor()),
+                        round(row.amount())))
+                .toList();
+    }
+
     public ExpenseAnalyticsDto analytics(
             LocalDate startDate,
             LocalDate endDate,
@@ -139,7 +189,7 @@ public class ExpenseService {
             String search,
             int page,
             int size) {
-        Dataset data = dataset();
+        Dataset data = scopedDataset(dataset(), WorkspaceAccessContext.current());
         Range range = resolveRange(startDate, endDate, data);
         String mode = firstNonBlank(view, "month").toLowerCase(Locale.ROOT);
         if (!Set.of("month", "territory", "fot", "activity", "outliers", "analysis")
@@ -216,14 +266,16 @@ public class ExpenseService {
     }
 
     public ExpenseReportDto report(Integer year, Integer month, boolean ytd) {
-        Dataset data = dataset();
+        WorkspaceAccess access = WorkspaceAccessContext.current();
+        Dataset data = scopedDataset(dataset(), access);
         LocalDate latest = data.latestSpendDate();
         int resolvedYear = year != null ? year : (latest == null ? LocalDate.now().getYear() : latest.getYear());
         int resolvedMonth = month != null ? month : (latest == null ? LocalDate.now().getMonthValue() : latest.getMonthValue());
         if (resolvedMonth < 1 || resolvedMonth > 12) {
             throw new InvalidFilterException("month must be between 1 and 12.");
         }
-        String key = "expense-report-v2|" + resolvedYear + "|" + resolvedMonth + "|" + ytd;
+        String key = "expense-report-v2|" + access.cacheKey()
+                + "|" + resolvedYear + "|" + resolvedMonth + "|" + ytd;
         return snapshotCache.get(
                 key,
                 reportType,
@@ -701,7 +753,23 @@ public class ExpenseService {
                 .map(this::parseSpend)
                 .filter(Objects::nonNull)
                 .toList();
+        return buildDataset(claims, spend);
+    }
 
+    private static Dataset scopedDataset(Dataset base, WorkspaceAccess access) {
+        if (access.allEmployees()) {
+            return base;
+        }
+        List<ParsedClaim> claims = base.claims().stream()
+                .filter(claim -> access.canView(claim.userId()))
+                .toList();
+        // dbo.ExpenseTracker rows carry only geographic/team fields, not an
+        // employee identifier, so non-admin scopes cannot safely attribute
+        // them and fail closed instead of exposing company-wide spend.
+        return buildDataset(claims, List.of());
+    }
+
+    private static Dataset buildDataset(List<ParsedClaim> claims, List<ParsedSpend> spend) {
         LocalDate earliestClaim = claims.stream().map(ParsedClaim::date)
                 .min(Comparator.naturalOrder()).orElse(null);
         LocalDate latestClaim = claims.stream().map(ParsedClaim::date)
@@ -710,7 +778,6 @@ public class ExpenseService {
                 .min(Comparator.naturalOrder()).orElse(null);
         LocalDate latestSpend = spend.stream().map(ParsedSpend::date)
                 .max(Comparator.naturalOrder()).orElse(null);
-
         return new Dataset(
                 List.copyOf(claims),
                 List.copyOf(spend),
@@ -796,6 +863,7 @@ public class ExpenseService {
                 firstNonBlank(record.l4Name(), "Unassigned"),
                 firstNonBlank(record.l5Name(), "Unassigned"),
                 firstNonBlank(record.particular(), record.category(), "Unspecified"),
+                trimToNull(record.particular()),
                 trimToNull(record.productName()),
                 trimToNull(record.cropName()),
                 firstNonBlank(record.vendor(), "Unspecified"),
@@ -1079,6 +1147,7 @@ public class ExpenseService {
             String territory,
             String fot,
             String activity,
+            String description,
             String product,
             String crop,
             String vendor,

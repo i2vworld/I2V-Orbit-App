@@ -18,7 +18,7 @@ public class OpenApiConfig {
     public GroupedOpenApi groundOpsOpenApi() {
         return GroupedOpenApi.builder()
                 .group("groundops")
-                .displayName("GroundOps Attendance API")
+                .displayName("I2V Orbit Attendance API")
                 .pathsToMatch("/api/**")
                 .pathsToExclude("/api/v1/**")
                 .build();
@@ -28,8 +28,8 @@ public class OpenApiConfig {
     public OpenAPI attendanceOpenApi() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("GroundOps Attendance API")
-                        .description("Attendance, activities, demos and admin endpoints. "
+                        .title("I2V Orbit Attendance API")
+                        .description("I2V Orbit attendance, activities, demos and admin endpoints. "
                                 + "Sign in at /api/auth/login and paste the returned accessToken "
                                 + "into Authorize as a Bearer token.")
                         .version("1.0.0"))

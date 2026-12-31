@@ -61,4 +61,15 @@ public class WorkspaceScopeFilter {
             log.debug("Could not clear workspace scope filter", ex);
         }
     }
+
+    /**
+     * Disables the active scope for the current request. Used by workflows such
+     * as Operations Manager leave approval that need cross-team visibility.
+     */
+    public static void deactivateCurrent() {
+        WorkspaceScopeFilter current = instance;
+        if (current != null) {
+            current.deactivate();
+        }
+    }
 }

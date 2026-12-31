@@ -5,12 +5,19 @@ import com.attendance.management.dto.ExpenseAnalyticsDto;
 import com.attendance.management.dto.ExpenseReportDto;
 import com.attendance.management.exception.InvalidFilterException;
 import com.attendance.management.repository.ExpenseQueryRepository;
+import com.attendance.management.security.WorkspaceAccess;
+import com.attendance.management.security.WorkspaceRole;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -25,6 +32,17 @@ class ExpenseServiceTest {
             repository,
             mapper,
             new SnapshotCache(mapper, "", 300_000, 20));
+
+    @BeforeEach
+    @AfterEach
+    void clearWorkspaceScope() {
+        SecurityContextHolder.clearContext();
+    }
+
+    private static void useScope(WorkspaceAccess access) {
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(access, "test-token"));
+    }
 
     @Test
     void dashboardCombinesClaimsAndTrackedSpendForTheRange() {
@@ -222,6 +240,79 @@ class ExpenseServiceTest {
                 .containsExactly("Van", "Meals");
         assertThat(report.vendors()).extracting(ExpenseReportDto.Bucket::label)
                 .containsExactly("Manpower", "Vendor B");
+    }
+
+    @Test
+    void nonManagerScopeSeesOnlyOwnClaimsAndNeverCompanyTrackedSpend() {
+        when(repository.findAllClaims()).thenReturn(List.of(
+                claim("c1", "u1", "Asha", "2026-01-15T10:00:00.000+0000", 3,
+                        "WEST 1", "PUNE",
+                        "[{\"ExpenseType\":{\"en\":\"Travel\"},\"ExpenseAmount\":1000}]"),
+                claim("c2", "u2", "Ravi", "2026-02-10T18:30:00.000+0000", 2,
+                        "SOUTH UNIT 1", "BELLARY",
+                        "[{\"ExpenseType\":{\"en\":\"Food\"},\"ExpenseAmount\":500}]")));
+        when(repository.findAllSpendRows()).thenReturn(List.of(
+                spend("2026-01-15T00:00:00.000+0000", "Manpower", "Manpower", "WEST 1", "10000"),
+                spend("2026-02-20T00:00:00.000+0000", "Branding", "CP", "SOUTH UNIT 1", "5000")));
+
+        // Prime the caller context with the admin view first; the employee
+        // request must not reuse that global snapshot cache entry.
+        ExpenseDashboardDto adminDashboard = service.dashboard(
+                LocalDate.of(2026, 1, 1), LocalDate.of(2026, 2, 28));
+        assertThat(adminDashboard.claims().count()).isEqualTo(2);
+        assertThat(adminDashboard.spend().total()).isEqualTo(15000);
+
+        useScope(WorkspaceAccess.employee("u1"));
+        ExpenseDashboardDto dashboard = service.dashboard(
+                LocalDate.of(2026, 1, 1), LocalDate.of(2026, 2, 28));
+
+        assertThat(dashboard.claims().count()).isEqualTo(1);
+        assertThat(dashboard.claims().total()).isEqualTo(1000);
+        assertThat(dashboard.spend().total()).isZero();
+        assertThat(dashboard.spend().rows()).isZero();
+        assertThat(dashboard.earliestSpendDate()).isNull();
+        assertThat(dashboard.latestSpendDate()).isNull();
+        assertThat(dashboard.topSpenders()).extracting(ExpenseDashboardDto.Spender::userId)
+                .containsExactly("u1");
+        assertThat(dashboard.recentClaims()).extracting(ExpenseDashboardDto.ClaimRow::userId)
+                .containsExactly("u1");
+
+        var claims = service.claims(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 2, 28),
+                null, null, 0, 25);
+        assertThat(claims.content()).extracting(c -> c.userId()).containsExactly("u1");
+        var otherUserClaims = service.claims(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 2, 28),
+                null, null, "u2", 0, 25);
+        assertThat(otherUserClaims.totalElements()).isZero();
+        assertThat(service.mis(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 2, 28))).isEmpty();
+        assertThat(service.analytics(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 2, 28),
+                "month", null, null, null, null, null, 0, 100).totalRows()).isZero();
+        assertThat(service.report(2026, 1, false).totalSpend()).isZero();
+    }
+
+    @Test
+    void supervisorScopeSeesOnlyVisibleTeamClaims() {
+        when(repository.findAllClaims()).thenReturn(List.of(
+                claim("c1", "u1", "Asha", "2026-01-15T10:00:00.000+0000", 3,
+                        "WEST 1", "PUNE",
+                        "[{\"ExpenseType\":{\"en\":\"Travel\"},\"ExpenseAmount\":1000}]"),
+                claim("c2", "u2", "Ravi", "2026-02-10T18:30:00.000+0000", 2,
+                        "SOUTH UNIT 1", "BELLARY",
+                        "[{\"ExpenseType\":{\"en\":\"Food\"},\"ExpenseAmount\":500}]"),
+                claim("c3", "u3", "Meera", "2026-02-11T10:00:00.000+0000", 3,
+                        "WEST 1", "PUNE",
+                        "[{\"ExpenseType\":{\"en\":\"Food\"},\"ExpenseAmount\":300}]")));
+        when(repository.findAllSpendRows()).thenReturn(List.of());
+
+        useScope(new WorkspaceAccess(
+                "sup1", WorkspaceRole.SUPERVISOR, false,
+                Set.of("sup1", "u1", "u2"), null, null));
+
+        var claims = service.claims(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 2, 28),
+                null, null, 0, 25);
+        assertThat(claims.content()).extracting(c -> c.userId())
+                .containsExactly("u2", "u1");
+        assertThat(service.dashboard(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 2, 28))
+                .claims().total()).isEqualTo(1500);
     }
 
     private static ExpenseQueryRepository.ClaimRecord claim(

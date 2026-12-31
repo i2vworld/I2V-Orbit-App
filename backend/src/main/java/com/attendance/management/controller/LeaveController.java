@@ -1,5 +1,6 @@
 package com.attendance.management.controller;
 
+import com.attendance.management.dto.LeaveNotificationResponseDto;
 import com.attendance.management.dto.LeavePageResponse;
 import com.attendance.management.service.LeaveService;
 import jakarta.validation.constraints.Max;
@@ -23,6 +24,11 @@ public class LeaveController {
 
     public LeaveController(LeaveService leaveService) {
         this.leaveService = leaveService;
+    }
+
+    @GetMapping("/notifications")
+    public LeaveNotificationResponseDto notifications() {
+        return leaveService.notifications();
     }
 
     @GetMapping

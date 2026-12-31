@@ -165,22 +165,47 @@ public class AdminCatalogService {
                         value -> value.trim().toLowerCase(Locale.ROOT),
                         Collectors.counting()));
 
-        List<RoleDto> rows = appRoleRepository.findAll().stream()
-                .filter(row -> activeOnly == null || parseActive(row.getActive()) == activeOnly)
-                .map(row -> new RoleDto(
-                        row.getId(),
-                        textOrNull(row.getRoleId()),
-                        textOrNull(row.getRoleName()),
-                        textOrNull(row.getGeoLevel()),
-                        parseActive(row.getActive()),
-                        row.getRoleName() == null
-                                ? 0
-                                : counts.getOrDefault(
-                                        row.getRoleName().trim().toLowerCase(Locale.ROOT), 0L),
-                        textOrNull(row.getTenantId()),
-                        textOrNull(row.getTenantName())))
+        // dbo.Role contains legacy names with trailing spaces (for example
+        // "Finance "), so collapse rows whose trimmed, case-insensitive names
+        // match. Prefer the clean row (no surrounding whitespace) as the
+        // canonical record while keeping the combined employee count.
+        Map<String, RoleDto> merged = new java.util.LinkedHashMap<>();
+        for (AppRole row : appRoleRepository.findAll()) {
+            String name = textOrNull(row.getRoleName());
+            if (name == null) {
+                continue;
+            }
+            String key = name.trim().toLowerCase(Locale.ROOT);
+            RoleDto candidate = new RoleDto(
+                    row.getId(),
+                    textOrNull(row.getRoleId()),
+                    name,
+                    textOrNull(row.getGeoLevel()),
+                    parseActive(row.getActive()),
+                    counts.getOrDefault(key, 0L),
+                    textOrNull(row.getTenantId()),
+                    textOrNull(row.getTenantName()));
+            RoleDto existing = merged.get(key);
+            if (existing == null) {
+                merged.put(key, candidate);
+            } else {
+                boolean preferCandidate = row.getRoleName().equals(name);
+                RoleDto base = preferCandidate ? candidate : existing;
+                RoleDto other = preferCandidate ? existing : candidate;
+                merged.put(key, new RoleDto(
+                        base.id(),
+                        base.roleId(),
+                        base.name(),
+                        base.geoLevel(),
+                        base.active() || other.active(),
+                        base.employeeCount(),
+                        base.tenantId(),
+                        base.tenantName()));
+            }
+        }
+        return sortedByName(new java.util.ArrayList<>(merged.values()), RoleDto::name).stream()
+                .filter(row -> activeOnly == null || row.active() == activeOnly)
                 .toList();
-        return sortedByName(rows, RoleDto::name);
     }
 
     /** One role by its business RoleId. */

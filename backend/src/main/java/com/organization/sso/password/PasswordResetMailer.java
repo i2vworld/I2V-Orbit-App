@@ -38,7 +38,7 @@ public class PasswordResetMailer {
         message.setText("""
                 Hello %s,
 
-                A password reset was requested for your organization account.
+                A password reset was requested for your I2V Orbit account.
 
                 Open this link within %d minutes to set a new password:
                 %s
@@ -46,7 +46,7 @@ public class PasswordResetMailer {
                 If you did not request this change, you can ignore this message. Your current
                 password remains active until the link is used.
 
-                Organization Identity
+                I2V Orbit
                 """.formatted(
                 displayName == null || displayName.isBlank() ? "user" : displayName,
                 properties.getSecurity().getPassword().getResetTokenTtl().toMinutes(),

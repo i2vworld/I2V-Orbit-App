@@ -17,6 +17,7 @@ import com.attendance.management.repository.projection.HierarchyStatsProjection;
 import com.attendance.management.repository.projection.MetaProjection;
 import com.attendance.management.repository.projection.StatusCountProjection;
 import com.attendance.management.repository.specification.AttendanceSpecifications;
+import com.attendance.management.security.WorkspaceAccess;
 import com.attendance.management.security.WorkspaceAccessContext;
 import com.attendance.management.security.WorkspaceScopeFilter;
 import com.attendance.management.service.AttendanceStatusClassifier.Category;
@@ -61,6 +62,7 @@ public class AttendanceService {
     private final UserDetailsRepository userDetailsRepository;
     private final AttendanceStatusClassifier classifier;
     private final SnapshotCache snapshotCache;
+    private final AttendanceScopeSnapshotStore snapshotStore;
     private final JavaType metaType;
     private final JavaType summaryType;
     private final JavaType hierarchyListType;
@@ -69,11 +71,13 @@ public class AttendanceService {
     public AttendanceService(AttendanceRepository repository,
                              UserDetailsRepository userDetailsRepository,
                              AttendanceStatusClassifier classifier,
-                             SnapshotCache snapshotCache) {
+                             SnapshotCache snapshotCache,
+                             AttendanceScopeSnapshotStore snapshotStore) {
         this.repository = repository;
         this.userDetailsRepository = userDetailsRepository;
         this.classifier = classifier;
         this.snapshotCache = snapshotCache;
+        this.snapshotStore = snapshotStore;
         this.metaType = snapshotCache.type(AttendanceMetaDto.class);
         this.summaryType = snapshotCache.type(AttendanceSummaryDto.class);
         this.hierarchyListType = snapshotCache.type(List.class, HierarchyNodeDto.class);
@@ -87,6 +91,12 @@ public class AttendanceService {
      */
     public AttendanceMetaDto getMeta() {
         WorkspaceScopeFilter.activateCurrent();
+        WorkspaceAccess access = WorkspaceAccessContext.current();
+        if (!access.allEmployees()) {
+            // Scoped workspaces read their small matching slice once into
+            // memory instead of rescanning the legacy heap for every request.
+            return buildSnapshotMeta(loadScopedSnapshot(access));
+        }
         return snapshotCache.get(metaKey(), metaType, this::loadMeta, true);
     }
 
@@ -116,6 +126,10 @@ public class AttendanceService {
         if (range == null) {
             return List.of();
         }
+        WorkspaceAccess access = WorkspaceAccessContext.current();
+        if (!access.allEmployees()) {
+            return computeSnapshotUnits(loadScopedSnapshot(access), range);
+        }
         String key = hierarchyKey("attendance-units", range, null);
         return snapshotCache.get(
                 key,
@@ -140,6 +154,10 @@ public class AttendanceService {
         DateRange range = resolveRange(startDate, endDate);
         if (range == null) {
             return List.of();
+        }
+        WorkspaceAccess access = WorkspaceAccessContext.current();
+        if (!access.allEmployees()) {
+            return computeSnapshotSquads(loadScopedSnapshot(access), normalizedUnitId, range);
         }
         String key = hierarchyKey("attendance-squads", range, normalizedUnitId);
         return snapshotCache.get(
@@ -166,6 +184,10 @@ public class AttendanceService {
         DateRange range = resolveRange(startDate, endDate);
         if (range == null) {
             return List.of();
+        }
+        WorkspaceAccess access = WorkspaceAccessContext.current();
+        if (!access.allEmployees()) {
+            return computeSnapshotTerritories(loadScopedSnapshot(access), normalizedSquadId, range);
         }
         String key = hierarchyKey("attendance-territories", range, normalizedSquadId);
         return snapshotCache.get(
@@ -211,6 +233,14 @@ public class AttendanceService {
         String normalizedTerritoryId = blankToNull(territoryId);
         String statusValue = normalizeRecordStatus(status);
         String searchTerm = blankToNull(search);
+
+        WorkspaceAccess access = WorkspaceAccessContext.current();
+        if (!access.allEmployees()) {
+            return computeSnapshotRecords(
+                    loadScopedSnapshot(access), range,
+                    normalizedUnitId, normalizedSquadId, normalizedTerritoryId,
+                    blankHierarchy, statusValue, searchTerm, safePage, safeSize);
+        }
 
         String key = recordsKey(
                 range, normalizedUnitId, normalizedSquadId, normalizedTerritoryId,
@@ -289,6 +319,14 @@ public class AttendanceService {
         String normalizedTerritoryId = blankToNull(territoryId);
         String searchTerm = normalizeSearch(search);
         StatusFilter statusFilter = normalizeStatusFilter(status);
+
+        WorkspaceAccess access = WorkspaceAccessContext.current();
+        if (!access.allEmployees()) {
+            return computeSnapshotSummary(
+                    loadScopedSnapshot(access), range,
+                    normalizedUnitId, normalizedSquadId, normalizedTerritoryId,
+                    statusFilter, searchTerm);
+        }
 
         String key = summaryKey(
                 range, normalizedUnitId, normalizedSquadId, normalizedTerritoryId,
@@ -502,6 +540,533 @@ public class AttendanceService {
         return latest != null
                 && latest.equals(range.start())
                 && latest.equals(range.end());
+    }
+
+    private AttendanceScopeSnapshotStore.Snapshot loadScopedSnapshot(WorkspaceAccess access) {
+        return snapshotStore.get(access.visibleUserNames());
+    }
+
+    private AttendanceMetaDto buildSnapshotMeta(AttendanceScopeSnapshotStore.Snapshot snapshot) {
+        List<AttendanceScopeSnapshotStore.Row> rows = snapshot.rows();
+        long datedCount = 0;
+        String minRaw = null;
+        String maxRaw = null;
+        Set<String> employees = new LinkedHashSet<>();
+        for (AttendanceScopeSnapshotStore.Row row : rows) {
+            String date = blankToNull(row.attendanceDate());
+            if (date == null) {
+                continue;
+            }
+            datedCount++;
+            if (minRaw == null || date.compareTo(minRaw) < 0) {
+                minRaw = date;
+            }
+            if (maxRaw == null || date.compareTo(maxRaw) > 0) {
+                maxRaw = date;
+            }
+            String employee = normalizeUserKey(row.userName());
+            if (employee != null) {
+                employees.add(employee);
+            }
+        }
+        Map<String, Long> statusCounts = new LinkedHashMap<>();
+        for (AttendanceScopeSnapshotStore.Row row : rows) {
+            statusCounts.merge(row.attendanceStatus(), 1L, Long::sum);
+        }
+        LocalDate minDate = parseDate(minRaw);
+        LocalDate maxDate = parseDate(maxRaw);
+        return new AttendanceMetaDto(
+                minDate,
+                maxDate,
+                maxDate,
+                datedCount,
+                employees.size(),
+                buildStatusOptions(snapshotStatusProjections(statusCounts)));
+    }
+
+    private List<HierarchyNodeDto> computeSnapshotUnits(
+            AttendanceScopeSnapshotStore.Snapshot snapshot, DateRange range) {
+        List<AttendanceScopeSnapshotStore.Row> rows = snapshot.rows();
+        List<HierarchyNameProjection> names = snapshotNames(
+                rows, row -> true,
+                AttendanceScopeSnapshotStore.Row::l2Id,
+                AttendanceScopeSnapshotStore.Row::l2Name);
+        List<HierarchyStatsProjection> stats = snapshotStats(
+                rows, range,
+                row -> true,
+                AttendanceScopeSnapshotStore.Row::l2Id,
+                AttendanceScopeSnapshotStore.Row::l4Id);
+        return buildNodes(names, stats);
+    }
+
+    private List<HierarchyNodeDto> computeSnapshotSquads(
+            AttendanceScopeSnapshotStore.Snapshot snapshot, String unitId, DateRange range) {
+        List<AttendanceScopeSnapshotStore.Row> rows = snapshot.rows();
+        List<HierarchyNameProjection> names = snapshotNames(
+                rows, row -> matchesId(row.l2Id(), unitId),
+                AttendanceScopeSnapshotStore.Row::l3Id,
+                AttendanceScopeSnapshotStore.Row::l3Name);
+        List<HierarchyStatsProjection> stats = snapshotStats(
+                rows, range,
+                row -> matchesId(row.l2Id(), unitId),
+                AttendanceScopeSnapshotStore.Row::l3Id,
+                AttendanceScopeSnapshotStore.Row::l4Id);
+        return buildNodes(names, stats);
+    }
+
+    private List<HierarchyNodeDto> computeSnapshotTerritories(
+            AttendanceScopeSnapshotStore.Snapshot snapshot, String squadId, DateRange range) {
+        List<AttendanceScopeSnapshotStore.Row> rows = snapshot.rows();
+        List<HierarchyNameProjection> names = snapshotNames(
+                rows, row -> matchesId(row.l3Id(), squadId),
+                AttendanceScopeSnapshotStore.Row::l4Id,
+                AttendanceScopeSnapshotStore.Row::l4Name);
+        List<HierarchyStatsProjection> stats = snapshotStats(
+                rows, range,
+                row -> matchesId(row.l3Id(), squadId),
+                AttendanceScopeSnapshotStore.Row::l4Id,
+                AttendanceScopeSnapshotStore.Row::l5Id);
+        return buildNodes(names, stats);
+    }
+
+    private List<HierarchyNameProjection> snapshotNames(
+            List<AttendanceScopeSnapshotStore.Row> rows,
+            java.util.function.Predicate<AttendanceScopeSnapshotStore.Row> filter,
+            java.util.function.Function<AttendanceScopeSnapshotStore.Row, String> idFn,
+            java.util.function.Function<AttendanceScopeSnapshotStore.Row, String> nameFn) {
+        Map<String, Map<String, Long>> grouped = new LinkedHashMap<>();
+        for (AttendanceScopeSnapshotStore.Row row : rows) {
+            if (!filter.test(row)) {
+                continue;
+            }
+            String id = blankToNull(idFn.apply(row));
+            String name = blankToNull(nameFn.apply(row));
+            if (id == null || name == null) {
+                continue;
+            }
+            grouped.computeIfAbsent(id, ignored -> new LinkedHashMap<>())
+                    .merge(name, 1L, Long::sum);
+        }
+        List<HierarchyNameProjection> result = new ArrayList<>();
+        for (Map.Entry<String, Map<String, Long>> idEntry : grouped.entrySet()) {
+            for (Map.Entry<String, Long> nameEntry : idEntry.getValue().entrySet()) {
+                result.add(new SnapshotHierarchyName(
+                        idEntry.getKey(), nameEntry.getKey(), nameEntry.getValue()));
+            }
+        }
+        return result;
+    }
+
+    private List<HierarchyStatsProjection> snapshotStats(
+            List<AttendanceScopeSnapshotStore.Row> rows,
+            DateRange range,
+            java.util.function.Predicate<AttendanceScopeSnapshotStore.Row> filter,
+            java.util.function.Function<AttendanceScopeSnapshotStore.Row, String> idFn,
+            java.util.function.Function<AttendanceScopeSnapshotStore.Row, String> locationFn) {
+        Map<String, SnapshotStatsAccumulator> grouped = new LinkedHashMap<>();
+        for (AttendanceScopeSnapshotStore.Row row : rows) {
+            if (!inSnapshotDateRange(row, range) || !filter.test(row)) {
+                continue;
+            }
+            String id = blankToNull(idFn.apply(row));
+            if (id == null) {
+                continue;
+            }
+            SnapshotStatsAccumulator accumulator = grouped.computeIfAbsent(
+                    id, ignored -> new SnapshotStatsAccumulator());
+            accumulator.add(
+                    normalizeUserKey(row.userName()),
+                    classifier.categorize(row.attendanceStatus()),
+                    blankToNull(locationFn.apply(row)));
+        }
+        List<HierarchyStatsProjection> result = new ArrayList<>();
+        for (Map.Entry<String, SnapshotStatsAccumulator> entry : grouped.entrySet()) {
+            result.add(entry.getValue().toProjection(entry.getKey()));
+        }
+        return result;
+    }
+
+    private AttendanceSummaryDto computeSnapshotSummary(
+            AttendanceScopeSnapshotStore.Snapshot snapshot,
+            DateRange range,
+            String unitId,
+            String squadId,
+            String territoryId,
+            StatusFilter statusFilter,
+            String searchTerm) {
+        List<AttendanceScopeSnapshotStore.Row> rows = new ArrayList<>();
+        for (AttendanceScopeSnapshotStore.Row row : snapshot.rows()) {
+            if (!inSnapshotDateRange(row, range)
+                    || !matchesId(row.l2Id(), unitId)
+                    || !matchesId(row.l3Id(), squadId)
+                    || !matchesId(row.l4Id(), territoryId)
+                    || !matchesStatusFilterRow(row.attendanceStatus(), statusFilter)
+                    || !matchesSnapshotSearch(row, searchTerm)) {
+                continue;
+            }
+            rows.add(row);
+        }
+        Set<String> employees = new LinkedHashSet<>();
+        Map<String, Long> statusCounts = new LinkedHashMap<>();
+        for (AttendanceScopeSnapshotStore.Row row : rows) {
+            String employee = normalizeUserKey(row.userName());
+            if (employee != null) {
+                employees.add(employee);
+            }
+            statusCounts.merge(row.attendanceStatus(), 1L, Long::sum);
+        }
+
+        long recordCount = 0;
+        long presentCount = 0;
+        long absentCount = 0;
+        long halfDayCount = 0;
+        long inProgressCount = 0;
+        long notMarkedCount = 0;
+        long unknownCount = 0;
+        Map<String, StatusAccumulator> breakdownMap = new LinkedHashMap<>();
+        for (Map.Entry<String, Long> entry : statusCounts.entrySet()) {
+            long count = entry.getValue();
+            Category category = classifier.categorize(entry.getKey());
+            recordCount += count;
+            if (category.countsAsPresent()) {
+                presentCount += count;
+            }
+            switch (category) {
+                case ABSENT -> absentCount += count;
+                case HALF_DAY -> halfDayCount += count;
+                case IN_PROGRESS -> inProgressCount += count;
+                case NOT_MARKED -> notMarkedCount += count;
+                case UNKNOWN -> unknownCount += count;
+                case PRESENT -> {
+                    // Already included in presentCount.
+                }
+            }
+            StatusAccumulator accumulator = accumulatorFor(entry.getKey(), count);
+            breakdownMap.merge(accumulator.key(), accumulator, StatusAccumulator::merge);
+        }
+        List<StatusCountDto> breakdown = breakdownMap.values().stream()
+                .sorted(statusAccumulatorComparator())
+                .map(a -> new StatusCountDto(a.value(), a.label(), a.category().code(), a.count()))
+                .toList();
+        int presentPercent = recordCount == 0
+                ? 0
+                : (int) Math.round(presentCount * 100.0 / recordCount);
+        return new AttendanceSummaryDto(
+                range.start(),
+                range.end(),
+                employees.size(),
+                recordCount,
+                presentCount,
+                absentCount,
+                halfDayCount,
+                inProgressCount,
+                notMarkedCount,
+                unknownCount,
+                presentPercent,
+                breakdown);
+    }
+
+    private PageResponse<AttendanceRecordDto> computeSnapshotRecords(
+            AttendanceScopeSnapshotStore.Snapshot snapshot,
+            DateRange range,
+            String unitId,
+            String squadId,
+            String territoryId,
+            boolean blankHierarchy,
+            String statusValue,
+            String searchTerm,
+            int safePage,
+            int safeSize) {
+        List<AttendanceScopeSnapshotStore.Row> filtered = new ArrayList<>();
+        for (AttendanceScopeSnapshotStore.Row row : snapshot.rows()) {
+            if (!inSnapshotDateRange(row, range)
+                    || !matchesId(row.l2Id(), unitId)
+                    || !matchesId(row.l3Id(), squadId)
+                    || !matchesId(row.l4Id(), territoryId)) {
+                continue;
+            }
+            if (blankHierarchy && !isBlankHierarchy(row)) {
+                continue;
+            }
+            if (!matchesRecordStatus(row.attendanceStatus(), statusValue)
+                    || !matchesSnapshotSearch(row, searchTerm)) {
+                continue;
+            }
+            filtered.add(row);
+        }
+        filtered.sort(snapshotRecordComparator());
+        int total = filtered.size();
+        int totalPages = total == 0 ? 0 : (total + safeSize - 1) / safeSize;
+        int from = Math.min(total, safePage * safeSize);
+        int to = Math.min(total, from + safeSize);
+        List<AttendanceScopeSnapshotStore.Row> pageRows = filtered.subList(from, to);
+        Map<String, String> directoryNames = snapshotDirectoryNames(pageRows);
+        List<AttendanceRecordDto> content = pageRows.stream()
+                .map(row -> toRecordDto(row, directoryNames))
+                .toList();
+        return new PageResponse<>(
+                content,
+                safePage,
+                safeSize,
+                total,
+                totalPages,
+                safePage == 0,
+                safePage >= Math.max(totalPages - 1, 0));
+    }
+
+    private static boolean inSnapshotDateRange(
+            AttendanceScopeSnapshotStore.Row row, DateRange range) {
+        if (row.attendanceDate() == null) {
+            return false;
+        }
+        String date = row.attendanceDate().trim();
+        if (date.isEmpty()) {
+            return false;
+        }
+        return date.compareTo(range.start().toString()) >= 0
+                && date.compareTo(range.end().toString()) <= 0;
+    }
+
+    private static boolean isBlankHierarchy(AttendanceScopeSnapshotStore.Row row) {
+        return row.l2Id() == null || row.l2Id().trim().isEmpty()
+                || row.l3Id() == null || row.l3Id().trim().isEmpty();
+    }
+
+    private static boolean matchesId(String actual, String expected) {
+        if (expected == null) {
+            return true;
+        }
+        return actual != null && actual.trim().equalsIgnoreCase(expected.trim());
+    }
+
+    private static boolean matchesStatusFilterRow(String rawStatus, StatusFilter filter) {
+        if (filter.mode() == 0) {
+            return true;
+        }
+        if (filter.mode() == 2) {
+            return rawStatus == null || rawStatus.trim().isEmpty();
+        }
+        return rawStatus != null
+                && rawStatus.trim().toLowerCase(Locale.ROOT).equals(filter.value());
+    }
+
+    private static boolean matchesRecordStatus(String rawStatus, String statusValue) {
+        if (statusValue == null) {
+            return true;
+        }
+        if (AttendanceStatusClassifier.BLANK_STATUS_FILTER.equalsIgnoreCase(statusValue)) {
+            return rawStatus == null || rawStatus.trim().isEmpty();
+        }
+        return rawStatus != null
+                && rawStatus.trim().toLowerCase(Locale.ROOT)
+                        .equals(statusValue.trim().toLowerCase(Locale.ROOT));
+    }
+
+    private static boolean matchesSnapshotSearch(
+            AttendanceScopeSnapshotStore.Row row, String searchTerm) {
+        if (searchTerm == null || searchTerm.isBlank()) {
+            return true;
+        }
+        String needle = searchTerm.trim().toLowerCase(Locale.ROOT);
+        return containsLower(row.userName(), needle)
+                || containsLower(row.userFirstName(), needle)
+                || containsLower(row.attendanceLocalId(), needle);
+    }
+
+    private static boolean containsLower(String value, String needleLower) {
+        return value != null && value.toLowerCase(Locale.ROOT).contains(needleLower);
+    }
+
+    private static Comparator<AttendanceScopeSnapshotStore.Row> snapshotRecordComparator() {
+        return Comparator
+                .comparing(
+                        (AttendanceScopeSnapshotStore.Row row) ->
+                                row.attendanceDate() == null ? null : row.attendanceDate().trim(),
+                        Comparator.nullsLast(Comparator.<String>reverseOrder()))
+                .thenComparing(
+                        row -> row.userName() == null ? null : row.userName().trim(),
+                        Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER))
+                .thenComparing(
+                        row -> row.id() == null ? null : row.id().trim(),
+                        Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER));
+    }
+
+    private List<StatusCountProjection> snapshotStatusProjections(Map<String, Long> counts) {
+        List<StatusCountProjection> projections = new ArrayList<>();
+        for (Map.Entry<String, Long> entry : counts.entrySet()) {
+            projections.add(new SnapshotStatusCount(entry.getKey(), entry.getValue()));
+        }
+        return projections;
+    }
+
+    private static String normalizeUserKey(String value) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed.toLowerCase(Locale.ROOT);
+    }
+
+    private Map<String, String> snapshotDirectoryNames(
+            List<AttendanceScopeSnapshotStore.Row> rows) {
+        Set<String> missingNames = new LinkedHashSet<>();
+        for (AttendanceScopeSnapshotStore.Row row : rows) {
+            if (blankToNull(row.userFirstName()) == null) {
+                String username = blankToNull(row.userName());
+                if (username != null) {
+                    missingNames.add(username);
+                }
+            }
+        }
+        if (missingNames.isEmpty()) {
+            return Map.of();
+        }
+        Map<String, String> names = new LinkedHashMap<>();
+        for (UserDetails user : userDetailsRepository.findByUserNameIn(missingNames)) {
+            String username = blankToNull(user.getUserName());
+            String fullName = fullName(user.getFirstName(), user.getLastName());
+            if (username != null && fullName != null) {
+                names.put(username.toLowerCase(Locale.ROOT), fullName);
+            }
+        }
+        return names;
+    }
+
+    private AttendanceRecordDto toRecordDto(
+            AttendanceScopeSnapshotStore.Row row, Map<String, String> directoryNames) {
+        Category category = classifier.categorize(row.attendanceStatus());
+        String username = blankToNull(row.userName());
+        String employeeName = blankToNull(row.userFirstName());
+        if (employeeName == null && username != null) {
+            employeeName = directoryNames.get(username.toLowerCase(Locale.ROOT));
+        }
+        if (employeeName == null) {
+            employeeName = username;
+        }
+        return new AttendanceRecordDto(
+                row.id(),
+                username,
+                employeeName,
+                parseDate(row.attendanceDate()),
+                blankToNull(row.attendanceStatus()),
+                classifier.label(row.attendanceStatus()),
+                category.code(),
+                formatPunchTime(row.punchInTime()),
+                formatPunchTime(row.punchOutTime()),
+                blankToNull(row.duration()),
+                blankToNull(row.l2Id()),
+                blankToNull(row.l2Name()),
+                blankToNull(row.l3Id()),
+                blankToNull(row.l3Name()),
+                blankToNull(row.l4Id()),
+                blankToNull(row.l4Name()),
+                blankToNull(row.l1Id()),
+                blankToNull(row.l1Name()),
+                blankToNull(row.l5Id()),
+                blankToNull(row.l5Name()),
+                blankToNull(row.punchInLatitude()),
+                blankToNull(row.punchInLongitude()),
+                blankToNull(row.punchOutLatitude()),
+                blankToNull(row.punchOutLongitude()));
+    }
+
+    private static final class SnapshotStatsAccumulator {
+        private long recordCount;
+        private long presentCount;
+        private long absentCount;
+        private final Set<String> employees = new LinkedHashSet<>();
+        private final Set<String> locations = new LinkedHashSet<>();
+
+        private void add(String employeeKey, Category category, String location) {
+            recordCount++;
+            if (employeeKey != null) {
+                employees.add(employeeKey);
+            }
+            if (category.countsAsPresent()) {
+                presentCount++;
+            }
+            if (category == Category.ABSENT) {
+                absentCount++;
+            }
+            if (location != null) {
+                locations.add(location);
+            }
+        }
+
+        private HierarchyStatsProjection toProjection(String id) {
+            return new SnapshotHierarchyStats(
+                    id, (long) employees.size(), presentCount, absentCount,
+                    recordCount, (long) locations.size());
+        }
+    }
+
+    private record SnapshotHierarchyName(String id, String name, Long useCount)
+            implements HierarchyNameProjection {
+        @Override
+        public String getId() {
+            return id;
+        }
+
+        @Override
+        public String getName() {
+            return name;
+        }
+
+        @Override
+        public Long getUseCount() {
+            return useCount;
+        }
+    }
+
+    private record SnapshotHierarchyStats(
+            String id,
+            Long employeeCount,
+            Long presentCount,
+            Long absentCount,
+            Long recordCount,
+            Long locationCount) implements HierarchyStatsProjection {
+        @Override
+        public String getId() {
+            return id;
+        }
+
+        @Override
+        public Long getEmployeeCount() {
+            return employeeCount;
+        }
+
+        @Override
+        public Long getPresentCount() {
+            return presentCount;
+        }
+
+        @Override
+        public Long getAbsentCount() {
+            return absentCount;
+        }
+
+        @Override
+        public Long getRecordCount() {
+            return recordCount;
+        }
+
+        @Override
+        public Long getLocationCount() {
+            return locationCount;
+        }
+    }
+
+    private record SnapshotStatusCount(String status, Long recordCount)
+            implements StatusCountProjection {
+        @Override
+        public String getStatus() {
+            return status;
+        }
+
+        @Override
+        public Long getRecordCount() {
+            return recordCount;
+        }
     }
 
     private List<HierarchyNodeDto> buildNodes(List<HierarchyNameProjection> names,

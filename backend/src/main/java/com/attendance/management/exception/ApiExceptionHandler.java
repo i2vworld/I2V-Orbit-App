@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -92,6 +93,18 @@ public class ApiExceptionHandler {
     public ResponseEntity<ProblemDetail> handleNotFound(Exception ex) {
         return response(HttpStatus.NOT_FOUND, "Not found",
                 "The requested API endpoint does not exist.");
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ProblemDetail> handleResponseStatus(ResponseStatusException ex) {
+        HttpStatus status = HttpStatus.resolve(ex.getStatusCode().value());
+        if (status == null) {
+            status = HttpStatus.INTERNAL_SERVER_ERROR;
+        }
+        String detail = ex.getReason() == null || ex.getReason().isBlank()
+                ? "The request could not be completed."
+                : ex.getReason();
+        return response(status, status.getReasonPhrase(), detail);
     }
 
     @ExceptionHandler(Exception.class)

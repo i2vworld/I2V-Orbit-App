@@ -85,10 +85,27 @@ public class WorkspaceAccessService {
         if ("operations manager".equalsIgnoreCase(trim(directoryRole))) {
             return WorkspaceRole.OPERATIONS_MANAGER;
         }
+        if (isProjectManagerRole(directoryRole)) {
+            return WorkspaceRole.PROJECT_MANAGER;
+        }
+        if (isFinanceRole(directoryRole)) {
+            return WorkspaceRole.FINANCE;
+        }
         if ("supervisor".equalsIgnoreCase(trim(directoryRole))) {
             return WorkspaceRole.SUPERVISOR;
         }
         return WorkspaceRole.EMPLOYEE;
+    }
+
+    private static boolean isFinanceRole(String role) {
+        String normalized = trim(role).toLowerCase(Locale.ROOT);
+        return normalized.equals("finance") || normalized.startsWith("finance ");
+    }
+
+    private static boolean isProjectManagerRole(String role) {
+        String normalized = trim(role).toLowerCase(Locale.ROOT);
+        return normalized.equals("project manager")
+                || normalized.equals("project manager (pm)");
     }
 
     private static boolean isAdministrator(String role) {

@@ -1,5 +1,6 @@
 package com.attendance.management.service;
 
+import com.attendance.management.dto.CurrentEmployeeDto;
 import com.attendance.management.dto.LoginRequest;
 import com.attendance.management.dto.LoginUserDto;
 import com.attendance.management.dto.UserProfileDto;
@@ -11,9 +12,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.util.Locale;
 
-/** Authenticates active administrator accounts against dbo.UserDetails in Azure SQL. */
+/** Authenticates active employee accounts against dbo.UserDetails in Azure SQL. */
 @Service
 public class AuthenticationService {
 
@@ -27,14 +27,62 @@ public class AuthenticationService {
 
     @Transactional(readOnly = true)
     public LoginUserDto login(LoginRequest request) {
-        return authenticate(request, true);
+        if (jwtService.isEnforcementEnabled()) {
+            jwtService.ensureConfigured();
+        }
+        if (request == null
+                || isBlank(request.username())
+                || request.password() == null
+                || request.password().isEmpty()) {
+            throw new InvalidCredentialsException();
+        }
+
+        Account account = findAccount(request.username());
+        if (account == null
+                || !isActive(account.active())
+                || !passwordMatches(request.password(), account.password())) {
+            throw new InvalidCredentialsException();
+        }
+
+        String displayName = displayName(account.firstName(), account.lastName(), account.username());
+        long expiresAt = jwtService.isConfigured() ? jwtService.expiresAtEpochMillis() : 0;
+        String accessToken = jwtService.isConfigured()
+                ? jwtService.issueToken(
+                        account.id(), clean(account.username()), clean(account.role()), expiresAt)
+                : "";
+
+        return new LoginUserDto(
+                account.id(),
+                clean(account.username()),
+                displayName,
+                clean(account.role()),
+                accessToken,
+                "Bearer",
+                expiresAt,
+                EmployeeAvatarService.AVATAR_ENDPOINT);
+    }
+
+    /** Sign-in used by the I2V Orbit mobile app (any active employee). */
+    @Transactional(readOnly = true)
+    public LoginUserDto loginMobile(LoginRequest request) {
+        return login(request);
     }
 
     @Transactional(readOnly = true)
-    public LoginUserDto loginMobile(LoginRequest request) {
-        return authenticate(request, false);
+    public CurrentEmployeeDto currentEmployee(String username) {
+        Account account = findAccount(username);
+        if (account == null) {
+            return null;
+        }
+        return new CurrentEmployeeDto(
+                clean(account.id()),
+                clean(account.username()),
+                displayName(account.firstName(), account.lastName(), account.username()),
+                clean(account.role()),
+                EmployeeAvatarService.AVATAR_ENDPOINT);
     }
 
+    /** Detailed profile with role/tenant metadata (used by the mobile profile refresh). */
     @Transactional(readOnly = true)
     public UserProfileDto profile(String username) {
         String normalized = clean(username);
@@ -78,21 +126,15 @@ public class AuthenticationService {
                 isActive(account.superUser()));
     }
 
-    private LoginUserDto authenticate(LoginRequest request, boolean requireAdministrator) {
-        if (jwtService.isEnforcementEnabled()) {
-            jwtService.ensureConfigured();
+    private Account findAccount(String username) {
+        if (isBlank(username)) {
+            return null;
         }
-        if (request == null
-                || isBlank(request.username())
-                || request.password() == null
-                || request.password().isEmpty()) {
-            throw new InvalidCredentialsException();
-        }
-
-        Account account = jdbc.query("""
-                SELECT TOP 1 _id, UserName, FirstName, LastName, RoleName, IsActive, Password
+        return jdbc.query("""
+                SELECT TOP 1 _id, UserName, FirstName, LastName, RoleName, IsActive, Password, UserDP
                 FROM dbo.UserDetails
-                WHERE LOWER(LTRIM(RTRIM(UserName))) = LOWER(?)
+                WHERE LOWER(LTRIM(RTRIM(UserName))) = LOWER(LTRIM(RTRIM(?)))
+                ORDER BY CASE WHEN LOWER(LTRIM(RTRIM(IsActive))) IN ('1', 'true', 'yes') THEN 0 ELSE 1 END, _id
                 """, rs -> rs.next()
                 ? new Account(
                         rs.getString("_id"),
@@ -101,32 +143,10 @@ public class AuthenticationService {
                         rs.getString("LastName"),
                         rs.getString("RoleName"),
                         rs.getString("IsActive"),
-                        rs.getString("Password"))
+                        rs.getString("Password"),
+                        rs.getString("UserDP"))
                 : null,
-                request.username().trim());
-
-        if (account == null
-                || !isActive(account.active())
-                || (requireAdministrator && !isAdministrator(account.role()))
-                || !passwordMatches(request.password(), account.password())) {
-            throw new InvalidCredentialsException();
-        }
-
-        String displayName = displayName(account.firstName(), account.lastName(), account.username());
-        long expiresAt = jwtService.isConfigured() ? jwtService.expiresAtEpochMillis() : 0;
-        String accessToken = jwtService.isConfigured()
-                ? jwtService.issueToken(
-                        account.id(), clean(account.username()), clean(account.role()), expiresAt)
-                : "";
-
-        return new LoginUserDto(
-                account.id(),
-                clean(account.username()),
-                displayName,
-                clean(account.role()),
-                accessToken,
-                "Bearer",
-                expiresAt);
+                username.trim());
     }
 
     private static boolean passwordMatches(String supplied, String stored) {
@@ -136,14 +156,6 @@ public class AuthenticationService {
         return MessageDigest.isEqual(
                 supplied.getBytes(StandardCharsets.UTF_8),
                 stored.getBytes(StandardCharsets.UTF_8));
-    }
-
-    private static boolean isAdministrator(String role) {
-        if (role == null) {
-            return false;
-        }
-        String normalized = role.trim().toLowerCase(Locale.ROOT);
-        return normalized.equals("admin") || normalized.equals("administrator");
     }
 
     private static boolean isActive(String value) {
@@ -177,7 +189,8 @@ public class AuthenticationService {
             String lastName,
             String role,
             String active,
-            String password) {
+            String password,
+            String avatarUrl) {
     }
 
     private record ProfileAccount(
