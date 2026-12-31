@@ -192,6 +192,25 @@ class ExpenseServiceTest {
     }
 
     @Test
+    void claimsIncludeRelativeMobileProofUrlsAndRejectUnsafeLinks() {
+        String relativeProof = "/api/mobile/workspace/expenses/proofs/mobile-bill.jpeg";
+        when(repository.findAllClaims()).thenReturn(List.of(new ExpenseQueryRepository.ClaimRecord(
+                "claim-relative", "u1", "Asha", "2026-12-31T10:44:48.658+0530", 0,
+                "WEST 1", "PUNE", "PUNE",
+                "[{\"ExpenseType\":{\"en\":\"Stationary\"},\"ExpenseAmount\":4500}]",
+                null, null, null, null, null, null, "Stationary", "4500", null,
+                "javascript:alert(1)", "//evil.example/bill.jpg", relativeProof, null, null)));
+        when(repository.findAllSpendRows()).thenReturn(List.of());
+
+        var result = service.claims(
+                LocalDate.of(2026, 12, 31), LocalDate.of(2026, 12, 31),
+                null, null, 0, 25);
+
+        assertThat(result.content()).hasSize(1);
+        assertThat(result.content().getFirst().receipts()).containsExactly(relativeProof);
+    }
+
+    @Test
     void expenseAnalyticsGroupsTheSelectedRangeAndAppliesGeoFilters() {
         when(repository.findAllClaims()).thenReturn(List.of());
         when(repository.findAllSpendRows()).thenReturn(List.of(

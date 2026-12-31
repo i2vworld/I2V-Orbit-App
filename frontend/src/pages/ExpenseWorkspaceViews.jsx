@@ -9,7 +9,9 @@ import {
   ChevronRight,
   Clock3,
   Download,
+  ExternalLink,
   FileSpreadsheet,
+  FileText,
   Filter,
   Landmark,
   ListChecks,
@@ -27,7 +29,7 @@ import {
 } from 'lucide-react'
 import EmptyState from '../components/EmptyState'
 import ErrorState from '../components/ErrorState'
-import { expensesApi } from '../api/client'
+import { expensesApi, resolveMediaUrl } from '../api/client'
 import { useApiQuery } from '../hooks/useApiQuery'
 import { downloadReport, intCell, moneyCell, textCell } from '../utils/exportExcel'
 import {
@@ -48,6 +50,44 @@ const CLAIM_STATUSES = [
   { key: 'finance', label: 'Finance approved' },
   { key: 'rejected', label: 'Rejected' },
 ]
+
+function ReceiptProofPreview({ url, index }) {
+  const [failed, setFailed] = useState(false)
+  const source = resolveMediaUrl(url)
+  const isImage = /\.(?:jpe?g|png|webp|gif|bmp)(?:[?#].*)?$/i.test(url || '')
+  if (isImage && !failed) {
+    return (
+      <a
+        className="expense-receipt-card is-image"
+        href={source}
+        target="_blank"
+        rel="noreferrer"
+        title={`Open proof ${index + 1}`}
+      >
+        <img
+          src={source}
+          alt={`Expense bill proof ${index + 1}`}
+          loading="lazy"
+          onError={() => setFailed(true)}
+        />
+        <span><ExternalLink size={12} /> Proof {index + 1}</span>
+      </a>
+    )
+  }
+  return (
+    <a
+      className="expense-receipt-card is-file"
+      href={source}
+      target="_blank"
+      rel="noreferrer"
+      title={`Open proof ${index + 1}`}
+    >
+      <FileText size={15} />
+      <span>Open proof {index + 1}</span>
+      <ExternalLink size={12} />
+    </a>
+  )
+}
 
 function SectionHeader({ eyebrow, title, note, action }) {
   return (
@@ -602,7 +642,7 @@ function ExpenseReview({ range, periodControls }) {
                 <div className="expense-receipt-section">
                   <div className="expense-receipt-heading"><Receipt size={15} /><strong>Receipts & proofs</strong><span>{selected.receipts.length}</span></div>
                   {selected.receipts.length === 0 ? <p className="expense-ops-note">No receipt link was supplied with this claim.</p> : (
-                    <div className="expense-receipt-links">{selected.receipts.map((url, index) => <a key={url} href={url} target="_blank" rel="noreferrer">Open proof {index + 1}</a>)}</div>
+                    <div className="expense-receipt-links">{selected.receipts.map((url, index) => <ReceiptProofPreview key={`${url}-${index}`} url={url} index={index} />)}</div>
                   )}
                 </div>
                 <p className="expense-ops-data-note"><ShieldCheck size={14} /> Review-only view: approval and claim values are read from the source database and cannot be edited here.</p>

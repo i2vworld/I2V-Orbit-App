@@ -95,6 +95,8 @@ CREATE TABLE dbo.GeneralActivities (
     GeneralActivityPhoto1 VARCHAR(1000),
     GeneralActivityPhoto2 VARCHAR(1000),
     GeneralActivityPhoto3 VARCHAR(1000),
+    GeneralActivityPhoto4 VARCHAR(1000),
+    GeneralActivityPhoto5 VARCHAR(1000),
     JsonData VARCHAR(10000)
 );
 

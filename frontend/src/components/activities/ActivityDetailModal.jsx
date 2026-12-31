@@ -13,6 +13,7 @@ import {
   ZoomOut,
   RotateCcw,
 } from 'lucide-react'
+import { resolveMediaUrl } from '../../api/client'
 import {
   formatFeedTime,
   formatFullDate,
@@ -47,6 +48,10 @@ export default function ActivityDetailModal({
     setPhotoIndex(0)
     setImageFailed(false)
   }, [activity.id])
+
+  useEffect(() => {
+    setImageFailed(false)
+  }, [photoIndex])
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -141,7 +146,7 @@ export default function ActivityDetailModal({
                 </div>
               ) : (
                 <img
-                  src={photo}
+                  src={resolveMediaUrl(photo)}
                   alt={activity.kind || 'Activity photo'}
                   style={{ transform: `scale(${scale})` }}
                   onError={() => setImageFailed(true)}

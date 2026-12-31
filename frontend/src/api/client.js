@@ -3,6 +3,30 @@ import { getAccessToken } from '../auth/session'
 const configuredBase = import.meta.env.VITE_API_URL || 'http://localhost:8080/api'
 export const API_BASE = configuredBase.replace(/\/+$/, '')
 
+const API_ORIGIN = /\/api(?:\/|$)/.test(API_BASE)
+  ? API_BASE.replace(/\/api(?:[/?].*)?$/, '')
+  : API_BASE.replace(/\/+$/, '')
+
+/**
+ * Resolves media paths stored by the mobile backend (for example
+ * `/api/mobile/farmer-meetings/photos/...`) against the API origin so image
+ * tags do not request them from the Vite dev server or web frontend origin.
+ */
+export function resolveMediaUrl(value) {
+  const url = typeof value === 'string' ? value.trim() : ''
+  if (!url) return ''
+  if (/^(https?:|data:|blob:)/i.test(url)) return url
+  if (url.startsWith('//')) return `https:${url}`
+  if (url.startsWith('/')) {
+    // Bust any previously cached dark copies of mobile photos that were
+    // reprocessed in place with corrected color.
+    const separator = url.includes('?') ? '&' : '?'
+    const version = url.startsWith('/api/mobile/') ? `${separator}v=2` : ''
+    return `${API_ORIGIN}${url}${version}`
+  }
+  return url
+}
+
 // Reuse identical GET results during page navigation. This avoids rescanning
 // the unindexed Azure heap when users switch between tabs and return within
 // the freshness window. Successful writes invalidate the cache immediately.

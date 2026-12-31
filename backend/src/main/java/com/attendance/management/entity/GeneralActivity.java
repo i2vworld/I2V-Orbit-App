@@ -120,6 +120,14 @@ public class GeneralActivity {
     @Column(name = "GeneralActivityPhoto3", length = 1_073_741_823)
     private String photo3;
 
+    @JdbcTypeCode(SqlTypes.NVARCHAR)
+    @Column(name = "GeneralActivityPhoto4", length = 1_073_741_823)
+    private String photo4;
+
+    @JdbcTypeCode(SqlTypes.NVARCHAR)
+    @Column(name = "GeneralActivityPhoto5", length = 1_073_741_823)
+    private String photo5;
+
     /**
      * The source stores the rich payload (grower counts, brand and crop
      * arrays) only inside this JSON document; the flat mirror columns are
@@ -227,6 +235,14 @@ public class GeneralActivity {
 
     public String getPhoto3() {
         return photo3;
+    }
+
+    public String getPhoto4() {
+        return photo4;
+    }
+
+    public String getPhoto5() {
+        return photo5;
     }
 
     public String getJsonData() {

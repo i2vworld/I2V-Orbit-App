@@ -1103,10 +1103,20 @@ public class ExpenseService {
     private static void addReceipt(List<String> receipts, String candidate) {
         String url = trimToNull(candidate);
         if (url != null
-                && (url.startsWith("https://") || url.startsWith("http://"))
+                && isSupportedReceiptUrl(url)
                 && !receipts.contains(url)) {
             receipts.add(url);
         }
+    }
+
+    private static boolean isSupportedReceiptUrl(String url) {
+        if (url.startsWith("https://") || url.startsWith("http://")) {
+            return true;
+        }
+        // Mobile uploads store root-relative API paths such as
+        // /api/mobile/workspace/expenses/proofs/<file>. Reject protocol-relative
+        // URLs (//host/...) so only same-origin paths are accepted.
+        return url.startsWith("/") && !url.startsWith("//");
     }
 
     private double numberValue(JsonNode node) {

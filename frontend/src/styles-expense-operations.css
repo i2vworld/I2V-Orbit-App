@@ -771,9 +771,13 @@
 .expense-receipt-heading svg { color: var(--green-700); }
 .expense-receipt-heading strong { flex: 1; font-size: var(--font-size-2xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 .expense-receipt-heading > span { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; color: var(--muted); background: var(--surface-muted); font-size: var(--font-size-2xs); font-weight: 700; }
-.expense-receipt-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-.expense-receipt-links a { padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px; color: var(--green-700); background: var(--surface-soft); font-size: var(--font-size-2xs); font-weight: 700; }
-.expense-receipt-links a:hover { border-color: var(--green-500); }
+.expense-receipt-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 9px; margin-top: 10px; }
+.expense-receipt-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: 10px; color: var(--green-700); background: var(--surface-soft); font-size: var(--font-size-2xs); font-weight: 700; text-decoration: none; }
+.expense-receipt-card:hover { border-color: var(--green-500); }
+.expense-receipt-card.is-image img { display: block; width: 100%; height: 112px; object-fit: cover; background: var(--surface-muted); }
+.expense-receipt-card > span { display: flex; align-items: center; gap: 5px; padding: 7px 8px; }
+.expense-receipt-card.is-file { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 7px; padding: 9px 10px; }
+.expense-receipt-card.is-file span { flex: 1; padding: 0; }
 
 .expense-history-step { position: relative; display: flex; gap: 9px; padding: 11px 0 0 2px; }
 .expense-history-step > i { flex: 0 0 auto; width: 8px; height: 8px; margin-top: 3px; border: 2px solid var(--green-600); border-radius: 50%; background: var(--surface); }

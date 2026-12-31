@@ -7,7 +7,7 @@ import ActivityDetailModal from '../components/activities/ActivityDetailModal'
 import ActivityAnalysis from '../components/activities/ActivityAnalysis'
 import EmptyState from '../components/EmptyState'
 import ErrorState from '../components/ErrorState'
-import { activitiesApi } from '../api/client'
+import { activitiesApi, resolveMediaUrl } from '../api/client'
 import { useApiQuery } from '../hooks/useApiQuery'
 import {
   formatFeedDate,
@@ -229,7 +229,7 @@ export default function ActivitiesPage() {
                 textCell(row.remarks),
                 textCell(row.officerName || row.officerId),
                 textCell(row.officerId),
-                textCell(row.photos?.[0] || ''),
+                textCell(resolveMediaUrl(row.photos?.[0] || '')),
               ]
             }),
           },

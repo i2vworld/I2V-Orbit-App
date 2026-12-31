@@ -9,6 +9,7 @@ import {
   Tractor,
   Users,
 } from 'lucide-react'
+import { resolveMediaUrl } from '../../api/client'
 import {
   formatFeedDate,
   formatFeedTime,
@@ -53,6 +54,7 @@ export default function ActivityCard({ activity, onOpen, rating, onRate }) {
   const [imageFailed, setImageFailed] = useState(false)
   const Icon = kindIcon(activity.kind)
   const photo = activity.photos && activity.photos.length > 0 ? activity.photos[0] : null
+  const photoSrc = resolveMediaUrl(photo)
   const brands = activity.brands || []
   const crops = activity.crops || []
   const when = parseActivityDate(activity.activityDate)
@@ -79,7 +81,7 @@ export default function ActivityCard({ activity, onOpen, rating, onRate }) {
           </div>
         ) : (
           <img
-            src={photo}
+            src={photoSrc}
             alt={activity.kind || 'Activity photo'}
             loading="lazy"
             onError={() => setImageFailed(true)}
