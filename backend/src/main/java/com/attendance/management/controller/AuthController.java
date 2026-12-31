@@ -6,6 +6,7 @@ import com.attendance.management.dto.LoginUserDto;
 import com.attendance.management.security.WorkspaceAccess;
 import com.attendance.management.service.AuthenticationService;
 import com.attendance.management.service.EmployeeAvatarService;
+import com.attendance.management.service.RoleFeatureService;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -20,6 +21,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 
 import java.time.Duration;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -27,11 +29,14 @@ public class AuthController {
 
     private final AuthenticationService authenticationService;
     private final EmployeeAvatarService employeeAvatarService;
+    private final RoleFeatureService roleFeatureService;
 
     public AuthController(AuthenticationService authenticationService,
-                          EmployeeAvatarService employeeAvatarService) {
+                          EmployeeAvatarService employeeAvatarService,
+                          RoleFeatureService roleFeatureService) {
         this.authenticationService = authenticationService;
         this.employeeAvatarService = employeeAvatarService;
+        this.roleFeatureService = roleFeatureService;
     }
 
     @PostMapping("/login")
@@ -61,6 +66,21 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
         return ResponseEntity.ok(profile);
+    }
+
+    @GetMapping("/features")
+    @Operation(summary = "Get active feature permissions for the signed-in employee's role")
+    public ResponseEntity<List<String>> features(Authentication authentication) {
+        if (authentication == null
+                || !(authentication.getPrincipal() instanceof WorkspaceAccess access)
+                || access.username() == null || access.username().isBlank()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        List<String> features = roleFeatureService.activeFeatureAliases(access.username())
+                .stream()
+                .sorted()
+                .toList();
+        return ResponseEntity.ok(features);
     }
 
     @GetMapping("/avatar")

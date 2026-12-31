@@ -5,10 +5,6 @@ import com.attendance.management.exception.InvalidCredentialsException;
 import com.attendance.management.security.WorkspaceAccess;
 import com.attendance.management.service.MobileFarmerMeetingService;
 import jakarta.validation.constraints.Size;
-import org.springframework.core.io.Resource;
-import org.springframework.http.MediaType;
-import org.springframework.http.MediaTypeFactory;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.validation.annotation.Validated;
@@ -75,14 +71,6 @@ public class MobileFarmerMeetingController {
     public MobileFarmerMeetingDto.Detail detail(
             @PathVariable @Size(max = 40) String activityId) {
         return service.detail(currentUsername(), activityId);
-    }
-
-    @GetMapping("/photos/{fileName}")
-    public ResponseEntity<Resource> photo(@PathVariable String fileName) {
-        Resource resource = service.photoFile(fileName);
-        MediaType mediaType = MediaTypeFactory.getMediaType(fileName)
-                .orElse(MediaType.APPLICATION_OCTET_STREAM);
-        return ResponseEntity.ok().contentType(mediaType).body(resource);
     }
 
     private static String currentUsername() {

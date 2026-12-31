@@ -192,6 +192,25 @@ class ExpenseServiceTest {
     }
 
     @Test
+    void claimsIncludeRelativeMobileProofUrlsAndRejectUnsafeLinks() {
+        String relativeProof = "/api/mobile/workspace/expenses/proofs/mobile-bill.jpeg";
+        when(repository.findAllClaims()).thenReturn(List.of(new ExpenseQueryRepository.ClaimRecord(
+                "claim-relative", "u1", "Asha", "2026-12-31T10:44:48.658+0530", 0,
+                "WEST 1", "PUNE", "PUNE",
+                "[{\"ExpenseType\":{\"en\":\"Stationary\"},\"ExpenseAmount\":4500}]",
+                null, null, null, null, null, null, "Stationary", "4500", null,
+                "javascript:alert(1)", "//evil.example/bill.jpg", relativeProof, null, null)));
+        when(repository.findAllSpendRows()).thenReturn(List.of());
+
+        var result = service.claims(
+                LocalDate.of(2026, 12, 31), LocalDate.of(2026, 12, 31),
+                null, null, 0, 25);
+
+        assertThat(result.content()).hasSize(1);
+        assertThat(result.content().getFirst().receipts()).containsExactly(relativeProof);
+    }
+
+    @Test
     void expenseAnalyticsGroupsTheSelectedRangeAndAppliesGeoFilters() {
         when(repository.findAllClaims()).thenReturn(List.of());
         when(repository.findAllSpendRows()).thenReturn(List.of(
@@ -240,6 +259,33 @@ class ExpenseServiceTest {
                 .containsExactly("Van", "Meals");
         assertThat(report.vendors()).extracting(ExpenseReportDto.Bucket::label)
                 .containsExactly("Manpower", "Vendor B");
+    }
+
+    @Test
+    void misRowsRemoveExactDuplicatesAndSumFotSplitsIntoOneExpenseRow() {
+        when(repository.findAllClaims()).thenReturn(List.of());
+        ExpenseQueryRepository.SpendRecord duplicateOne = new ExpenseQueryRepository.SpendRecord(
+                "2026-06-15T00:00:00.000+0000", "Branding & Visibility", "Corn",
+                "WEST 1", "CHHINDWARA", "Chhindwara South", "CHAURAI KHAS", null, null,
+                "Direct Touch Advertising Agency", "3071.47", "Van", "6", "2026");
+        ExpenseQueryRepository.SpendRecord duplicateTwo = new ExpenseQueryRepository.SpendRecord(
+                "2026-06-15T00:00:00.000+0000", "Branding & Visibility", "Corn",
+                "WEST 1", "CHHINDWARA", "Chhindwara South", "CHAURAI KHAS", null, null,
+                "Direct Touch Advertising Agency", "3071.47", "Van", "6", "2026");
+        ExpenseQueryRepository.SpendRecord differentFot = new ExpenseQueryRepository.SpendRecord(
+                "2026-06-15T00:00:00.000+0000", "Branding & Visibility", "Corn",
+                "WEST 1", "CHHINDWARA", "Chhindwara South", "BISAPUR(MP)", null, null,
+                "Direct Touch Advertising Agency", "3071.47", "Van", "6", "2026");
+        when(repository.findAllSpendRows()).thenReturn(List.of(duplicateOne, duplicateTwo, differentFot));
+
+        var rows = service.mis(LocalDate.of(2026, 6, 1), LocalDate.of(2026, 6, 30));
+
+        assertThat(rows).hasSize(1);
+        assertThat(rows.getFirst().month()).isEqualTo("Jun");
+        assertThat(rows.getFirst().date()).isEqualTo(LocalDate.of(2026, 6, 15));
+        assertThat(rows.getFirst().squad()).isEqualTo("CHHINDWARA");
+        assertThat(rows.getFirst().territory()).isEqualTo("Chhindwara South");
+        assertThat(rows.getFirst().amount()).isEqualTo(6142.94);
     }
 
     @Test

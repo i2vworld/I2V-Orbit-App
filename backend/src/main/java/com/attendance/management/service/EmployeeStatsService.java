@@ -44,7 +44,7 @@ public class EmployeeStatsService {
     }
 
     public EmployeeStatsPageDto getEmployeeStats(LocalDate startDate, LocalDate endDate) {
-        WorkspaceScopeFilter.activateCurrent();
+        WorkspaceScopeFilter.activateAttendanceCurrent();
         DateRange range = resolveRange(startDate, endDate);
 
         List<EmployeeStatsProjection> projections = repository.findEmployeeStats(

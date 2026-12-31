@@ -28,6 +28,20 @@ public class ApiExceptionHandler {
         return response(HttpStatus.BAD_REQUEST, "Invalid filter", ex.getMessage());
     }
 
+    @ExceptionHandler(DuplicateVendorBankAccountException.class)
+    public ResponseEntity<ProblemDetail> handleDuplicateVendorBankAccount(
+            DuplicateVendorBankAccountException ex) {
+        ResponseEntity<ProblemDetail> result =
+                response(HttpStatus.BAD_REQUEST, "Invalid filter", ex.getMessage());
+        ProblemDetail problem = result.getBody();
+        if (problem != null) {
+            problem.setProperty("existingVendorId", ex.existingVendorId());
+            problem.setProperty("existingVendorCode", ex.existingVendorCode());
+            problem.setProperty("existingVendorName", ex.existingVendorName());
+        }
+        return result;
+    }
+
     @ExceptionHandler(InvalidCredentialsException.class)
     public ResponseEntity<ProblemDetail> handleInvalidCredentials(InvalidCredentialsException ex) {
         return response(HttpStatus.UNAUTHORIZED, "Sign-in failed", ex.getMessage());

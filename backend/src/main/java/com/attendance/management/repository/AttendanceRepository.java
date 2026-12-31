@@ -1,6 +1,7 @@
 package com.attendance.management.repository;
 
 import com.attendance.management.entity.AttendanceRecord;
+import com.attendance.management.repository.projection.AttendanceSheetRowProjection;
 import com.attendance.management.repository.projection.HierarchyNameProjection;
 import com.attendance.management.repository.projection.HierarchyStatsProjection;
 import com.attendance.management.repository.projection.KilometresProjection;
@@ -252,6 +253,31 @@ public interface AttendanceRepository
             @Param("startDate") String startDate,
             @Param("endDate") String endDate,
             @Param("presentStatuses") Collection<String> presentStatuses);
+
+    /**
+     * Raw attendance rows for the HR monthly attendance sheet. The workspace
+     * read scope filter applies because the query selects the mapped entity.
+     */
+    @Query("""
+            select e.userName as userId,
+                   e.userFirstName as employeeName,
+                   e.attendanceDate as attendanceDate,
+                   e.attendanceStatus as attendanceStatus,
+                   e.nightHalt as nightHalt,
+                   e.approvedKilometers as approvedKilometers,
+                   e.l2Name as unitName,
+                   e.l3Name as squadName,
+                   e.l4Name as territoryName,
+                   e.l5Name as fotName
+            from AttendanceRecord e
+            where e.attendanceDate between :startDate and :endDate
+              and e.userName is not null
+              and trim(e.userName) <> ''
+            order by e.userName asc, e.attendanceDate asc
+            """)
+    List<AttendanceSheetRowProjection> findAttendanceSheetRows(
+            @Param("startDate") String startDate,
+            @Param("endDate") String endDate);
 
     /**
      * Stored kilometre text per row for the period. The service parses and

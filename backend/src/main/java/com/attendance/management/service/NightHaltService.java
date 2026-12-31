@@ -59,7 +59,7 @@ public class NightHaltService {
             int page,
             int size) {
 
-        WorkspaceScopeFilter.activateCurrent();
+        WorkspaceScopeFilter.activateAttendanceCurrent();
         int safePage = Math.max(page, 0);
         int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
         DateRange range = resolveRange(startDate, endDate);

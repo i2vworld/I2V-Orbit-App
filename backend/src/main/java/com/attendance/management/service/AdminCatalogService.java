@@ -255,7 +255,9 @@ public class AdminCatalogService {
                         null,
                         null,
                         textOrNull(row.getTenantId()),
-                        textOrNull(row.getTenantName())))
+                        textOrNull(row.getTenantName()),
+                        null,
+                        null))
                 .toList();
     }
 
@@ -297,7 +299,9 @@ public class AdminCatalogService {
                         null,
                         null,
                         textOrNull(row.getTenantId()),
-                        textOrNull(row.getTenantName())))
+                        textOrNull(row.getTenantName()),
+                        null,
+                        null))
                 .toList();
     }
 
@@ -314,15 +318,52 @@ public class AdminCatalogService {
     }
 
     public List<CatalogRowDto> lookupItems() {
-        List<CatalogRowDto> rows = lookupItemRepository.findAll().stream()
-                .map(row -> new CatalogRowDto(
-                        row.getId(),
-                        row.getCategoryName(),
-                        textOrDefault(row.getValue(), row.getItemId()),
-                        row.getItemId(),
-                        parseActive(row.getActive())))
+        return lookupItemRepository.findAll().stream()
+                .sorted(Comparator
+                        .comparing((LookupItem row) -> row.getCategoryId() == null ? "" : row.getCategoryId())
+                        .thenComparing(row -> row.getItemId() == null ? "" : row.getItemId()))
+                .map(row -> {
+                    LookupLang lang = parseLookupLang(row.getLangData());
+                    String lookupName = textOrDefault(
+                            lang.english(),
+                            textOrDefault(row.getValue(), row.getItemId()));
+                    String config = row.getPrefix() == null ? "" : row.getPrefix().trim();
+                    String threshold = textOrDefault(
+                            lang.threshold(),
+                            textOrDefault(row.getHebrewValue(), ""));
+                    return new CatalogRowDto(
+                            row.getId(),
+                            textOrNull(row.getCategoryName()),
+                            lookupName,
+                            textOrNull(row.getItemId()),
+                            parseActive(row.getActive()),
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            config,
+                            threshold);
+                })
                 .toList();
-        return sortedByName(rows, CatalogRowDto::parent);
+    }
+
+    private record LookupLang(String english, String threshold) {
+    }
+
+    private static LookupLang parseLookupLang(String raw) {
+        String trimmed = raw == null ? "" : raw.trim();
+        if (trimmed.startsWith("{")) {
+            try {
+                JsonNode node = JSON.readTree(trimmed);
+                String english = node.hasNonNull("en") ? textOrNull(node.get("en").asText()) : null;
+                String threshold = node.hasNonNull("he") ? textOrNull(node.get("he").asText()) : null;
+                return new LookupLang(english, threshold);
+            } catch (Exception ex) {
+                return new LookupLang(null, null);
+            }
+        }
+        return new LookupLang(null, null);
     }
 
     public List<CatalogRowDto> geo(String level) {

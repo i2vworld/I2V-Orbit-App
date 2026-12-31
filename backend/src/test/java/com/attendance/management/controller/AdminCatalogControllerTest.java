@@ -138,11 +138,11 @@ class AdminCatalogControllerTest {
         when(adminCatalogService.modules("Mobile", "TE000001"))
                 .thenReturn(List.of(new CatalogRowDto(
                         "m1", null, "Mobile", "MO0001", true,
-                        null, null, null, "TE000001", "DIBBLE TECH PVT LTD")));
+                        null, null, null, "TE000001", "DIBBLE TECH PVT LTD", null, null)));
         when(adminCatalogService.features("attendance", "TE000001", "MO0001"))
                 .thenReturn(List.of(new CatalogRowDto(
                         "f1", "Mobile", "Attendance", "ATTENDANCE", true,
-                        null, null, null, "TE000001", "DIBBLE TECH PVT LTD")));
+                        null, null, null, "TE000001", "DIBBLE TECH PVT LTD", null, null)));
 
         mockMvc.perform(get("/api/admin/modules")
                         .param("search", "Mobile")

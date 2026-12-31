@@ -44,6 +44,31 @@ public class WorkspaceScopeFilter {
         current.activate(WorkspaceAccessContext.current());
     }
 
+    /**
+     * Activate the read scope for attendance, leave, correction and night-halt
+     * reporting. Roles with FIELDFORCE enabled can read all employees for
+     * these reports, while other modules keep their normal workspace scope.
+     */
+    public static void activateAttendanceCurrent() {
+        WorkspaceScopeFilter current = instance;
+        if (current == null) {
+            return;
+        }
+        current.activateForAttendance(WorkspaceAccessContext.current());
+    }
+
+    public void activateForAttendance(WorkspaceAccess access) {
+        if (access == null) {
+            return;
+        }
+        if (access.canViewAllAttendance()) {
+            Session session = entityManager.unwrap(Session.class);
+            session.disableFilter(FILTER_NAME);
+            return;
+        }
+        activate(access);
+    }
+
     public void activate(WorkspaceAccess access) {
         Session session = entityManager.unwrap(Session.class);
         if (access.allEmployees()) {

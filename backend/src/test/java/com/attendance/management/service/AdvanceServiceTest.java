@@ -2,6 +2,7 @@ package com.attendance.management.service;
 
 import com.attendance.management.dto.AdvanceDtos;
 import com.attendance.management.repository.AdvanceRepository;
+import com.attendance.management.repository.AdvanceRepository.VendorRecord;
 import com.attendance.management.security.WorkspaceAccess;
 import com.attendance.management.security.WorkspaceRole;
 import org.junit.jupiter.api.AfterEach;
@@ -414,6 +415,58 @@ class AdvanceServiceTest {
         assertThat(adminCounts.toReview()).isZero();
     }
 
+    @Test
+    void vendorDropdownIncludesMasterVendorsAndMasterVendorCanReceivePayment() {
+        use("om", WorkspaceRole.OPERATIONS_MANAGER);
+        repository.addMasterVendor(new VendorRecord(
+                "312", "SHREE GANESH CATERERS", "9876543210", "27AAPFU0939F1ZV", true));
+        repository.addMasterVendor(new VendorRecord(
+                "313", "Inactive Master Vendor", null, null, false));
+        repository.addAdvanceVendor(new VendorRecord(
+                "av-1", "SHREE GANESH CATERERS", "1111111111", null, true));
+        repository.addAdvanceVendor(new VendorRecord(
+                "av-2", "Legacy Advance Vendor", "9999999999", null, true));
+
+        assertThat(service.vendors(null))
+                .extracting(AdvanceDtos.VendorOption::name)
+                .containsExactly("Legacy Advance Vendor", "SHREE GANESH CATERERS");
+        assertThat(service.vendors("ganesh"))
+                .extracting(AdvanceDtos.VendorOption::id, AdvanceDtos.VendorOption::name,
+                        AdvanceDtos.VendorOption::mobile, AdvanceDtos.VendorOption::gstin)
+                .containsExactly(org.assertj.core.groups.Tuple.tuple(
+                        "312", "SHREE GANESH CATERERS", "9876543210", "27AAPFU0939F1ZV"));
+
+        AdvanceDtos.EventDetail created = service.create(
+                new AdvanceDtos.UpsertRequest(
+                        "Master vendor payment", "L5-1", "Activity spend",
+                        LocalDate.of(2026, 12, 22), LocalDate.of(2026, 12, 24),
+                        new BigDecimal("10000"), true, null),
+                List.of(file("approval.png", "image/png")));
+        use("pm", WorkspaceRole.PROJECT_MANAGER);
+        service.decide(created.id(), new AdvanceDtos.DecisionRequest("approve", new BigDecimal("9000"), "ok"));
+        use("fin", WorkspaceRole.FINANCE);
+        service.addDisbursement(created.id(), new AdvanceDtos.DisbursementRequest(
+                new BigDecimal("9000"), LocalDate.of(2026, 12, 21),
+                "BankTransfer", "UTR-1", null, "paid"));
+
+        use("om", WorkspaceRole.OPERATIONS_MANAGER);
+        AdvanceDtos.EventDetail paid = service.addVendorPayment(created.id(),
+                new AdvanceDtos.VendorPaymentRequest(
+                        "312", "Ignored name", null, null,
+                        new BigDecimal("6000"), LocalDate.of(2026, 12, 22),
+                        "UPI", "UPI-1", "INV-1", LocalDate.of(2026, 12, 22),
+                        false, null, List.of("act-1")),
+                List.of(file("bill.png", "image/png")));
+
+        assertThat(paid.vendorPayments()).hasSize(1);
+        assertThat(paid.vendorPayments().getFirst().vendorId()).isEqualTo("312");
+        assertThat(paid.vendorPayments().getFirst().vendorName()).isEqualTo("SHREE GANESH CATERERS");
+        assertThat(paid.vendorPayments().getFirst().vendorMobile()).isEqualTo("9876543210");
+        assertThat(paid.vendorPayments().getFirst().vendorGstin()).isEqualTo("27AAPFU0939F1ZV");
+        // Selecting the master vendor must not insert a duplicate into AdvanceVendors.
+        assertThat(repository.findAllVendors()).hasSize(2);
+    }
+
     private static final class InMemoryAdvanceRepository extends AdvanceRepository {
         private final Map<String, EventRecord> events = new LinkedHashMap<>();
         private final Map<String, FileDataRecord> files = new LinkedHashMap<>();
@@ -422,6 +475,7 @@ class AdvanceServiceTest {
         private final Map<String, List<VendorPaymentRecord>> payments = new LinkedHashMap<>();
         private final Map<String, List<PaymentActivityRecord>> paymentActivities = new LinkedHashMap<>();
         private final Map<String, VendorRecord> vendors = new LinkedHashMap<>();
+        private final Map<String, VendorRecord> masterVendors = new LinkedHashMap<>();
         private final Map<String, String> names = Map.of(
                 "u1", "Asha", "u2", "Ravi", "om", "Maya Manager", "om2", "Second OM",
                 "pm", "Priya Manager", "fin", "Finance User", "admin", "Admin I");
@@ -545,6 +599,22 @@ class AdvanceServiceTest {
                                                     String activityDetail) {
             paymentActivities.computeIfAbsent(eventId, ignored -> new ArrayList<>())
                     .add(new PaymentActivityRecord(paymentId, activityId, activityDate, activityLabel, activityDetail));
+        }
+
+        @Override public List<VendorRecord> findAllMasterVendors() {
+            return masterVendors.values().stream().toList();
+        }
+
+        @Override public VendorRecord findMasterVendorById(String id) {
+            return masterVendors.get(id);
+        }
+
+        void addMasterVendor(VendorRecord vendor) {
+            masterVendors.put(vendor.id(), vendor);
+        }
+
+        void addAdvanceVendor(VendorRecord vendor) {
+            vendors.put(vendor.id(), vendor);
         }
 
         @Override public List<VendorRecord> findAllVendors() {

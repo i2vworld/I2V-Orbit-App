@@ -58,7 +58,7 @@ public class WebConfig implements WebMvcConfigurer {
                     // /api/v1 is the embedded SSO control plane and has its own
                     // OAuth2 resource-server filter chain.
                     // Uploaded media is served by unguessable stored filenames so
-                    // mobile image components can load it without an auth header.
+                    // browser image tags can load it without an auth header.
                     .excludePathPatterns(
                             "/api/v1/**",
                             "/api/mobile/workspace/expenses/proofs/**",

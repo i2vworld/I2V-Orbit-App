@@ -841,6 +841,8 @@ public class ActivityService {
         addIfPresent(photos, row.getPhoto1());
         addIfPresent(photos, row.getPhoto2());
         addIfPresent(photos, row.getPhoto3());
+        addIfPresent(photos, row.getPhoto4());
+        addIfPresent(photos, row.getPhoto5());
 
         String dateText = text(row.getDateOfGeneralActivity());
         String storedKind = text(row.getGeneralActivityValue());
@@ -955,9 +957,19 @@ public class ActivityService {
 
     private static void addIfPresent(List<String> target, String value) {
         String trimmed = text(value);
-        if (trimmed != null && (trimmed.startsWith("http://") || trimmed.startsWith("https://"))) {
+        if (trimmed != null && isSupportedPhotoUrl(trimmed) && !target.contains(trimmed)) {
             target.add(trimmed);
         }
+    }
+
+    private static boolean isSupportedPhotoUrl(String url) {
+        if (url.startsWith("http://") || url.startsWith("https://")) {
+            return true;
+        }
+        // Mobile uploads store root-relative API paths such as
+        // /api/mobile/farmer-meetings/photos/<file>. Reject protocol-relative
+        // URLs (//host/...) so only same-origin paths are accepted.
+        return url.startsWith("/") && !url.startsWith("//");
     }
 
     private static void accumulate(Map<String, MutableBucket> buckets,

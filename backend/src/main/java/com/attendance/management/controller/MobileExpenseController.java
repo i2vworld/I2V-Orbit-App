@@ -6,10 +6,6 @@ import com.attendance.management.exception.InvalidCredentialsException;
 import com.attendance.management.security.WorkspaceAccess;
 import com.attendance.management.service.MobileExpenseService;
 import jakarta.validation.constraints.Size;
-import org.springframework.core.io.Resource;
-import org.springframework.http.MediaType;
-import org.springframework.http.MediaTypeFactory;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.validation.annotation.Validated;
@@ -76,14 +72,6 @@ public class MobileExpenseController {
             @PathVariable @Size(max = 64) String id,
             @RequestBody(required = false) MobileExpenseDto.ReviewRequest request) {
         return service.reject(currentUsername(), id, request == null ? null : request.remarks());
-    }
-
-    @GetMapping("/proofs/{fileName}")
-    public ResponseEntity<Resource> proof(@PathVariable String fileName) {
-        Resource resource = service.proofFile(fileName);
-        MediaType mediaType = MediaTypeFactory.getMediaType(fileName)
-                .orElse(MediaType.APPLICATION_OCTET_STREAM);
-        return ResponseEntity.ok().contentType(mediaType).body(resource);
     }
 
     private static String currentUsername() {

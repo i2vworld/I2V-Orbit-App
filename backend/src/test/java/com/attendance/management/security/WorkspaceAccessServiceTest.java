@@ -2,6 +2,7 @@ package com.attendance.management.security;
 
 import com.attendance.management.entity.UserDetails;
 import com.attendance.management.repository.UserDetailsRepository;
+import com.attendance.management.service.RoleFeatureService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -192,6 +193,55 @@ class WorkspaceAccessServiceTest {
 
         assertThat(access.isAdmin()).isTrue();
         assertThat(access.canView("anything")).isTrue();
+    }
+
+    @Test
+    void fieldForceFeatureGrantsAttendanceReportScopeWithoutChangingManagerScope() {
+        UserDetails hrUser = user("HRM-1", "Hrmanager", null, "1");
+        UserDetails otherEmployee = user("EMP-1", "Field Officer", null, "1");
+        when(repository.findAll()).thenReturn(List.of(hrUser, otherEmployee));
+        RoleFeatureService features = mock(RoleFeatureService.class);
+        when(features.activeFeatureAliases("hrm-1"))
+                .thenReturn(java.util.Set.of("FIELDFORCE", "HOME"));
+        WorkspaceAccessService featureService = new WorkspaceAccessService(repository, features);
+
+        WorkspaceAccess access = featureService.resolve("HRM-1", "Hrmanager");
+
+        assertThat(access.role()).isEqualTo(WorkspaceRole.EMPLOYEE);
+        assertThat(access.visibleUserNames()).containsExactly("hrm-1");
+        assertThat(access.allEmployees()).isFalse();
+        assertThat(access.canViewAllAttendance()).isTrue();
+        assertThat(access.canView("EMP-1")).isFalse();
+    }
+
+    @Test
+    void withoutFieldForceFeatureEmployeeRemainsSelfScoped() {
+        UserDetails hrUser = user("HRE-1", "Hrexecutive", null, "1");
+        when(repository.findAll()).thenReturn(List.of(hrUser));
+        RoleFeatureService features = mock(RoleFeatureService.class);
+        when(features.activeFeatureAliases("hre-1")).thenReturn(java.util.Set.of("HOME"));
+        WorkspaceAccessService featureService = new WorkspaceAccessService(repository, features);
+
+        WorkspaceAccess access = featureService.resolve("HRE-1", "Hrexecutive");
+
+        assertThat(access.canViewAllAttendance()).isFalse();
+        assertThat(access.visibleUserNames()).containsExactly("hre-1");
+    }
+
+    @Test
+    void supervisorKeepsTeamScopeEvenWithFieldForceFeature() {
+        UserDetails supervisor = user("SUP-1", "Supervisor", null, "1");
+        UserDetails fieldOfficer = user("FO-1", "Field Officer", "SUP-1", "1");
+        UserDetails other = user("OTHER", "Field Officer", null, "1");
+        when(repository.findAll()).thenReturn(List.of(supervisor, fieldOfficer, other));
+        RoleFeatureService features = mock(RoleFeatureService.class);
+        when(features.activeFeatureAliases("sup-1")).thenReturn(java.util.Set.of("FIELDFORCE"));
+        WorkspaceAccessService featureService = new WorkspaceAccessService(repository, features);
+
+        WorkspaceAccess access = featureService.resolve("SUP-1", "Supervisor");
+
+        assertThat(access.canViewAllAttendance()).isFalse();
+        assertThat(access.visibleUserNames()).containsExactlyInAnyOrder("sup-1", "fo-1");
     }
 
     private static UserDetails user(String userName, String role, String supervisor, String active) {

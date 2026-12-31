@@ -2,8 +2,10 @@ package com.attendance.management.security;
 
 import com.attendance.management.entity.UserDetails;
 import com.attendance.management.repository.UserDetailsRepository;
+import com.attendance.management.service.RoleFeatureService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -33,12 +35,20 @@ public class WorkspaceAccessService {
     private static final long DIRECTORY_TTL_MILLIS = 2 * 60 * 1000L;
 
     private final UserDetailsRepository userDetailsRepository;
+    private final RoleFeatureService roleFeatureService;
     private final Object directoryLock = new Object();
     private volatile Directory directory;
     private volatile long directoryExpiresAt;
 
-    public WorkspaceAccessService(UserDetailsRepository userDetailsRepository) {
+    @Autowired
+    public WorkspaceAccessService(UserDetailsRepository userDetailsRepository,
+                                  RoleFeatureService roleFeatureService) {
         this.userDetailsRepository = userDetailsRepository;
+        this.roleFeatureService = roleFeatureService;
+    }
+
+    public WorkspaceAccessService(UserDetailsRepository userDetailsRepository) {
+        this(userDetailsRepository, null);
     }
 
     public WorkspaceAccess resolve(String username, String tokenRole) {
@@ -71,11 +81,18 @@ public class WorkspaceAccessService {
         String supervisorId = String.join(",", self.supervisorIds());
         String operationsManagerId = findOperationsManager(
                 normalized, snapshot.users());
-        log.debug("Workspace scope user={} role={} visible={} supervisor={} op={}",
-                normalized, role, visible.size(), supervisorId, operationsManagerId);
+        boolean allAttendance = false;
+        if (role != WorkspaceRole.OPERATIONS_MANAGER
+                && role != WorkspaceRole.SUPERVISOR
+                && roleFeatureService != null) {
+            Set<String> features = roleFeatureService.activeFeatureAliases(normalized);
+            allAttendance = features.contains("FIELDFORCE");
+        }
+        log.debug("Workspace scope user={} role={} visible={} supervisor={} op={} allAttendance={}",
+                normalized, role, visible.size(), supervisorId, operationsManagerId, allAttendance);
         return new WorkspaceAccess(
                 normalized, role, false, Set.copyOf(visible),
-                supervisorId, operationsManagerId);
+                supervisorId, operationsManagerId, allAttendance);
     }
 
     private static WorkspaceRole roleOf(String directoryRole, String tokenRole) {

@@ -74,7 +74,8 @@ public class BearerTokenInterceptor implements HandlerInterceptor {
                 WorkspaceAccess access = accessService == null
                         ? fallbackAccess(username, role)
                         : accessService.resolve(username, role);
-                if (requiresAdministrator(request.getRequestURI()) && !access.isAdmin()) {
+                if (requiresAdministrator(request.getRequestURI())
+                        && !canAccessAdminPath(access, request)) {
                     writeProblem(response, HttpStatus.FORBIDDEN,
                             "Administrator role is required for this module.");
                     return false;
@@ -108,6 +109,26 @@ public class BearerTokenInterceptor implements HandlerInterceptor {
 
     private static boolean requiresAdministrator(String path) {
         return path.equals("/api/admin") || path.startsWith("/api/admin/");
+    }
+
+    /**
+     * Operations Managers may manage vendors and read the Geo catalogs used
+     * by the vendor form, but remain locked out of all other Admin modules.
+     */
+    private static boolean canAccessAdminPath(WorkspaceAccess access,
+                                              HttpServletRequest request) {
+        if (access.isAdmin()) {
+            return true;
+        }
+        if (access.role() != WorkspaceRole.OPERATIONS_MANAGER) {
+            return false;
+        }
+        String path = request.getRequestURI();
+        if (path.equals("/api/admin/vendors") || path.startsWith("/api/admin/vendors/")) {
+            return true;
+        }
+        return "GET".equalsIgnoreCase(request.getMethod())
+                && path.equals("/api/admin/geo");
     }
 
     private static WorkspaceAccess fallbackAccess(String username, String role) {

@@ -39,6 +39,18 @@ public class LookupItem {
     @Column(name = "IsActive", length = 1_073_741_823)
     private String active;
 
+    @JdbcTypeCode(SqlTypes.NVARCHAR)
+    @Column(name = "Prefix", length = 1_073_741_823)
+    private String prefix;
+
+    @JdbcTypeCode(SqlTypes.NVARCHAR)
+    @Column(name = "LangData", length = 1_073_741_823)
+    private String langData;
+
+    @JdbcTypeCode(SqlTypes.NVARCHAR)
+    @Column(name = "he", length = 1_073_741_823)
+    private String hebrewValue;
+
     protected LookupItem() {
         // Required by JPA.
     }
@@ -65,5 +77,17 @@ public class LookupItem {
 
     public String getActive() {
         return active;
+    }
+
+    public String getPrefix() {
+        return prefix;
+    }
+
+    public String getLangData() {
+        return langData;
+    }
+
+    public String getHebrewValue() {
+        return hebrewValue;
     }
 }

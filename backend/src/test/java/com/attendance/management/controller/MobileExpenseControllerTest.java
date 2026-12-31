@@ -168,14 +168,4 @@ class MobileExpenseControllerTest {
                         .value("Only the assigned supervisor can review this claim."));
     }
 
-    @Test
-    void proofStreamsStoredFileWithImageContentType() throws Exception {
-        byte[] bytes = new byte[]{1, 2, 3};
-        when(service.proofFile("abc.jpg")).thenReturn(new ByteArrayResource(bytes));
-
-        mockMvc.perform(get("/api/mobile/workspace/expenses/proofs/abc.jpg"))
-                .andExpect(status().isOk())
-                .andExpect(header().string("Content-Type", "image/jpeg"))
-                .andExpect(content().bytes(bytes));
-    }
 }
