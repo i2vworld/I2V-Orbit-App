@@ -19,8 +19,8 @@
       "translucent": false
     },
     "androidNavigationBar": {
-      "backgroundColor": "#323232",
-      "barStyle": "light-content"
+      "backgroundColor": "#FFFFFF",
+      "barStyle": "dark-content"
     },
     "ios": {
       "supportsTablet": false,
