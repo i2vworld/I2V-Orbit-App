@@ -1,8 +1,9 @@
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
 import type { ComponentType, ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import LoadingScreen from '../common/LoadingScreen';
 import { fonts } from '../../constants/theme';
 import { useAuth } from '../../hooks/useAuth';
 import { isFeatureGranted } from '../../features/featureRegistry';
@@ -54,12 +55,7 @@ export function FeatureGate({
   if (permissionLoading) {
     return (
       <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right', 'bottom']}>
-        <View style={styles.center} testID="feature-gate-loading">
-          <ActivityIndicator size="small" color="#D71920" />
-          <Text allowFontScaling={false} style={styles.message}>
-            Checking access...
-          </Text>
-        </View>
+        <LoadingScreen testID="feature-gate-loading" />
       </SafeAreaView>
     );
   }

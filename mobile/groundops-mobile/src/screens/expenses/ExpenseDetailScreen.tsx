@@ -4,7 +4,6 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -13,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import LoadingScreen from '../../components/common/LoadingScreen';
 import WorkspaceHeader from '../../components/common/WorkspaceHeader';
 import BillPhotoViewer from '../../components/expenses/BillPhotoViewer';
 import ExpenseApprovalModal from '../../components/expenses/ExpenseApprovalModal';
@@ -538,12 +538,7 @@ export default function ExpenseDetailScreen({ navigation, route }: Props) {
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right', 'bottom']}>
       <WorkspaceHeader title={headerTitle} onBack={() => navigation.goBack()} />
       {loading && !detail ? (
-        <View style={styles.center}>
-          <ActivityIndicator size="small" color="#D71920" />
-          <Text allowFontScaling={false} style={styles.loadingText}>
-            Loading expense...
-          </Text>
-        </View>
+        <LoadingScreen />
       ) : error && !detail ? (
         <View style={styles.center}>
           <View style={styles.errorIcon}>

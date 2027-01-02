@@ -1,7 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useCallback, useEffect, useState } from 'react';
 import {
-  ActivityIndicator,
   FlatList,
   Pressable,
   RefreshControl,
@@ -11,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import LoadingScreen from '../common/LoadingScreen';
 import ScreenHeader from '../common/ScreenHeader';
 import { fonts } from '../../constants/theme';
 import { ApiError } from '../../services/api/apiClient';
@@ -88,9 +88,7 @@ export default function DirectoryListScreen({
         />
       </View>
       {loading ? (
-        <View style={styles.center}>
-          <ActivityIndicator size="small" color="#D71920" />
-        </View>
+        <LoadingScreen />
       ) : error ? (
         <View style={styles.center}>
           <Text style={styles.error}>{error}</Text>

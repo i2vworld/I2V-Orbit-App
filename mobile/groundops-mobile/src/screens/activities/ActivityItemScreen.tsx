@@ -2,7 +2,6 @@ import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   FlatList,
   Platform,
   Pressable,
@@ -14,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import ActivityHeader from '../../components/activities/ActivityHeader';
 import ActivitySearchField from '../../components/activities/ActivitySearchField';
 import ActivitySelectCard from '../../components/activities/ActivitySelectCard';
+import LoadingScreen from '../../components/common/LoadingScreen';
 import AddExpensePromptModal from '../../components/expenses/AddExpensePromptModal';
 import { isFarmerEngagementActivityId } from '../../constants/farmerEngagementActivities';
 import { useAuth } from '../../contexts/AuthContext';
@@ -171,13 +171,6 @@ export default function ActivityItemScreen({ navigation, route }: Props) {
   };
 
   const renderEmpty = () => {
-    if (loading) {
-      return (
-        <View style={styles.center} testID="activity-items-loading">
-          <ActivityIndicator size="small" color="#D71920" />
-        </View>
-      );
-    }
     if (error) {
       return (
         <View style={styles.center}>
@@ -219,23 +212,27 @@ export default function ActivityItemScreen({ navigation, route }: Props) {
         <View style={styles.searchWrap}>
           <ActivitySearchField value={search} onChangeText={setSearch} variant="filled" />
         </View>
-        <FlatList
-          ref={listRef}
-          data={items ?? []}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <ActivitySelectCard
-              label={item.name}
-              variant="item"
-              testID={`activity-item-${item.id}`}
-              onPress={() => openItem(item)}
-            />
-          )}
-          contentContainerStyle={styles.list}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-          ListEmptyComponent={renderEmpty}
-        />
+        {loading && (items?.length ?? 0) === 0 ? (
+          <LoadingScreen testID="activity-items-loading" />
+        ) : (
+          <FlatList
+            ref={listRef}
+            data={items ?? []}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
+              <ActivitySelectCard
+                label={item.name}
+                variant="item"
+                testID={`activity-item-${item.id}`}
+                onPress={() => openItem(item)}
+              />
+            )}
+            contentContainerStyle={styles.list}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            ListEmptyComponent={renderEmpty}
+          />
+        )}
       </View>
       {Platform.OS === 'web' ? <View style={styles.webNavBar} /> : null}
       <AddExpensePromptModal

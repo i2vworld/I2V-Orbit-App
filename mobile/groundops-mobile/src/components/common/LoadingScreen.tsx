@@ -21,6 +21,7 @@ const ACCENT_RATIO = 260 / 440;
 
 interface LoadingScreenProps {
   message?: string;
+  testID?: string;
 }
 
 /**
@@ -31,6 +32,7 @@ interface LoadingScreenProps {
  */
 export default function LoadingScreen({
   message = 'Loading your workspace...',
+  testID,
 }: LoadingScreenProps) {
   const { width, height } = useWindowDimensions();
   const progress = useRef(new Animated.Value(0)).current;
@@ -80,6 +82,7 @@ export default function LoadingScreen({
   return (
     <View
       style={styles.screen}
+      testID={testID}
       accessibilityRole="progressbar"
       accessibilityLabel="Loading I2V Orbit"
     >

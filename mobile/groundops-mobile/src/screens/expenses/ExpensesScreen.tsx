@@ -3,7 +3,6 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useCallback, useState } from 'react';
 import {
-  ActivityIndicator,
   FlatList,
   Pressable,
   RefreshControl,
@@ -12,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import LoadingScreen from '../../components/common/LoadingScreen';
 import WorkspaceHeader from '../../components/common/WorkspaceHeader';
 import { expenseStatusKind } from '../../components/expenses/expenseFormat';
 import { fonts } from '../../constants/theme';
@@ -180,9 +180,7 @@ export default function ExpensesScreen() {
       </Pressable>
 
       {loading && !page ? (
-        <View style={styles.center}>
-          <ActivityIndicator size="small" color="#D71920" />
-        </View>
+        <LoadingScreen />
       ) : error ? (
         <View style={styles.center}>
           <Text allowFontScaling={false} style={styles.error}>

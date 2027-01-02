@@ -2,7 +2,6 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useCallback, useEffect, useState } from 'react';
 import {
-  ActivityIndicator,
   FlatList,
   Pressable,
   RefreshControl,
@@ -11,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import LoadingScreen from '../../components/common/LoadingScreen';
 import { fonts } from '../../constants/theme';
 import { isFeatureGranted } from '../../features/featureRegistry';
 import { useAuth } from '../../hooks/useAuth';
@@ -140,9 +140,7 @@ export default function AttendanceHistoryScreen({ navigation }: Props) {
       </View>
 
       {loading ? (
-        <View style={styles.center}>
-          <ActivityIndicator size="small" color="#D71920" />
-        </View>
+        <LoadingScreen />
       ) : error ? (
         <View style={styles.center}>
           <Text allowFontScaling={false} style={styles.error}>

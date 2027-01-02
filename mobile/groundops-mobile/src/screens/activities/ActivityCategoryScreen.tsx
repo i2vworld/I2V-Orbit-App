@@ -1,7 +1,6 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   FlatList,
   Platform,
   Pressable,
@@ -13,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import ActivityHeader from '../../components/activities/ActivityHeader';
 import ActivitySearchField from '../../components/activities/ActivitySearchField';
 import ActivitySelectCard from '../../components/activities/ActivitySelectCard';
+import LoadingScreen from '../../components/common/LoadingScreen';
 import { fonts } from '../../constants/theme';
 import type { AppStackParamList } from '../../navigation/AppNavigator';
 import { ApiError } from '../../services/api/apiClient';
@@ -83,13 +83,6 @@ export default function ActivityCategoryScreen({ navigation }: Props) {
   };
 
   const renderEmpty = () => {
-    if (loading) {
-      return (
-        <View style={styles.center} testID="activity-categories-loading">
-          <ActivityIndicator size="small" color="#D71920" />
-        </View>
-      );
-    }
     if (error) {
       return (
         <View style={styles.center}>
@@ -127,22 +120,26 @@ export default function ActivityCategoryScreen({ navigation }: Props) {
         <View style={styles.searchWrap}>
           <ActivitySearchField value={search} onChangeText={setSearch} variant="outlined" />
         </View>
-        <FlatList
-          data={categories ?? []}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <ActivitySelectCard
-              label={item.name}
-              variant="category"
-              testID={`activity-category-${item.id}`}
-              onPress={() => openCategory(item)}
-            />
-          )}
-          contentContainerStyle={styles.list}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-          ListEmptyComponent={renderEmpty}
-        />
+        {loading && (categories?.length ?? 0) === 0 ? (
+          <LoadingScreen testID="activity-categories-loading" />
+        ) : (
+          <FlatList
+            data={categories ?? []}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
+              <ActivitySelectCard
+                label={item.name}
+                variant="category"
+                testID={`activity-category-${item.id}`}
+                onPress={() => openCategory(item)}
+              />
+            )}
+            contentContainerStyle={styles.list}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            ListEmptyComponent={renderEmpty}
+          />
+        )}
       </View>
       {Platform.OS === 'web' ? <View style={styles.webNavBar} /> : null}
     </SafeAreaView>

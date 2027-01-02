@@ -3,7 +3,6 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useCallback, useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
   FlatList,
   Pressable,
   RefreshControl,
@@ -13,6 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import LeaveApprovalModal from '../../components/attendance/LeaveApprovalModal';
+import LoadingScreen from '../../components/common/LoadingScreen';
 import WorkspaceHeader from '../../components/common/WorkspaceHeader';
 import { formatDisplayDate } from '../../components/expenses/expenseFormat';
 import { fonts } from '../../constants/theme';
@@ -439,9 +439,7 @@ export default function LeavesScreen() {
 
       {showingApprovals ? (
         approvalsLoading && !approvals ? (
-          <View style={styles.center}>
-            <ActivityIndicator size="small" color="#D71920" />
-          </View>
+          <LoadingScreen />
         ) : approvalsError ? (
           <View style={styles.center}>
             <Text allowFontScaling={false} style={styles.error}>
@@ -546,9 +544,7 @@ export default function LeavesScreen() {
           </Pressable>
 
           {loading && !leaves ? (
-            <View style={styles.center}>
-              <ActivityIndicator size="small" color="#D71920" />
-            </View>
+            <LoadingScreen />
           ) : error ? (
             <View style={styles.center}>
               <Text style={styles.error}>{error}</Text>

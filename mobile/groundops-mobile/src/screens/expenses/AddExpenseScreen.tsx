@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import LoadingScreen from '../../components/common/LoadingScreen';
 import WorkspaceHeader from '../../components/common/WorkspaceHeader';
 import BillPhotoViewer from '../../components/expenses/BillPhotoViewer';
 import ExpenseBillsPicker from '../../components/expenses/ExpenseBillsPicker';
@@ -501,12 +502,7 @@ export default function AddExpenseScreen({ navigation, route }: Props) {
       <WorkspaceHeader title={headerTitle} onBack={() => navigation.goBack()} />
 
       {bootLoading ? (
-        <View style={styles.stateWrap}>
-          <ActivityIndicator size="small" color="#D71920" />
-          <Text allowFontScaling={false} style={styles.stateMessage}>
-            Loading expense form...
-          </Text>
-        </View>
+        <LoadingScreen />
       ) : bootError ? (
         <View style={styles.stateWrap}>
           <View style={styles.errorIcon}>

@@ -3,7 +3,6 @@ import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useCallback, useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
   FlatList,
   Pressable,
   RefreshControl,
@@ -12,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import LoadingScreen from '../../components/common/LoadingScreen';
 import ScreenHeader from '../../components/common/ScreenHeader';
 import { fonts } from '../../constants/theme';
 import { isFeatureGranted } from '../../features/featureRegistry';
@@ -116,9 +116,7 @@ export default function CorrectionsScreen({ navigation }: Props) {
         </Pressable>
       ) : null}
       {loading && !data ? (
-        <View style={styles.center}>
-          <ActivityIndicator size="small" color="#D71920" />
-        </View>
+        <LoadingScreen />
       ) : error ? (
         <View style={styles.center}>
           <Text style={styles.error}>{error}</Text>

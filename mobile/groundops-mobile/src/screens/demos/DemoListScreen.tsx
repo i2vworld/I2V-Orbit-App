@@ -3,7 +3,6 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   FlatList,
   Pressable,
   RefreshControl,
@@ -13,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import LoadingScreen from '../../components/common/LoadingScreen';
 import WorkspaceHeader from '../../components/common/WorkspaceHeader';
 import { fonts } from '../../constants/theme';
 import { useAuth } from '../../hooks/useAuth';
@@ -253,9 +253,7 @@ function DemoListScreen({ source }: DemoListScreenProps) {
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right', 'bottom']}>
       <WorkspaceHeader title={title} onBack={() => navigation.goBack()} />
       {loading && !page ? (
-        <View style={styles.center}>
-          <ActivityIndicator size="small" color="#D71920" />
-        </View>
+        <LoadingScreen />
       ) : error ? (
         <View style={styles.center}>
           <Text style={styles.error}>{error}</Text>

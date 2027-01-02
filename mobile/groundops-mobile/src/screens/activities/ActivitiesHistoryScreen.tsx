@@ -15,6 +15,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import LoadingScreen from '../../components/common/LoadingScreen';
 import WorkspaceHeader from '../../components/common/WorkspaceHeader';
 import BillPhotoViewer from '../../components/expenses/BillPhotoViewer';
 import ProofImage from '../../components/expenses/ProofImage';
@@ -614,9 +615,7 @@ export default function ActivitiesHistoryScreen({ navigation }: Props) {
       </View>
 
       {initialLoading ? (
-        <View style={styles.center} testID="activities-loading">
-          <ActivityIndicator size="small" color="#D71920" />
-        </View>
+        <LoadingScreen testID="activities-loading" />
       ) : error ? (
         <View style={styles.center}>
           <View style={styles.errorIcon}>

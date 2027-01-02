@@ -3,7 +3,6 @@ import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useCallback, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   FlatList,
   Pressable,
   RefreshControl,
@@ -13,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import LoadingScreen from '../../components/common/LoadingScreen';
 import WorkspaceHeader from '../../components/common/WorkspaceHeader';
 import { formatDisplayDate } from '../../components/expenses/expenseFormat';
 import { fonts } from '../../constants/theme';
@@ -331,9 +331,7 @@ export default function GrievanceScreen({ navigation }: Props) {
       </Pressable>
 
       {initialLoading ? (
-        <View style={styles.center} testID="grievances-loading">
-          <ActivityIndicator size="small" color="#D71920" />
-        </View>
+        <LoadingScreen testID="grievances-loading" />
       ) : error ? (
         <View style={styles.center}>
           <View style={styles.errorIcon}>
