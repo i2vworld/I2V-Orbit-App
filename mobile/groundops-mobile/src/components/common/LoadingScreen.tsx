@@ -71,7 +71,7 @@ export default function LoadingScreen({
   const progressWidth = Math.min(Math.max(width * 0.7, 260), 620, width - 44);
   const progressHeight = width < 560 ? 11 : 12;
   const fillWidth = progressWidth * 0.44;
-  const footerLineWidth = Math.min(Math.max(width * 0.12, 40), 140);
+  const footerLineWidth = Math.min(Math.max(width * 0.1, 28), 140);
   const footerBottom = Math.min(Math.max(height * 0.075, 34), 84);
 
   const translateX = progress.interpolate({
@@ -210,10 +210,14 @@ export default function LoadingScreen({
           style={{ width: footerLineWidth, height: 1 }}
         />
         <View style={styles.footerTextRow}>
-          <Text allowFontScaling={false} style={styles.footerText}>
+          <Text allowFontScaling={false} numberOfLines={1} style={styles.footerText}>
             Powered by
           </Text>
-          <Text allowFontScaling={false} style={[styles.footerText, styles.footerBrand]}>
+          <Text
+            allowFontScaling={false}
+            numberOfLines={1}
+            style={[styles.footerText, styles.footerBrand]}
+          >
             I2V
           </Text>
         </View>
@@ -327,6 +331,7 @@ const styles = StyleSheet.create({
   footerTextRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexShrink: 0,
   },
   footerText: {
     color: '#626262',
@@ -334,9 +339,12 @@ const styles = StyleSheet.create({
     fontSize: 12,
     letterSpacing: 0.06,
     lineHeight: 17,
+    flexShrink: 0,
   },
   footerBrand: {
     marginLeft: 3,
+    paddingRight: 1,
+    minWidth: 26,
     color: '#E31837',
     fontFamily: fonts.bold,
     letterSpacing: 0.12,
