@@ -1,19 +1,9 @@
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { colors } from '../../constants/theme';
+import LoadingScreen from './LoadingScreen';
 
+/**
+ * App-wide loader (font loading, session restore). Matches the I2V Orbit
+ * website loading screen.
+ */
 export default function ScreenLoader() {
-  return (
-    <View style={styles.container}>
-      <ActivityIndicator size="small" color={colors.red} />
-    </View>
-  );
+  return <LoadingScreen />;
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
