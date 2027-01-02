@@ -249,12 +249,14 @@ function DemoListScreen({ source }: DemoListScreenProps) {
     </View>
   );
 
+  if (loading && !page) {
+    return <LoadingScreen />;
+  }
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right', 'bottom']}>
       <WorkspaceHeader title={title} onBack={() => navigation.goBack()} />
-      {loading && !page ? (
-        <LoadingScreen />
-      ) : error ? (
+      {error ? (
         <View style={styles.center}>
           <Text style={styles.error}>{error}</Text>
           <Pressable onPress={() => { void load(); }} style={styles.retry}>

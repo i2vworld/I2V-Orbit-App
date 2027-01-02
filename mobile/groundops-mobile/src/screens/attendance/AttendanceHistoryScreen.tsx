@@ -96,6 +96,10 @@ export default function AttendanceHistoryScreen({ navigation }: Props) {
     void load();
   }, [load]);
 
+  if (loading) {
+    return <LoadingScreen />;
+  }
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right', 'bottom']}>
       <View style={styles.header}>
@@ -139,9 +143,7 @@ export default function AttendanceHistoryScreen({ navigation }: Props) {
         </View>
       </View>
 
-      {loading ? (
-        <LoadingScreen />
-      ) : error ? (
+      {error ? (
         <View style={styles.center}>
           <Text allowFontScaling={false} style={styles.error}>
             {error}

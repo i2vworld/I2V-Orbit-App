@@ -389,6 +389,13 @@ export default function LeavesScreen() {
 
   const showingApprovals = canApproveLeaves && activeView === 'approvals';
 
+  if (showingApprovals && approvalsLoading && !approvals) {
+    return <LoadingScreen />;
+  }
+  if (!showingApprovals && loading && !leaves) {
+    return <LoadingScreen />;
+  }
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right', 'bottom']}>
       <WorkspaceHeader title="Leaves" onBack={() => navigation.goBack()} />
@@ -438,9 +445,7 @@ export default function LeavesScreen() {
       ) : null}
 
       {showingApprovals ? (
-        approvalsLoading && !approvals ? (
-          <LoadingScreen />
-        ) : approvalsError ? (
+        approvalsError ? (
           <View style={styles.center}>
             <Text allowFontScaling={false} style={styles.error}>
               {approvalsError}
@@ -543,9 +548,7 @@ export default function LeavesScreen() {
             <Text style={styles.addText}>New leave request</Text>
           </Pressable>
 
-          {loading && !leaves ? (
-            <LoadingScreen />
-          ) : error ? (
+          {error ? (
             <View style={styles.center}>
               <Text style={styles.error}>{error}</Text>
               <Pressable onPress={() => { void load(); }} style={styles.retry}>

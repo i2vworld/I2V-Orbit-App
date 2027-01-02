@@ -279,6 +279,10 @@ export default function GrievanceScreen({ navigation }: Props) {
     setStatus(next);
   };
 
+  if (initialLoading) {
+    return <LoadingScreen testID="grievances-loading" />;
+  }
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right', 'bottom']}>
       <WorkspaceHeader title="Grievance" onBack={() => navigation.goBack()} />
@@ -330,9 +334,7 @@ export default function GrievanceScreen({ navigation }: Props) {
         </Text>
       </Pressable>
 
-      {initialLoading ? (
-        <LoadingScreen testID="grievances-loading" />
-      ) : error ? (
+      {error ? (
         <View style={styles.center}>
           <View style={styles.errorIcon}>
             <Ionicons name="alert-circle-outline" size={28} color="#B3141A" />

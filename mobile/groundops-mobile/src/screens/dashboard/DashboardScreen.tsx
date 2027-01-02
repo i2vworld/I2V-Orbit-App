@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import LoadingScreen from '../../components/common/LoadingScreen';
 import AttendanceCard from '../../components/attendance/AttendanceCard';
 import AttendanceConfirmationModal, {
   type AttendanceActionMode,
@@ -281,6 +282,10 @@ export default function DashboardScreen({ navigation }: Props) {
       </View>
     );
   };
+
+  if (loading) {
+    return <LoadingScreen testID="attendance-loading" />;
+  }
 
   return (
     <SafeAreaView

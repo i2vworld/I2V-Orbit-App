@@ -534,12 +534,14 @@ export default function ExpenseDetailScreen({ navigation, route }: Props) {
     );
   };
 
+  if (loading && !detail) {
+    return <LoadingScreen />;
+  }
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right', 'bottom']}>
       <WorkspaceHeader title={headerTitle} onBack={() => navigation.goBack()} />
-      {loading && !detail ? (
-        <LoadingScreen />
-      ) : error && !detail ? (
+      {error && !detail ? (
         <View style={styles.center}>
           <View style={styles.errorIcon}>
             <Ionicons name="alert-circle-outline" size={28} color="#B3141A" />

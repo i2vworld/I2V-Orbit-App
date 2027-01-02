@@ -98,6 +98,10 @@ export default function CorrectionsScreen({ navigation }: Props) {
     }, [load]),
   );
 
+  if (loading && !data) {
+    return <LoadingScreen />;
+  }
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right', 'bottom']}>
       <ScreenHeader title="Attendance Correction" onBack={() => navigation.goBack()} />
@@ -115,9 +119,7 @@ export default function CorrectionsScreen({ navigation }: Props) {
           </Text>
         </Pressable>
       ) : null}
-      {loading && !data ? (
-        <LoadingScreen />
-      ) : error ? (
+      {error ? (
         <View style={styles.center}>
           <Text style={styles.error}>{error}</Text>
           <Pressable

@@ -2,7 +2,6 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -10,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import LoadingScreen from '../../components/common/LoadingScreen';
 import WorkspaceHeader from '../../components/common/WorkspaceHeader';
 import {
   formatDisplayDate,
@@ -440,6 +440,10 @@ export default function AttendanceCalendarScreen({ navigation }: Props) {
     );
   };
 
+  if (loading) {
+    return <LoadingScreen />;
+  }
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right', 'bottom']}>
       <WorkspaceHeader title="Attendance Calendar" onBack={() => navigation.goBack()} />
@@ -484,14 +488,7 @@ export default function AttendanceCalendarScreen({ navigation }: Props) {
           </Pressable>
         </View>
 
-        {loading ? (
-          <View style={styles.stateCard}>
-            <ActivityIndicator size="small" color="#D71920" />
-            <Text allowFontScaling={false} style={styles.loadingText}>
-              Loading calendar...
-            </Text>
-          </View>
-        ) : error ? (
+        {error ? (
           <View style={styles.stateCard}>
             <View style={styles.errorIcon}>
               <Ionicons name="alert-circle-outline" size={26} color="#B3141A" />

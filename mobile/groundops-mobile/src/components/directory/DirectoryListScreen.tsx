@@ -72,6 +72,10 @@ export default function DirectoryListScreen({
     return () => clearTimeout(timer);
   }, [fetch, search]);
 
+  if (loading && data === null) {
+    return <LoadingScreen />;
+  }
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right', 'bottom']}>
       <ScreenHeader title={title} onBack={onBack} />
@@ -87,9 +91,7 @@ export default function DirectoryListScreen({
           autoCorrect={false}
         />
       </View>
-      {loading ? (
-        <LoadingScreen />
-      ) : error ? (
+      {error ? (
         <View style={styles.center}>
           <Text style={styles.error}>{error}</Text>
           <Pressable

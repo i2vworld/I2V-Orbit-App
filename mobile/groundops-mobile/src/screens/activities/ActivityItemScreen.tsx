@@ -197,6 +197,10 @@ export default function ActivityItemScreen({ navigation, route }: Props) {
     );
   };
 
+  if (loading && (items?.length ?? 0) === 0) {
+    return <LoadingScreen testID="activity-items-loading" />;
+  }
+
   return (
     <SafeAreaView
       style={[styles.safeArea, Platform.OS === 'web' ? styles.webStatusBar : null]}
@@ -212,27 +216,23 @@ export default function ActivityItemScreen({ navigation, route }: Props) {
         <View style={styles.searchWrap}>
           <ActivitySearchField value={search} onChangeText={setSearch} variant="filled" />
         </View>
-        {loading && (items?.length ?? 0) === 0 ? (
-          <LoadingScreen testID="activity-items-loading" />
-        ) : (
-          <FlatList
-            ref={listRef}
-            data={items ?? []}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => (
-              <ActivitySelectCard
-                label={item.name}
-                variant="item"
-                testID={`activity-item-${item.id}`}
-                onPress={() => openItem(item)}
-              />
-            )}
-            contentContainerStyle={styles.list}
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-            ListEmptyComponent={renderEmpty}
-          />
-        )}
+        <FlatList
+          ref={listRef}
+          data={items ?? []}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <ActivitySelectCard
+              label={item.name}
+              variant="item"
+              testID={`activity-item-${item.id}`}
+              onPress={() => openItem(item)}
+            />
+          )}
+          contentContainerStyle={styles.list}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          ListEmptyComponent={renderEmpty}
+        />
       </View>
       {Platform.OS === 'web' ? <View style={styles.webNavBar} /> : null}
       <AddExpensePromptModal

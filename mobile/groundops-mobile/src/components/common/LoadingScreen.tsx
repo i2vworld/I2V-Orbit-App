@@ -62,6 +62,7 @@ export default function LoadingScreen({
   }, [fade, progress]);
 
   const wordSize = width <= 360 ? 48 : 54;
+  const wordWidth = Math.ceil(wordSize * 2.65);
   const markHeight = wordSize * 1.52;
   const markWidth = markHeight * LOGO_RATIO;
   const accentWidth = wordSize * 4.4;
@@ -121,7 +122,7 @@ export default function LoadingScreen({
             resizeMode="contain"
             accessibilityLabel="I2V"
           />
-          <View style={[styles.orbitWord, { marginLeft: wordSize * 0.015 }]}>
+          <View style={[styles.orbitWord, { marginLeft: wordSize * 0.015, width: wordWidth }]}>
             <Image
               source={ACCENT_SOURCE}
               pointerEvents="none"
@@ -142,6 +143,7 @@ export default function LoadingScreen({
               style={[
                 styles.wordmark,
                 {
+                  width: wordWidth,
                   fontSize: wordSize,
                   lineHeight: Math.round(wordSize * 1.05),
                   letterSpacing: -wordSize * 0.055,
@@ -266,6 +268,7 @@ const styles = StyleSheet.create({
   orbitWord: {
     position: 'relative',
     justifyContent: 'flex-end',
+    flexShrink: 0,
   },
   accent: {
     position: 'absolute',
@@ -273,6 +276,7 @@ const styles = StyleSheet.create({
   },
   wordmark: {
     zIndex: 2,
+    flexShrink: 0,
     color: '#E31837',
     fontFamily: fonts.bold,
     includeFontPadding: false,

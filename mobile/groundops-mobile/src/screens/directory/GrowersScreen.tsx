@@ -146,6 +146,10 @@ export default function GrowersScreen({ navigation }: Props) {
 
   const hasQuery = query.length > 0;
 
+  if (loading && data === null) {
+    return <LoadingScreen />;
+  }
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right', 'bottom']}>
       <ScreenHeader title="Growers" onBack={() => navigation.goBack()} />
@@ -176,9 +180,7 @@ export default function GrowersScreen({ navigation }: Props) {
         ) : null}
       </View>
 
-      {loading ? (
-        <LoadingScreen />
-      ) : error ? (
+      {error ? (
         <View style={styles.center}>
           <Text allowFontScaling={false} style={styles.error}>
             {error}

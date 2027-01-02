@@ -134,6 +134,10 @@ export default function ExpensesScreen() {
     }, [load]),
   );
 
+  if (loading && !page) {
+    return <LoadingScreen />;
+  }
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right', 'bottom']}>
       <WorkspaceHeader title="Expenses" onBack={() => navigation.goBack()} />
@@ -179,9 +183,7 @@ export default function ExpensesScreen() {
         </Text>
       </Pressable>
 
-      {loading && !page ? (
-        <LoadingScreen />
-      ) : error ? (
+      {error ? (
         <View style={styles.center}>
           <Text allowFontScaling={false} style={styles.error}>
             {error}

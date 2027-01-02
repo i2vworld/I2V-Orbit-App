@@ -497,13 +497,15 @@ export default function AddExpenseScreen({ navigation, route }: Props) {
   const headerTitle = isEdit ? 'Edit Expense' : 'Add Expense';
   const submitLabel = isEdit ? 'Update expense' : 'Submit expense';
 
+  if (bootLoading) {
+    return <LoadingScreen />;
+  }
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right', 'bottom']}>
       <WorkspaceHeader title={headerTitle} onBack={() => navigation.goBack()} />
 
-      {bootLoading ? (
-        <LoadingScreen />
-      ) : bootError ? (
+      {bootError ? (
         <View style={styles.stateWrap}>
           <View style={styles.errorIcon}>
             <Ionicons name="alert-circle-outline" size={28} color="#B3141A" />

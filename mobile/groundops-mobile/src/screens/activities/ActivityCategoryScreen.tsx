@@ -109,6 +109,10 @@ export default function ActivityCategoryScreen({ navigation }: Props) {
     );
   };
 
+  if (loading && (categories?.length ?? 0) === 0) {
+    return <LoadingScreen testID="activity-categories-loading" />;
+  }
+
   return (
     <SafeAreaView
       style={[styles.safeArea, Platform.OS === 'web' ? styles.webStatusBar : null]}
@@ -120,26 +124,22 @@ export default function ActivityCategoryScreen({ navigation }: Props) {
         <View style={styles.searchWrap}>
           <ActivitySearchField value={search} onChangeText={setSearch} variant="outlined" />
         </View>
-        {loading && (categories?.length ?? 0) === 0 ? (
-          <LoadingScreen testID="activity-categories-loading" />
-        ) : (
-          <FlatList
-            data={categories ?? []}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => (
-              <ActivitySelectCard
-                label={item.name}
-                variant="category"
-                testID={`activity-category-${item.id}`}
-                onPress={() => openCategory(item)}
-              />
-            )}
-            contentContainerStyle={styles.list}
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-            ListEmptyComponent={renderEmpty}
-          />
-        )}
+        <FlatList
+          data={categories ?? []}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <ActivitySelectCard
+              label={item.name}
+              variant="category"
+              testID={`activity-category-${item.id}`}
+              onPress={() => openCategory(item)}
+            />
+          )}
+          contentContainerStyle={styles.list}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          ListEmptyComponent={renderEmpty}
+        />
       </View>
       {Platform.OS === 'web' ? <View style={styles.webNavBar} /> : null}
     </SafeAreaView>

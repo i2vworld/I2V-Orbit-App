@@ -53,11 +53,7 @@ export function FeatureGate({
   const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList>>();
 
   if (permissionLoading) {
-    return (
-      <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right', 'bottom']}>
-        <LoadingScreen testID="feature-gate-loading" />
-      </SafeAreaView>
-    );
+    return <LoadingScreen testID="feature-gate-loading" />;
   }
 
   if (permissionError) {

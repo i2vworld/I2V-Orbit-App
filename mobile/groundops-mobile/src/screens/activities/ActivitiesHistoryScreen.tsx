@@ -575,9 +575,13 @@ export default function ActivitiesHistoryScreen({ navigation }: Props) {
     }, [load]),
   );
 
-  const rows = data?.query === query ? data.rows : null;
-  const initialLoading = loading && rows === null;
+  const rows = data?.query === query ? data.rows : (data?.rows ?? null);
+  const initialLoading = loading && data === null;
   const hasQuery = query.length > 0;
+
+  if (initialLoading) {
+    return <LoadingScreen testID="activities-loading" />;
+  }
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right', 'bottom']}>
@@ -614,9 +618,7 @@ export default function ActivitiesHistoryScreen({ navigation }: Props) {
         </View>
       </View>
 
-      {initialLoading ? (
-        <LoadingScreen testID="activities-loading" />
-      ) : error ? (
+      {error ? (
         <View style={styles.center}>
           <View style={styles.errorIcon}>
             <Ionicons name="alert-circle-outline" size={28} color="#B3141A" />
